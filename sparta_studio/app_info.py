@@ -188,8 +188,7 @@ def build_studiomdl_cmd(studiomdl_path: str, qc_arg: str) -> list[str]:
         wine = shutil.which("wine") or shutil.which("wine64")
         if not wine:
             raise RuntimeError(
-                "На Linux для компиляции через studiomdl.exe установите Wine (sudo apt install wine) "
-                "или укажите нативный studiomdl через переменную SPARTA_STUDIOMDL."
+                '在 Linux 上通过 studiomdl.exe 编译需安装 Wine (sudo apt install wine)，或通过环境变量 SPARTA_STUDIOMDL 指定原生 studiomdl。'
             )
         return [wine, studiomdl_path, qc_arg]
     return [studiomdl_path, qc_arg]
@@ -273,7 +272,7 @@ STUDIO_NF_MASKED = 0x0040
 # Profiles (note: ReHLDS/ReGameDLL do NOT expand Steam CS 1.6 client MDL limits!)
 COMPATIBILITY_PROFILES: dict[str, dict[str, Any]] = {
     "steam_cs16": {
-        "name_ru": "Steam CS 1.6 (Основной)",
+        "name_ru": 'Steam CS 1.6（主）',
         "name_en": "Steam CS 1.6 (Primary)",
         "max_verts_per_submodel": 2048,
         "max_tris_per_submodel": 4080,
@@ -290,7 +289,7 @@ COMPATIBILITY_PROFILES: dict[str, dict[str, Any]] = {
         "max_file_bytes_hard": 8 * 1024 * 1024,
     },
     "classic_goldsrc": {
-        "name_ru": "Оригинальный GoldSrc / Valve SDK",
+        "name_ru": '原版 GoldSrc / Valve SDK',
         "name_en": "Original GoldSrc / Valve SDK",
         "max_verts_per_submodel": 2048,
         "max_tris_per_submodel": 2048,
@@ -307,7 +306,7 @@ COMPATIBILITY_PROFILES: dict[str, dict[str, Any]] = {
         "max_file_bytes_hard": 4 * 1024 * 1024,
     },
     "extended_engine": {
-        "name_ru": "Расширенный GoldSrc / Xash3D",
+        "name_ru": '扩展 GoldSrc / Xash3D',
         "name_en": "Extended GoldSrc / Xash3D",
         "max_verts_per_submodel": 4096,
         "max_tris_per_submodel": 8192,

@@ -50,37 +50,37 @@ from sparta_studio.core.validator import validate_mdl
 
 CHROME_PRESETS: dict[str, dict[str, Any]] = {
     "gold_24k": {
-        "name_ru": "Золотой хром 24K (VIP Gold)",
+        "name_ru": '24K 金色镀铬（VIP Gold）',
         "stops": [(0.0, (42, 24, 4)), (0.35, (152, 102, 16)), (0.68, (238, 192, 58)), (0.88, (255, 240, 148)), (1.0, (255, 252, 224))],
         "wave": 0.0,
     },
     "silver_mirror": {
-        "name_ru": "Зеркальное серебро (Mirror Chrome)",
+        "name_ru": '镜面银 (Mirror Chrome)',
         "stops": [(0.0, (28, 32, 40)), (0.35, (108, 118, 134)), (0.68, (202, 212, 226)), (0.88, (242, 246, 255)), (1.0, (255, 255, 255))],
         "wave": 0.0,
     },
     "dark_titanium": {
-        "name_ru": "Тёмный титан / Воронёная сталь",
+        "name_ru": '深色钛 / 烤蓝钢',
         "stops": [(0.0, (12, 14, 18)), (0.40, (44, 50, 62)), (0.72, (98, 110, 128)), (0.90, (176, 192, 214)), (1.0, (232, 240, 250))],
         "wave": 0.0,
     },
     "sparta_crimson": {
-        "name_ru": "SPARTA Алый хром (Crimson Metallic)",
+        "name_ru": 'SPARTA 猩红铬 (Crimson Metallic)',
         "stops": [(0.0, (32, 4, 8)), (0.38, (132, 14, 24)), (0.70, (224, 38, 46)), (0.90, (255, 142, 110)), (1.0, (255, 232, 210))],
         "wave": 0.0,
     },
     "cyber_blue": {
-        "name_ru": "Сапфировый / Кибер-синий хром",
+        "name_ru": '蓝宝石 / 赛博蓝镀铬',
         "stops": [(0.0, (6, 16, 46)), (0.38, (18, 66, 178)), (0.70, (48, 154, 248)), (0.90, (162, 232, 255)), (1.0, (240, 252, 255))],
         "wave": 0.0,
     },
     "emerald_chrome": {
-        "name_ru": "Изумрудный хром (Emerald)",
+        "name_ru": '祖母绿镀铬（Emerald）',
         "stops": [(0.0, (4, 32, 18)), (0.38, (14, 118, 66)), (0.70, (44, 206, 120)), (0.90, (166, 252, 200)), (1.0, (238, 255, 244))],
         "wave": 0.0,
     },
     "damascus_steel": {
-        "name_ru": "Дамасская сталь (Волны + Блеск)",
+        "name_ru": '大马士革钢（波纹 + 光泽）',
         "stops": [(0.0, (24, 26, 30)), (0.35, (76, 82, 92)), (0.65, (158, 166, 178)), (0.88, (224, 230, 238)), (1.0, (252, 252, 255))],
         "wave": 1.0,
     },
@@ -117,7 +117,7 @@ def clean_masked_png_to_goldsrc(
     """
     arr = np.asarray(img_rgba, dtype=np.uint8)
     if arr.ndim != 3 or arr.shape[2] < 3:
-        raise ValueError("Ожидается RGB/RGBA изображение.")
+        raise ValueError('需要 RGB/RGBA 图像。')
     h, w = arr.shape[:2]
     rgb = arr[..., :3].copy()
     alpha = arr[..., 3] if arr.shape[2] >= 4 else np.full((h, w), 255, dtype=np.uint8)
@@ -273,7 +273,7 @@ def apply_material_fx_to_mdl(
     mdl = parse_mdl(src, decode_animations=False)
     valid_idxs = [i for i in tex_indices if 0 <= i < len(mdl.textures)]
     if not valid_idxs:
-        raise ValueError("Выберите хотя бы одну текстуру модели.")
+        raise ValueError('请至少选择一张模型贴图。')
 
     updates: dict[int, dict[str, Any]] = {}
     stats: dict[str, Any] = {"mode": mode, "modified_textures": len(valid_idxs), "details": []}
@@ -282,7 +282,7 @@ def apply_material_fx_to_mdl(
         tex = mdl.textures[ti]
         if mode == "masked_png":
             if not png_path or not Path(png_path).is_file():
-                raise FileNotFoundError("Выберите PNG/TGA изображение с прозрачностью для импорта {masked}.")
+                raise FileNotFoundError('选择带透明度的 PNG/TGA 图片，用于导入 {masked}。')
             with Image.open(png_path) as im_raw:
                 im = im_raw.convert("RGBA").resize((tex.width, tex.height), Image.Resampling.LANCZOS)
                 res = clean_masked_png_to_goldsrc(
@@ -322,7 +322,7 @@ def apply_material_fx_to_mdl(
         elif mode == "fullbright":
             new_flags = tex.flags | STUDIO_NF_FULLBRIGHT
             updates[ti] = {"flags": new_flags}
-            stats["details"].append(f"{tex.name}: STUDIO_NF_FULLBRIGHT включён (светится в темноте)")
+            stats["details"].append(f"{tex.name}: STUDIO_NF_FULLBRIGHT 已启用（在黑暗中发光）")
 
         elif mode == "additive":
             # Optionally crush near-black background to pure (0,0,0) so Additive glow has zero murky rectangle
@@ -337,14 +337,14 @@ def apply_material_fx_to_mdl(
             else:
                 new_flags = (tex.flags & ~STUDIO_NF_MASKED) | STUDIO_NF_ADDITIVE
                 updates[ti] = {"flags": new_flags}
-            stats["details"].append(f"{tex.name}: STUDIO_NF_ADDITIVE (чёрный фон прозрачен, cut={additive_black_cut})")
+            stats["details"].append(f"{tex.name}: STUDIO_NF_ADDITIVE（黑色背景透明，cut={additive_black_cut})")
 
         elif mode == "clear_fx":
             clean_f = tex.flags & ~(STUDIO_NF_CHROME | STUDIO_NF_FULLBRIGHT | STUDIO_NF_ADDITIVE | STUDIO_NF_MASKED | STUDIO_NF_FLATSHADE)
             updates[ti] = {"flags": clean_f}
-            stats["details"].append(f"{tex.name}: все спецфлаги сброшены")
+            stats["details"].append(f"{tex.name}：全部特殊标志已重置")
         else:
-            raise ValueError(f"Неизвестный режим материала: {mode}")
+            raise ValueError(f"未知材质模式：{mode}")
 
     saved = patch_mdl_binary(mdl, out_t, texture_updates=updates, create_backup=False)
     stats["mdl_path"] = str(saved)
@@ -357,10 +357,10 @@ def apply_material_fx_to_mdl(
 # ===========================================================================
 
 AMXX_PLUGIN_TEMPLATES: list[tuple[str, str]] = [
-    ("weapon_skins_menu", "Меню скинов оружия (/skins — pev_skin / pev_body + v_/p_/w_)"),
-    ("weapon_inspect", "Осмотр оружия (Inspect по клавише F / impulse 100)"),
-    ("accessory_follow", "Шапка / Крылья / Аксессуар на игроке (MOVETYPE_FOLLOW + меню)"),
-    ("player_model_vip", "VIP / Admin / Командный скин игрока (rg_set_user_model + T/CT)"),
+    ("weapon_skins_menu", '武器皮肤菜单（/skins — pev_skin / pev_body + v_/p_/w_）'),
+    ("weapon_inspect", '检视武器（按 F 键 Inspect / impulse 100）'),
+    ("accessory_follow", '玩家身上的帽子 / 翅膀 / 配饰 (MOVETYPE_FOLLOW + 菜单)'),
+    ("player_model_vip", 'VIP / Admin / 队伍玩家皮肤（rg_set_user_model + T/CT）'),
 ]
 
 CS16_WEAPONS: list[tuple[str, str, str]] = [
@@ -368,7 +368,7 @@ CS16_WEAPONS: list[tuple[str, str, str]] = [
     ("WEAPON_M4A1", "weapon_m4a1", "M4A1"),
     ("WEAPON_AWP", "weapon_awp", "AWP"),
     ("WEAPON_DEAGLE", "weapon_deagle", "Desert Eagle"),
-    ("WEAPON_KNIFE", "weapon_knife", "Knife (Нож)"),
+    ("WEAPON_KNIFE", "weapon_knife", 'Knife（刀）'),
     ("WEAPON_USP", "weapon_usp", "USP"),
     ("WEAPON_GLOCK18", "weapon_glock18", "Glock-18"),
     ("WEAPON_FAMAS", "weapon_famas", "FAMAS"),
@@ -385,11 +385,11 @@ CS16_WEAPONS: list[tuple[str, str, str]] = [
 ]
 
 AMXX_ACCESS_FLAGS: list[tuple[str, str]] = [
-    ("0", "Доступно всем игрокам (0)"),
-    ("ADMIN_LEVEL_H", "VIP флаг 't' (ADMIN_LEVEL_H)"),
-    ("ADMIN_RESERVATION", "Флаг 'b' (ADMIN_RESERVATION)"),
-    ("ADMIN_BAN", "Админ флаг 'd' (ADMIN_BAN)"),
-    ("ADMIN_RCON", "Гл. админ флаг 'l' (ADMIN_RCON)"),
+    ("0", '所有玩家可用（0）'),
+    ("ADMIN_LEVEL_H", "VIP 标志 't' (ADMIN_LEVEL_H)"),
+    ("ADMIN_RESERVATION", "标志 'b' (ADMIN_RESERVATION)"),
+    ("ADMIN_BAN", "管理员标志 'd' (ADMIN_BAN)"),
+    ("ADMIN_RCON", "主管理员标志 'l' (ADMIN_RCON)"),
 ]
 
 
@@ -591,76 +591,7 @@ public plugin_init()
     register_clcmd("{cmd_clean}", "CmdOpenSkinMenu");
 
     RegisterHookChain(RG_CBasePlayerWeapon_DefaultDeploy, "OnWeaponDeploy_Pre", false);
-{body_anim_reg}{w_hook}}}
-
-public client_putinserver(id)
-{{
-    g_iSelected[id] = 0;
-}}
-
-public client_disconnected(id)
-{{
-    g_iSelected[id] = -1;
-}}
-
-public CmdOpenSkinMenu(id)
-{{
-    if (!is_user_connected(id) || is_user_bot(id) || is_user_hltv(id))
-        return PLUGIN_HANDLED;
-
-    if (ACCESS_FLAG != 0 && !(get_user_flags(id) & ACCESS_FLAG))
-    {{
-        client_print(id, print_chat, "[SPARTA] Недостаточно прав для выбора скина.");
-        return PLUGIN_HANDLED;
-    }}
-
-    new iMenu = menu_create("SPARTA Skins — {stem}", "MenuSkinHandler");
-    for (new i = 0; i < sizeof(g_szSkinNames); i++)
-    {{
-        new szItem[48];
-        formatex(szItem, charsmax(szItem), "%s%s", g_szSkinNames[i], (g_iSelected[id] == i) ? " [ВЫБРАН]" : "");
-        menu_additem(iMenu, szItem);
-    }}
-    menu_setprop(iMenu, MPROP_EXITNAME, "Выход");
-    menu_display(id, iMenu, 0);
-    return PLUGIN_HANDLED;
-}}
-
-public MenuSkinHandler(id, iMenu, iItem)
-{{
-    if (iItem == MENU_EXIT || !is_user_connected(id))
-    {{
-        menu_destroy(iMenu);
-        return PLUGIN_HANDLED;
-    }}
-
-    if (0 <= iItem < sizeof(g_szSkinNames))
-    {{
-        g_iSelected[id] = iItem;
-        client_print(id, print_chat, "[SPARTA] Выбран скин: %s (сменит при доставании оружия).", g_szSkinNames[iItem]);
-    }}
-
-    menu_destroy(iMenu);
-    return PLUGIN_HANDLED;
-}}
-
-public OnWeaponDeploy_Pre(const iWeapon, szViewModel[], szWeaponModel[], iAnim, szAnimExt[], iSkipLocal)
-{{
-    if (is_nullent(iWeapon) || WeaponIdType:get_member(iWeapon, m_iId) != TARGET_WEAPON)
-        return HC_CONTINUE;
-
-    new pPlayer = get_member(iWeapon, m_pPlayer);
-    if (!(1 <= pPlayer <= MaxClients) || !is_user_alive(pPlayer) || is_user_bot(pPlayer) || is_user_hltv(pPlayer))
-        return HC_CONTINUE;
-
-    if (ACCESS_FLAG != 0 && !(get_user_flags(pPlayer) & ACCESS_FLAG))
-        return HC_CONTINUE;
-
-    if (g_iSelected[pPlayer] < 0)
-        return HC_CONTINUE;
-
-    SetHookChainArg(2, ATYPE_STRING, MODEL_V);
-{p_apply}{extra_apply}    return HC_CONTINUE;
+{body_anim_reg}{w_hook}}}\n\npublic client_putinserver(id)\n{{\n    g_iSelected[id] = 0;\n}}\n\npublic client_disconnected(id)\n{{\n    g_iSelected[id] = -1;\n}}\n\npublic CmdOpenSkinMenu(id)\n{{\n    if (!is_user_connected(id) || is_user_bot(id) || is_user_hltv(id))\n        return PLUGIN_HANDLED;\n\n    if (ACCESS_FLAG != 0 && !(get_user_flags(id) & ACCESS_FLAG))\n    {{\n        client_print(id, print_chat, "[SPARTA] 权限不足，无法选择皮肤。");\n        return PLUGIN_HANDLED;\n    }}\n\n    new iMenu = menu_create("SPARTA Skins — {stem}", "MenuSkinHandler");\n    for (new i = 0; i < sizeof(g_szSkinNames); i++)\n    {{\n        new szItem[48];\n        formatex(szItem, charsmax(szItem), "%s%s", g_szSkinNames[i], (g_iSelected[id] == i) ? " [已选]" : "");\n        menu_additem(iMenu, szItem);\n    }}\n    menu_setprop(iMenu, MPROP_EXITNAME, "退出");\n    menu_display(id, iMenu, 0);\n    return PLUGIN_HANDLED;\n}}\n\npublic MenuSkinHandler(id, iMenu, iItem)\n{{\n    if (iItem == MENU_EXIT || !is_user_connected(id))\n    {{\n        menu_destroy(iMenu);\n        return PLUGIN_HANDLED;\n    }}\n\n    if (0 <= iItem < sizeof(g_szSkinNames))\n    {{\n        g_iSelected[id] = iItem;\n        client_print(id, print_chat, "[SPARTA] 已选皮肤：%s（拔出武器时更换）。", g_szSkinNames[iItem]);\n    }}\n\n    menu_destroy(iMenu);\n    return PLUGIN_HANDLED;\n}}\n\npublic OnWeaponDeploy_Pre(const iWeapon, szViewModel[], szWeaponModel[], iAnim, szAnimExt[], iSkipLocal)\n{{\n    if (is_nullent(iWeapon) || WeaponIdType:get_member(iWeapon, m_iId) != TARGET_WEAPON)\n        return HC_CONTINUE;\n\n    new pPlayer = get_member(iWeapon, m_pPlayer);\n    if (!(1 <= pPlayer <= MaxClients) || !is_user_alive(pPlayer) || is_user_bot(pPlayer) || is_user_hltv(pPlayer))\n        return HC_CONTINUE;\n\n    if (ACCESS_FLAG != 0 && !(get_user_flags(pPlayer) & ACCESS_FLAG))\n        return HC_CONTINUE;\n\n    if (g_iSelected[pPlayer] < 0)\n        return HC_CONTINUE;\n\n    SetHookChainArg(2, ATYPE_STRING, MODEL_V);\n{p_apply}{extra_apply}    return HC_CONTINUE;
 }}
 {body_anim_hook}{w_block}"""
         filename = f"sparta_skins_{re.sub(r'[^a-zA-Z0-9_]', '_', stem)}.sma"
@@ -815,128 +746,7 @@ public plugin_init()
 
     register_clcmd("say /{cmd_clean}", "CmdAccMenu");
     register_clcmd("say_team /{cmd_clean}", "CmdAccMenu");
-    register_clcmd("{cmd_clean}", "CmdAccMenu");
-
-    RegisterHookChain(RG_CBasePlayer_Spawn, "OnPlayerSpawn_Post", true);
-    RegisterHookChain(RG_CBasePlayer_Killed, "OnPlayerKilled_Post", true);
-}}
-
-public plugin_end()
-{{
-    for (new i = 1; i <= MaxClients; i++)
-        RemoveAccessory(i);
-}}
-
-public client_putinserver(id)
-{{
-    g_iAccEnt[id] = 0;
-    g_iAccBody[id] = -1;
-}}
-
-public client_disconnected(id)
-{{
-    RemoveAccessory(id);
-    g_iAccBody[id] = -1;
-}}
-
-public OnPlayerSpawn_Post(const id)
-{{
-    if (!is_user_alive(id) || is_user_bot(id) || is_user_hltv(id))
-        return;
-
-    if (g_iAccBody[id] >= 0)
-        ApplyAccessory(id, g_iAccBody[id]);
-}}
-
-public OnPlayerKilled_Post(const iVictim, iAttacker, iGib)
-{{
-    RemoveAccessory(iVictim);
-}}
-
-public CmdAccMenu(id)
-{{
-    if (!is_user_connected(id) || is_user_bot(id) || is_user_hltv(id))
-        return PLUGIN_HANDLED;
-
-    if (ACCESS_FLAG != 0 && !(get_user_flags(id) & ACCESS_FLAG))
-    {{
-        client_print(id, print_chat, "[SPARTA] Аксессуары доступны только VIP/Admin.");
-        return PLUGIN_HANDLED;
-    }}
-
-    new iMenu = menu_create("SPARTA Аксессуар — {stem}", "MenuAccHandler");
-    menu_additem(iMenu, "Снять аксессуар");
-    for (new i = 0; i < sizeof(g_szSubNames); i++)
-        menu_additem(iMenu, g_szSubNames[i]);
-
-    menu_setprop(iMenu, MPROP_EXITNAME, "Выход");
-    menu_display(id, iMenu, 0);
-    return PLUGIN_HANDLED;
-}}
-
-public MenuAccHandler(id, iMenu, iItem)
-{{
-    if (iItem == MENU_EXIT || !is_user_connected(id))
-    {{
-        menu_destroy(iMenu);
-        return PLUGIN_HANDLED;
-    }}
-
-    if (iItem == 0)
-    {{
-        g_iAccBody[id] = -1;
-        RemoveAccessory(id);
-        client_print(id, print_chat, "[SPARTA] Аксессуар снят.");
-    }}
-    else
-    {{
-        new iBody = iItem - 1;
-        if (0 <= iBody < sizeof(g_szSubNames))
-        {{
-            g_iAccBody[id] = iBody;
-            if (is_user_alive(id))
-                ApplyAccessory(id, iBody);
-            client_print(id, print_chat, "[SPARTA] Выбран аксессуар: %s", g_szSubNames[iBody]);
-        }}
-    }}
-
-    menu_destroy(iMenu);
-    return PLUGIN_HANDLED;
-}}
-
-stock ApplyAccessory(const id, const iBody)
-{{
-    if (!is_user_alive(id))
-        return;
-
-    new iEnt = g_iAccEnt[id];
-    if (is_nullent(iEnt))
-    {{
-        iEnt = rg_create_entity("info_target");
-        if (is_nullent(iEnt))
-            return;
-
-        set_entvar(iEnt, var_classname, "sparta_accessory");
-        set_entvar(iEnt, var_movetype, MOVETYPE_FOLLOW);
-        set_entvar(iEnt, var_aiment, id);
-        set_entvar(iEnt, var_owner, id);
-        set_entvar(iEnt, var_model, MODEL_ACC);
-        set_entvar(iEnt, var_modelindex, g_iModelIndex);
-        g_iAccEnt[id] = iEnt;
-    }}
-
-    set_entvar(iEnt, var_body, iBody);
-    set_entvar(iEnt, var_effects, get_entvar(iEnt, var_effects) & ~EF_NODRAW);
-}}
-
-stock RemoveAccessory(const id)
-{{
-    new iEnt = g_iAccEnt[id];
-    g_iAccEnt[id] = 0;
-    if (!is_nullent(iEnt))
-        set_entvar(iEnt, var_flags, FL_KILLME);
-}}
-"""
+    register_clcmd("{cmd_clean}", "CmdAccMenu");\n\n    RegisterHookChain(RG_CBasePlayer_Spawn, "OnPlayerSpawn_Post", true);\n    RegisterHookChain(RG_CBasePlayer_Killed, "OnPlayerKilled_Post", true);\n}}\n\npublic plugin_end()\n{{\n    for (new i = 1; i <= MaxClients; i++)\n        RemoveAccessory(i);\n}}\n\npublic client_putinserver(id)\n{{\n    g_iAccEnt[id] = 0;\n    g_iAccBody[id] = -1;\n}}\n\npublic client_disconnected(id)\n{{\n    RemoveAccessory(id);\n    g_iAccBody[id] = -1;\n}}\n\npublic OnPlayerSpawn_Post(const id)\n{{\n    if (!is_user_alive(id) || is_user_bot(id) || is_user_hltv(id))\n        return;\n\n    if (g_iAccBody[id] >= 0)\n        ApplyAccessory(id, g_iAccBody[id]);\n}}\n\npublic OnPlayerKilled_Post(const iVictim, iAttacker, iGib)\n{{\n    RemoveAccessory(iVictim);\n}}\n\npublic CmdAccMenu(id)\n{{\n    if (!is_user_connected(id) || is_user_bot(id) || is_user_hltv(id))\n        return PLUGIN_HANDLED;\n\n    if (ACCESS_FLAG != 0 && !(get_user_flags(id) & ACCESS_FLAG))\n    {{\n        client_print(id, print_chat, "[SPARTA] 配件仅供 VIP/管理员使用。");\n        return PLUGIN_HANDLED;\n    }}\n\n    new iMenu = menu_create("SPARTA 配件 — {stem}", "MenuAccHandler");\n    menu_additem(iMenu, "取下配件");\n    for (new i = 0; i < sizeof(g_szSubNames); i++)\n        menu_additem(iMenu, g_szSubNames[i]);\n\n    menu_setprop(iMenu, MPROP_EXITNAME, "退出");\n    menu_display(id, iMenu, 0);\n    return PLUGIN_HANDLED;\n}}\n\npublic MenuAccHandler(id, iMenu, iItem)\n{{\n    if (iItem == MENU_EXIT || !is_user_connected(id))\n    {{\n        menu_destroy(iMenu);\n        return PLUGIN_HANDLED;\n    }}\n\n    if (iItem == 0)\n    {{\n        g_iAccBody[id] = -1;\n        RemoveAccessory(id);\n        client_print(id, print_chat, "[SPARTA] 配件已取下。");\n    }}\n    else\n    {{\n        new iBody = iItem - 1;\n        if (0 <= iBody < sizeof(g_szSubNames))\n        {{\n            g_iAccBody[id] = iBody;\n            if (is_user_alive(id))\n                ApplyAccessory(id, iBody);\n            client_print(id, print_chat, "[SPARTA] 已选配件：%s", g_szSubNames[iBody]);\n        }}\n    }}\n\n    menu_destroy(iMenu);\n    return PLUGIN_HANDLED;\n}}\n\nstock ApplyAccessory(const id, const iBody)\n{{\n    if (!is_user_alive(id))\n        return;\n\n    new iEnt = g_iAccEnt[id];\n    if (is_nullent(iEnt))\n    {{\n        iEnt = rg_create_entity("info_target");\n        if (is_nullent(iEnt))\n            return;\n\n        set_entvar(iEnt, var_classname, "sparta_accessory");\n        set_entvar(iEnt, var_movetype, MOVETYPE_FOLLOW);\n        set_entvar(iEnt, var_aiment, id);\n        set_entvar(iEnt, var_owner, id);\n        set_entvar(iEnt, var_model, MODEL_ACC);\n        set_entvar(iEnt, var_modelindex, g_iModelIndex);\n        g_iAccEnt[id] = iEnt;\n    }}\n\n    set_entvar(iEnt, var_body, iBody);\n    set_entvar(iEnt, var_effects, get_entvar(iEnt, var_effects) & ~EF_NODRAW);\n}}\n\nstock RemoveAccessory(const id)\n{{\n    new iEnt = g_iAccEnt[id];\n    g_iAccEnt[id] = 0;\n    if (!is_nullent(iEnt))\n        set_entvar(iEnt, var_flags, FL_KILLME);\n}}\n"""
         filename = f"sparta_accessory_{re.sub(r'[^a-zA-Z0-9_]', '_', stem)}.sma"
 
     else:  # player_model_vip
@@ -1036,7 +846,7 @@ def compile_amxx_sma(
             "amxx_path": "",
             "errors": 1,
             "warnings": 0,
-            "log": "Локальный компилятор amxxpc.exe не найден. Сохраните .sma и скомпилируйте его в вашем AMX Mod X 1.10 + ReAPI.",
+            "log": '未找到本地编译器 amxxpc.exe。请保存 .sma 并在您的 AMX Mod X 1.10 + ReAPI 中编译。',
         }
 
     src = Path(sma_path).resolve()
@@ -1110,7 +920,7 @@ def auto_lay_w_model_flat(
                 all_pts.append(v.pos)
 
     if not all_pts:
-        raise RuntimeError("В модели не найдено вершин геометрии для укладки на пол.")
+        raise RuntimeError('模型中未找到可放到地面上的几何顶点。')
 
     pts = np.asarray(all_pts, dtype=np.float64)
     before_ext = (pts.max(axis=0) - pts.min(axis=0)).tolist()
@@ -1180,7 +990,7 @@ def auto_lay_w_model_flat(
     )
     comp = compile_qc(qc_p, cwd=dec["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=None)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка пересборки w_-модели:\n{comp['hint']}\n{comp['log'][-1000:]}")
+        raise RuntimeError(f"重建 w_ 模型错误：\n{comp['hint']}\n{comp['log'][-1000:]}")
 
     final_b, _ = _sanitize_mdl_binary_in_memory(Path(comp["mdl_path"]).read_bytes(), fix_bbox=True, strip_traps=False)
     atomic_write_bytes(out_t, final_b, create_backup=False)

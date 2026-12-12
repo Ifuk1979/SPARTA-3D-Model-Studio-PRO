@@ -28,34 +28,34 @@ from sparta_studio.app_info import atomic_write_bytes
 
 GOLDSRC_SOUND_PRESETS: dict[str, dict[str, Any]] = {
     "roundsound": {
-        "name_ru": "🎵 Музыка конца раунда (Roundsound · 7 сек)",
+        "name_ru": '🎵 回合结束音乐 (Roundsound · 7 秒)',
         "sample_rate": 22050,
         "bits": 16,
         "normalize_db": -1.5,
         "fade_in_ms": 200,
         "fade_out_ms": 800,
         "max_sec": 7.0,
-        "hint_ru": "Оптимально для музыки в конце раунда CS 1.6: 22050 Hz Mono 16-bit, ровная громкость, мягкий вход и затухание.",
+        "hint_ru": '最适合 CS 1.6 回合结束音乐：22050 Hz Mono 16-bit，音量均匀，淡入和淡出柔和。',
     },
     "weapon_sfx": {
-        "name_ru": "🔫 Звук оружия / UI / Killstreak (Чёткий)",
+        "name_ru": '🔫 武器 / UI / Killstreak 声音（清晰）',
         "sample_rate": 22050,
         "bits": 16,
         "normalize_db": -1.0,
         "fade_in_ms": 0,
         "fade_out_ms": 20,
         "max_sec": 0.0,
-        "hint_ru": "Максимальное качество для выстрелов, ножа, Headshot / Double Kill и меню (22050 Hz Mono 16-bit PCM).",
+        "hint_ru": '为枪声、刀声、Headshot / Double Kill 和菜单提供最高质量（22050 Hz Mono 16-bit PCM）。',
     },
     "fastdl_lite": {
-        "name_ru": "⚡ Ультра-лёгкий FastDL (11025 Hz · 8-bit)",
+        "name_ru": '⚡ 超轻量 FastDL（11025 Hz · 8-bit）',
         "sample_rate": 11025,
         "bits": 8,
         "normalize_db": -2.0,
         "fade_in_ms": 50,
         "fade_out_ms": 250,
         "max_sec": 0.0,
-        "hint_ru": "Вес файла в 4 раза меньше! Идеально для длинных приветствий, радиокоманд и быстрой скачки FastDL.",
+        "hint_ru": '文件体积减小到原来的 1/4！非常适合长迎宾音、无线电指令和 FastDL 快速下载。',
     },
 }
 
@@ -109,7 +109,7 @@ if platform.system() == "Windows":
 def _decode_audio_via_media_foundation(path: Path) -> tuple[np.ndarray, int, int]:
     """Decode MP3 / M4A / AAC / WMA / WAV / MP4 audio natively on Windows 7 SP1–11 using Media Foundation."""
     if platform.system() != "Windows":
-        raise RuntimeError("Media Foundation доступен только на Windows.")
+        raise RuntimeError('Media Foundation 仅在 Windows 上可用。')
     from ctypes import wintypes
 
     mfplat = ctypes.windll.mfplat
@@ -117,7 +117,7 @@ def _decode_audio_via_media_foundation(path: Path) -> tuple[np.ndarray, int, int
     ole32 = ctypes.windll.ole32
     ole32.CoInitializeEx(None, 0)
     if mfplat.MFStartup(0x00020070, 0) != 0:
-        raise RuntimeError("Не удалось инициализировать Windows Media Foundation.")
+        raise RuntimeError('无法初始化 Windows Media Foundation。')
 
     reader = ctypes.c_void_p()
     mt = ctypes.c_void_p()
@@ -125,7 +125,7 @@ def _decode_audio_via_media_foundation(path: Path) -> tuple[np.ndarray, int, int
     try:
         hr = mfrw.MFCreateSourceReaderFromURL(str(path), None, ctypes.byref(reader))
         if hr != 0 or not reader.value:
-            raise RuntimeError(f"Media Foundation не смог открыть '{path.name}' (hr=0x{hr & 0xFFFFFFFF:08X}).")
+            raise RuntimeError(f"Media Foundation 无法打开 '{path.name}' (hr=0x{hr & 0xFFFFFFFF:08X}).")
         if mfplat.MFCreateMediaType(ctypes.byref(mt)) != 0:
             raise RuntimeError("MFCreateMediaType failed.")
 
@@ -158,7 +158,7 @@ def _decode_audio_via_media_foundation(path: Path) -> tuple[np.ndarray, int, int
                 reader, 0xFFFFFFFD, None, mt
             )
             if hr_s2 != 0:
-                raise RuntimeError(f"Формат аудио '{path.name}' не поддерживается кодеком Windows (hr=0x{hr_s2 & 0xFFFFFFFF:08X}).")
+                raise RuntimeError(f"音频格式 '{path.name}' 不受 Windows 编解码器支持 (hr=0x{hr_s2 & 0xFFFFFFFF:08X}).")
 
         if _mf_vtbl(reader, 6, ctypes.HRESULT, wintypes.DWORD, ctypes.POINTER(ctypes.c_void_p))(
             reader, 0xFFFFFFFD, ctypes.byref(cur_mt)
@@ -215,7 +215,7 @@ def _decode_audio_via_media_foundation(path: Path) -> tuple[np.ndarray, int, int
 
         raw = b"".join(chunks)
         if not raw:
-            raise RuntimeError(f"В файле '{path.name}' не найдено аудио-данных.")
+            raise RuntimeError(f"在文件 '{path.name}' 未找到音频数据。")
 
         n_ch = max(1, int(ch.value))
         s_rate = max(4000, int(sr.value))
@@ -245,7 +245,7 @@ def decode_video_frames_media_foundation(
 ) -> list[Image.Image]:
     """Decode RGB video frames from MP4 / WMV / AVI / MOV natively on Win7 SP1–11 via Media Foundation."""
     if platform.system() != "Windows":
-        raise RuntimeError("Media Foundation доступен только на Windows.")
+        raise RuntimeError('Media Foundation 仅在 Windows 上可用。')
     from ctypes import wintypes
 
     mfplat = ctypes.windll.mfplat
@@ -253,7 +253,7 @@ def decode_video_frames_media_foundation(
     ole32 = ctypes.windll.ole32
     ole32.CoInitializeEx(None, 0)
     if mfplat.MFStartup(0x00020070, 0) != 0:
-        raise RuntimeError("Не удалось инициализировать Windows Media Foundation.")
+        raise RuntimeError('无法初始化 Windows Media Foundation。')
 
     attrs = ctypes.c_void_p()
     reader = ctypes.c_void_p()
@@ -266,7 +266,7 @@ def decode_video_frames_media_foundation(
             )
         hr = mfrw.MFCreateSourceReaderFromURL(str(path), attrs if attrs.value else None, ctypes.byref(reader))
         if hr != 0 or not reader.value:
-            raise RuntimeError(f"Media Foundation не смог открыть видео '{path.name}' (hr=0x{hr & 0xFFFFFFFF:08X}).")
+            raise RuntimeError(f"Media Foundation 无法打开视频 '{path.name}' (hr=0x{hr & 0xFFFFFFFF:08X}).")
 
         if mfplat.MFCreateMediaType(ctypes.byref(mt)) != 0:
             raise RuntimeError("MFCreateMediaType failed.")
@@ -281,7 +281,7 @@ def decode_video_frames_media_foundation(
             reader, 0xFFFFFFFC, None, mt
         )
         if hr_s != 0:
-            raise RuntimeError(f"Видеокодек '{path.name}' не поддерживается Media Foundation (hr=0x{hr_s & 0xFFFFFFFF:08X}).")
+            raise RuntimeError(f"视频编解码器 '{path.name}' 不受 Media Foundation 支持（hr=0x{hr_s & 0xFFFFFFFF:08X}).")
 
         if _mf_vtbl(reader, 6, ctypes.HRESULT, wintypes.DWORD, ctypes.POINTER(ctypes.c_void_p))(
             reader, 0xFFFFFFFC, ctypes.byref(cur_mt)
@@ -295,7 +295,7 @@ def decode_video_frames_media_foundation(
         vw = int((packed_sz.value >> 32) & 0xFFFFFFFF)
         vh = int(packed_sz.value & 0xFFFFFFFF)
         if vw <= 0 or vh <= 0 or vw > 4096 or vh > 4096:
-            raise RuntimeError(f"Некорректный размер видеокадра: {vw}×{vh}")
+            raise RuntimeError(f"视频帧大小不正确： {vw}×{vh}")
 
         stride_u = wintypes.UINT(0)
         hr_st = _mf_vtbl(cur_mt, 7, ctypes.HRESULT, ctypes.POINTER(_GUID), ctypes.POINTER(wintypes.UINT))(
@@ -364,7 +364,7 @@ def decode_video_frames_media_foundation(
         if not frames and last_im is not None:
             frames.append(last_im)
         if not frames:
-            raise RuntimeError("Не удалось извлечь кадры из видео в указанном интервале времени.")
+            raise RuntimeError('无法从指定时间范围的视频中提取帧。')
         return frames
     finally:
         _mf_release(cur_mt)
@@ -383,7 +383,7 @@ def inspect_goldsrc_wav(wav_path: str | Path) -> dict[str, Any]:
     p = Path(wav_path).resolve()
     issues: list[str] = []
     if not p.is_file():
-        return {"ok": False, "path": str(p), "issues": ["Файл не найден"]}
+        return {"ok": False, "path": str(p), "issues": ['文件未找到']}
 
     size_b = p.stat().st_size
     try:
@@ -403,23 +403,23 @@ def inspect_goldsrc_wav(wav_path: str | Path) -> dict[str, Any]:
             "sample_rate": 0,
             "bits": 0,
             "duration_sec": 0.0,
-            "issues": [f"Не стандартный PCM WAV ({exc}) — в CS 1.6 будет тишина!"],
+            "issues": [f"非标准 PCM WAV（{exc}) — 在 CS 1.6 中将无声！"],
         }
 
     bits = sw * 8
     if ct != "NONE":
-        issues.append(f"Сжатый кодек {ct} вместо PCM (в CS 1.6 не проиграется)")
+        issues.append(f"压缩编解码器 {ct} 而非 PCM（在 CS 1.6 中无法播放）")
     if ch != 1:
-        issues.append(f"Stereo ({ch} кан.) вместо Mono — для 3D/env звуков CS 1.6 нужен Mono")
+        issues.append(f"Stereo ({ch} 声道）而非 Mono — CS 1.6 的 3D/env 声音需要 Mono")
     if bits not in (8, 16):
-        issues.append(f"{bits}-bit вместо 8/16-bit PCM (в CS 1.6 будет хрип или тишина!)")
+        issues.append(f"{bits}-bit 而非 8/16-bit PCM（在 CS 1.6 中会破音或无声！）")
     if sr not in (11025, 22050):
         if sr > 22050:
-            issues.append(f"Частота {sr} Hz > 22050 Hz (GoldSrc часто сбрасывает или играет замедленно!)")
+            issues.append(f"频率 {sr} Hz > 22050 Hz（GoldSrc 常会重置或慢速播放！）")
         else:
-            issues.append(f"Нестандартная частота {sr} Hz (рекомендуется 22050 Hz или 11025 Hz)")
+            issues.append(f"非标准频率 {sr} Hz（推荐 22050 Hz 或 11025 Hz）")
     if size_b > 2 * 1024 * 1024:
-        issues.append(f"Большой вес для FastDL ({size_b / (1024 * 1024):.2f} МБ)")
+        issues.append(f"FastDL 体积过大（{size_b / (1024 * 1024):.2f} MB)")
 
     return {
         "ok": len(issues) == 0,
@@ -437,7 +437,7 @@ def decode_audio_file(path: str | Path) -> dict[str, Any]:
     """Decode WAV / MP3 / M4A / WMA / MP4 / OGG / FLAC into float32 mono [-1..1] + metadata."""
     p = Path(path).resolve()
     if not p.is_file():
-        raise FileNotFoundError(f"Аудиофайл не найден: {p}")
+        raise FileNotFoundError(f"未找到音频文件： {p}")
 
     ext = p.suffix.lower()
     # 1. Fast pure-Python WAV path (handles 8/16/24/32-bit PCM & 32-bit IEEE Float WAV)
@@ -504,7 +504,7 @@ def decode_audio_file(path: str | Path) -> dict[str, Any]:
             "decoder": "media_foundation",
         }
 
-    raise RuntimeError(f"Для декодирования формата '{ext}' на Linux установите ffmpeg (sudo apt install ffmpeg).")
+    raise RuntimeError(f"要解码格式 '{ext}' 在 Linux 上请安装 ffmpeg（sudo apt install ffmpeg）。")
 
 
 def process_audio_to_goldsrc_wav(
@@ -523,12 +523,12 @@ def process_audio_to_goldsrc_wav(
     """Trim, normalize, fade, resample, and write a clean zero-metadata GoldSrc CS 1.6 Mono PCM WAV."""
     arr = np.asarray(samples, dtype=np.float32).reshape(-1)
     if len(arr) == 0:
-        raise ValueError("Пустая аудиодорожка.")
+        raise ValueError('音轨为空。')
     sr_in = max(4000, int(src_sr))
     i0 = max(0, int(round(max(0.0, float(trim_start_sec)) * sr_in)))
     i1 = len(arr) if trim_end_sec <= 0.01 else min(len(arr), int(round(float(trim_end_sec) * sr_in)))
     if i1 <= i0 + 64:
-        raise ValueError("Слишком короткий отрезок обрезки (меньше 0.01 сек).")
+        raise ValueError('裁剪片段太短（少于 0.01 秒）。')
     seg = arr[i0:i1].copy()
 
     # Remove DC offset cleanly

@@ -233,16 +233,16 @@ class MdlModel:
     def model_role(self) -> str:
         low = self.path.name.lower()
         if low.startswith("v_"):
-            return "v_ (вид от 1-го лица)"
+            return 'v_（第一人称视角）'
         if low.startswith("p_"):
-            return "p_ (в руках игрока)"
+            return 'p_（在玩家手中）'
         if low.startswith("w_"):
-            return "w_ (на земле)"
+            return 'w_（在地上）'
         if low.startswith("shield"):
-            return "Щит"
+            return '盾牌'
         if len(self.hitboxes) >= 15 and any("bip01" in b.name.lower() for b in self.bones):
-            return "Модель игрока"
-        return "Объект / модель"
+            return '玩家模型'
+        return '对象 / 模型'
 
     def resolve_texture_index(self, skinref: int, skin_family: int = 0) -> int:
         n_tex = len(self.textures)
@@ -329,13 +329,13 @@ def parse_mdl(path: str | Path, decode_animations: bool = True) -> MdlModel:
     """Safely parse any GoldSrc v10 (.mdl) file with strict bounds checking against corruption."""
     mdl_path = Path(path).resolve()
     if not mdl_path.is_file():
-        raise FileNotFoundError(f"Файл не найден: {mdl_path}")
+        raise FileNotFoundError(f"文件未找到： {mdl_path}")
 
     fsize = mdl_path.stat().st_size
     if fsize < 244:
-        raise ValueError(f"Файл слишком мал ({fsize} байт < 244 байт заголовка studiohdr_t).")
+        raise ValueError(f"文件太小 ({fsize} 字节 < 244 字节 studiohdr_t 文件头）。")
     if fsize > _MAX_SAFE_FILE_BYTES:
-        raise ValueError(f"Файл превышает безопасный предел {_MAX_SAFE_FILE_BYTES // (1024 * 1024)} МБ.")
+        raise ValueError(f"文件超过安全上限 {_MAX_SAFE_FILE_BYTES // (1024 * 1024)} MB。")
 
     data = mdl_path.read_bytes()
     n_data = len(data)
@@ -343,16 +343,16 @@ def parse_mdl(path: str | Path, decode_animations: bool = True) -> MdlModel:
 
     ident, version, raw_name, hdr_length = struct.unpack_from("<4si64si", data, 0)
     if ident == b"IDSQ":
-        raise ValueError("Это внешний файл группы анимаций (IDSQ, *01.mdl), а не основная модель (IDST).")
+        raise ValueError('这是外部动画组文件 (IDSQ, *01.mdl)，不是主模型 (IDST)。')
     if ident != b"IDST":
-        raise ValueError(f"Неверная сигнатура '{ident.decode('latin-1', errors='replace')}' (требуется 'IDST').")
+        raise ValueError(f"签名无效 '{ident.decode('latin-1', errors='replace')}'（需要 'IDST'）。")
     if version != 10:
         if 44 <= version <= 53:
-            raise ValueError(f"Обнаружен Source Engine MDL v{version} (CS:S/CS:GO). Для CS 1.6 нужен GoldSrc v10.")
-        raise ValueError(f"Неподдерживаемая версия MDL: {version} (требуется GoldSrc v10).")
+            raise ValueError(f"检测到 Source Engine MDL v{version} (CS:S/CS:GO)。CS 1.6 需要 GoldSrc v10。")
+        raise ValueError(f"不支持的 MDL 版本： {version} （需要 GoldSrc v10）。")
 
     if hdr_length != n_data:
-        issues.append(f"Поле length в заголовке ({hdr_length}) не совпадает с размером файла ({n_data}).")
+        issues.append(f"文件头中的 length 字段 ({hdr_length}) 与文件大小不符 ({n_data}).")
 
     eyepos = [float(v) if math.isfinite(v) else 0.0 for v in struct.unpack_from("<3f", data, 76)]
     min_b = [float(v) if math.isfinite(v) else 0.0 for v in struct.unpack_from("<3f", data, 88)]
@@ -393,17 +393,17 @@ def parse_mdl(path: str | Path, decode_animations: bool = True) -> MdlModel:
                     tex_source_is_t = True
                     break
         if t_mdl_path is None:
-            issues.append("Модель не содержит встроенных текстур, а внешний файл *T.mdl не найден рядом.")
+            issues.append('模型不含内置贴图，旁边也未找到外部 *T.mdl 文件。')
 
     # Bones (capped & bounds-checked)
     bones: list[MdlBone] = []
     if numbones < 0 or numbones > _MAX_SAFE_BONES:
-        issues.append(f"Некорректное количество костей: {numbones}.")
+        issues.append(f"骨骼数量不正确： {numbones}.")
         numbones = max(0, min(numbones, _MAX_SAFE_BONES))
     for i in range(numbones):
         off = boneindex + i * 112
         if off < 0 or off + 112 > n_data:
-            issues.append(f"Выход за границы файла при чтении кости #{i}.")
+            issues.append(f"读取骨骼 # 时超出文件边界{i}.")
             break
         b_name = _cstr(data[off : off + 32]) or f"bone_{i}"
         parent, b_flags = struct.unpack_from("<2i", data, off + 32)
@@ -415,12 +415,12 @@ def parse_mdl(path: str | Path, decode_animations: bool = True) -> MdlModel:
     # Hitboxes
     hitboxes: list[MdlHitbox] = []
     if numhitboxes < 0 or numhitboxes > _MAX_SAFE_HITBOXES:
-        issues.append(f"Некорректное число хитбоксов: {numhitboxes}.")
+        issues.append(f"命中盒数量无效：{numhitboxes}.")
         numhitboxes = max(0, min(numhitboxes, _MAX_SAFE_HITBOXES))
     for i in range(numhitboxes):
         off = hitboxindex + i * 32
         if off < 0 or off + 32 > n_data:
-            issues.append(f"Выход за границы файла при чтении хитбокса #{i}.")
+            issues.append(f"读取命中盒时超出文件边界 #{i}.")
             break
         h_bone, h_group = struct.unpack_from("<2i", data, off)
         h_min = [float(v) if math.isfinite(v) else 0.0 for v in struct.unpack_from("<3f", data, off + 8)]
@@ -430,12 +430,12 @@ def parse_mdl(path: str | Path, decode_animations: bool = True) -> MdlModel:
     # Attachments
     attachments: list[MdlAttachment] = []
     if numattachments < 0 or numattachments > _MAX_SAFE_ATTACHMENTS:
-        issues.append(f"Некорректное число attachments: {numattachments}.")
+        issues.append(f"attachments 数量不正确： {numattachments}.")
         numattachments = max(0, min(numattachments, _MAX_SAFE_ATTACHMENTS))
     for i in range(numattachments):
         off = attachmentindex + i * 88
         if off < 0 or off + 88 > n_data:
-            issues.append(f"Выход за границы файла при чтении attachment #{i}.")
+            issues.append(f"读取 attachment # 时超出文件边界{i}.")
             break
         a_name = _cstr(data[off : off + 32]) or f"att_{i}"
         a_type, a_bone = struct.unpack_from("<2i", data, off + 32)
@@ -446,24 +446,24 @@ def parse_mdl(path: str | Path, decode_animations: bool = True) -> MdlModel:
     textures: list[MdlTexture] = []
     n_tex_blob = len(tex_blob)
     if numtextures < 0 or numtextures > _MAX_SAFE_TEXTURES:
-        issues.append(f"Некорректное число текстур: {numtextures}.")
+        issues.append(f"贴图数量不正确： {numtextures}.")
         numtextures = max(0, min(numtextures, _MAX_SAFE_TEXTURES))
     for i in range(numtextures):
         off = textureindex + i * 80
         if off < 0 or off + 80 > n_tex_blob:
-            issues.append(f"Выход за границы при чтении заголовка текстуры #{i}.")
+            issues.append(f"读取贴图 # 头部时越界{i}.")
             break
         t_name = _cstr(tex_blob[off : off + 64]) or f"tex_{i}.bmp"
         t_flags, t_w, t_h, t_idx = struct.unpack_from("<4i", tex_blob, off + 64)
         if not (1 <= t_w <= _MAX_SAFE_TEX_DIM and 1 <= t_h <= _MAX_SAFE_TEX_DIM):
-            issues.append(f"Повреждённые размеры текстуры '{t_name}': {t_w}x{t_h}.")
+            issues.append(f"贴图尺寸已损坏 '{t_name}': {t_w}x{t_h}.")
             t_w, t_h = 8, 8
             indices = bytes(64)
             palette = bytes(768)
         else:
             pix_size = t_w * t_h
             if t_idx < 0 or t_idx + pix_size + 768 > n_tex_blob:
-                issues.append(f"Данные пикселей/палитры текстуры '{t_name}' выходят за пределы файла.")
+                issues.append(f"贴图的像素/调色板数据 '{t_name}' 超出文件范围。")
                 indices = bytes(pix_size)
                 palette = bytes(768)
             else:
@@ -483,7 +483,7 @@ def parse_mdl(path: str | Path, decode_animations: bool = True) -> MdlModel:
         for fam in range(numskinfamilies):
             row_off = skinindex + fam * numskinref * 2
             if row_off < 0 or row_off + numskinref * 2 > n_tex_blob:
-                issues.append(f"Таблица SkinFamily #{fam} обрезана.")
+                issues.append(f"SkinFamily 表 #{fam} 已裁剪。")
                 break
             skinfamilies.append(list(struct.unpack_from(f"<{numskinref}H", tex_blob, row_off)))
     if not skinfamilies and textures:
@@ -494,25 +494,25 @@ def parse_mdl(path: str | Path, decode_animations: bool = True) -> MdlModel:
     # Bodyparts -> Submodels -> Meshes
     bodyparts: list[MdlBodypart] = []
     if numbodyparts < 0 or numbodyparts > _MAX_SAFE_BODYPARTS:
-        issues.append(f"Некорректное число bodyparts: {numbodyparts}.")
+        issues.append(f"bodyparts 数量不正确：{numbodyparts}.")
         numbodyparts = max(0, min(numbodyparts, _MAX_SAFE_BODYPARTS))
 
     for bp_i in range(numbodyparts):
         bp_off = bodypartindex + bp_i * 76
         if bp_off < 0 or bp_off + 76 > n_data:
-            issues.append(f"Bodypart #{bp_i} выходит за границы файла.")
+            issues.append(f"Bodypart #{bp_i} 超出文件边界。")
             break
         bp_name = _cstr(data[bp_off : bp_off + 64]) or f"bodypart_{bp_i}"
         bp_nummodels, bp_base, bp_modelindex = struct.unpack_from("<3i", data, bp_off + 64)
         if bp_nummodels < 0 or bp_nummodels > _MAX_SAFE_SUBMODELS:
-            issues.append(f"Bodypart '{bp_name}' имеет некорректное число сабмоделей: {bp_nummodels}.")
+            issues.append(f"Bodypart '{bp_name}' 的子模型数量不正确：{bp_nummodels}.")
             bp_nummodels = max(0, min(bp_nummodels, _MAX_SAFE_SUBMODELS))
 
         submodels: list[MdlSubmodel] = []
         for sm_i in range(bp_nummodels):
             sm_off = bp_modelindex + sm_i * 112
             if sm_off < 0 or sm_off + 112 > n_data:
-                issues.append(f"Сабмодель #{sm_i} в '{bp_name}' выходит за границы файла.")
+                issues.append(f"子模型 #{sm_i} 在 '{bp_name}' 超出文件边界。")
                 break
             sm_name = _cstr(data[sm_off : sm_off + 64]) or f"submodel_{sm_i}"
             (
@@ -524,14 +524,14 @@ def parse_mdl(path: str | Path, decode_animations: bool = True) -> MdlModel:
             ) = struct.unpack_from("<if10i", data, sm_off + 64)
 
             if sm_numverts < 0 or sm_numverts > 65535 or sm_numnorms < 0 or sm_numnorms > 65535:
-                issues.append(f"Некорректные счётчики вершин/нормалей в '{sm_name}'.")
+                issues.append(f"顶点/法线计数不正确，位于 '{sm_name}'.")
                 continue
 
             if sm_numverts > 0 and sm_vertindex >= 0 and sm_vertindex + sm_numverts * 12 <= n_data:
                 verts = np.frombuffer(data, dtype="<f4", count=sm_numverts * 3, offset=sm_vertindex).reshape(-1, 3)
                 if not np.all(np.isfinite(verts)):
                     verts = np.nan_to_num(verts, nan=0.0, posinf=0.0, neginf=0.0)
-                    issues.append(f"В сабмодели '{sm_name}' обнаружены NaN/Inf вершины — очищены.")
+                    issues.append(f"在子模型 '{sm_name}' 发现 NaN/Inf 顶点——已清理。")
             else:
                 verts = np.zeros((max(1, sm_numverts), 3), dtype=np.float32)
 
@@ -561,7 +561,7 @@ def parse_mdl(path: str | Path, decode_animations: bool = True) -> MdlModel:
             for m_i in range(safe_nummesh):
                 m_off = sm_meshindex + m_i * 20
                 if m_off < 0 or m_off + 20 > n_data:
-                    issues.append(f"Меш #{m_i} в '{sm_name}' выходит за границы.")
+                    issues.append(f"网格 #{m_i} 在 '{sm_name}' 超出边界。")
                     break
                 _m_numtris, m_triindex, m_skinref, _m_nn, _m_ni = struct.unpack_from("<5i", data, m_off)
                 tex_w, tex_h = 256.0, 256.0
@@ -586,7 +586,7 @@ def parse_mdl(path: str | Path, decode_animations: bool = True) -> MdlModel:
                     is_fan = cmd < 0
                     count = -cmd if is_fan else cmd
                     if cur + count * 8 > n_data:
-                        issues.append(f"Повреждённый поток tristrip/trifan в '{sm_name}' меш #{m_i}.")
+                        issues.append(f"' 中的 tristrip/trifan 流已损坏{sm_name}' 网格 #{m_i}.")
                         break
                     if count < 3:
                         # Skip degenerate 1- or 2-vertex commands just like GoldSrc studio_render.cpp
@@ -654,7 +654,7 @@ def parse_mdl(path: str | Path, decode_animations: bool = True) -> MdlModel:
                 blob = ext_p.read_bytes()
                 found_ext = True
             else:
-                issues.append(f"Отсутствует внешний файл группы анимаций #{sg_i}: {ext_p.name}")
+                issues.append(f"缺少外部动画组文件 #{sg_i}: {ext_p.name}")
         seqgroups.append({"index": sg_i, "label": sg_label, "name": sg_name, "found": found_ext})
         seqgroup_blobs.append(blob)
 
@@ -664,7 +664,7 @@ def parse_mdl(path: str | Path, decode_animations: bool = True) -> MdlModel:
     for s_i in range(safe_seq):
         s_off = seqindex + s_i * 176
         if s_off < 0 or s_off + 176 > n_data:
-            issues.append(f"Sequence #{s_i} выходит за границы файла.")
+            issues.append(f"Sequence #{s_i} 超出文件边界。")
             break
         s_label = _cstr(data[s_off : s_off + 32]) or f"seq_{s_i}"
         s_fps = struct.unpack_from("<f", data, s_off + 32)[0]
@@ -774,12 +774,12 @@ def patch_mdl_binary(
             if "indices" in upd and upd["indices"] is not None:
                 idx_b = upd["indices"]
                 if len(idx_b) != pix_size:
-                    raise ValueError(f"Размер текстуры '{tex.name}' изменился — требуется перекомпиляция.")
+                    raise ValueError(f"贴图尺寸 '{tex.name}' 已更改——需要重新编译。")
                 target[tex.data_offset : tex.data_offset + pix_size] = idx_b
             if "palette" in upd and upd["palette"] is not None:
                 pal_b = upd["palette"]
                 if len(pal_b) != 768:
-                    raise ValueError("Палитра GoldSrc должна быть ровно 768 байт.")
+                    raise ValueError('GoldSrc 调色板必须正好为 768 字节。')
                 target[tex.data_offset + pix_size : tex.data_offset + pix_size + 768] = pal_b
 
     if hitbox_updates:

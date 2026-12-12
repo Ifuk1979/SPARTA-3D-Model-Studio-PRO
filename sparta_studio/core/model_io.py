@@ -102,7 +102,7 @@ def _parse_ascii_fbx_basic(fbx_path: Path) -> trimesh.Trimesh:
     m_v = re.search(r"Vertices:\s*\*\d+\s*\{\s*a:\s*([0-9eE.,+\-\s]+)\}", txt)
     m_i = re.search(r"PolygonVertexIndex:\s*\*\d+\s*\{\s*a:\s*([0-9,\-\s]+)\}", txt)
     if not m_v or not m_i:
-        raise RuntimeError("Не удалось прочитать геометрию ASCII FBX.")
+        raise RuntimeError('无法读取 ASCII FBX 几何。')
     v_nums = [float(x) for x in m_v.group(1).replace("\n", "").split(",") if x.strip()]
     verts = np.array(v_nums, dtype=np.float64).reshape(-1, 3)
     idx_nums = [int(x) for x in m_i.group(1).replace("\n", "").split(",") if x.strip()]
@@ -130,7 +130,7 @@ def _load_external_mesh_scene(src_path: Path) -> trimesh.Scene:
         if "ASCII" in det.description:
             return trimesh.Scene(_parse_ascii_fbx_basic(src_path))
         raise RuntimeError(
-            "Binary FBX требует Blender для конвертации (или экспортируйте модель в GLB/OBJ/DAE)."
+            'Binary FBX 需要 Blender 转换（或将模型导出为 GLB/OBJ/DAE）。'
         )
 
     loaded = trimesh.load(str(src_path), force="scene")
@@ -169,17 +169,17 @@ def import_any_format_to_mdl(
     work.mkdir(parents=True, exist_ok=True)
 
     if det.kind == "goldsrc_mdl":
-        return {"mdl_path": str(src), "format": det, "converted": False, "log": "Открыт напрямую GoldSrc MDL v10."}
+        return {"mdl_path": str(src), "format": det, "converted": False, "log": '已直接打开 GoldSrc MDL v10。'}
     if det.kind == "source_mdl":
         raise ValueError(det.warning)
     if not det.supported:
-        raise ValueError(f"Неподдерживаемый формат: {det.description}")
+        raise ValueError(f"不支持的格式： {det.description}")
 
     # Direct QC compile
     if det.kind == "qc":
         res = compile_qc(src, cwd=src.parent)
         if not res["ok"] or not res["mdl_path"]:
-            raise RuntimeError(f"Ошибка компиляции QC:\n{res['hint']}\n{res['log'][-1500:]}")
+            raise RuntimeError(f"QC 编译错误：\n{res['hint']}\n{res['log'][-1500:]}")
         dst = Path(out_mdl_path).resolve() if out_mdl_path else Path(res["mdl_path"])
         if dst != Path(res["mdl_path"]):
             shutil.copy2(res["mdl_path"], dst)
@@ -213,7 +213,7 @@ def import_any_format_to_mdl(
             f'$body "studio" "reference"\n$sequence "idle" "idle" fps 30 loop\n').replace("\r\n", "\n").encode("latin-1", errors="replace"))
         res = compile_qc(qc_path, cwd=work)
         if not res["ok"] or not res["mdl_path"]:
-            raise RuntimeError(f"Ошибка компиляции SMD:\n{res['hint']}\n{res['log'][-1500:]}")
+            raise RuntimeError(f"SMD 编译错误：\n{res['hint']}\n{res['log'][-1500:]}")
         dst = Path(out_mdl_path).resolve() if out_mdl_path else Path(res["mdl_path"])
         if dst != Path(res["mdl_path"]):
             shutil.copy2(res["mdl_path"], dst)
@@ -224,7 +224,7 @@ def import_any_format_to_mdl(
     dumped = scene.dump()
     meshes: list[trimesh.Trimesh] = [m for m in dumped if isinstance(m, trimesh.Trimesh) and len(m.faces) > 0]
     if not meshes:
-        raise RuntimeError(f"В файле '{src.name}' не найдено треугольных мешей.")
+        raise RuntimeError(f"在文件 '{src.name}' 未找到三角形网格。")
 
     # Compute overall bounds to normalize scale cleanly for GoldSrc units
     all_v = np.vstack([m.vertices for m in meshes])
@@ -318,7 +318,7 @@ def import_any_format_to_mdl(
         f'$sequence "idle" "idle" fps 30 loop\n').replace("\r\n", "\n").encode("latin-1", errors="replace"))
     res = compile_qc(qc_path, cwd=work)
     if not res["ok"] or not res["mdl_path"]:
-        raise RuntimeError(f"Ошибка конвертации '{src.name}' в GoldSrc MDL:\n{res['hint']}\n{res['log'][-1500:]}")
+        raise RuntimeError(f"转换错误 '{src.name}' 在 GoldSrc MDL 中：\n{res['hint']}\n{res['log'][-1500:]}")
 
     dst = Path(out_mdl_path).resolve() if out_mdl_path else Path(res["mdl_path"])
     if dst != Path(res["mdl_path"]):
@@ -351,7 +351,7 @@ def export_mdl_to_format(
         else:
             smds = sorted(dec["out_dir"].glob("*.smd"))
             if not smds:
-                raise RuntimeError("SMD не найден после декомпиляции.")
+                raise RuntimeError('反编译后未找到 SMD。')
             shutil.copy2(smds[0], dst)
         return dst
 
@@ -398,7 +398,7 @@ def export_mdl_to_format(
     if ext == ".fbx":
         blender = discover_tools().get("blender")
         if not blender or not Path(blender).is_file():
-            raise RuntimeError("Экспорт в FBX требует Blender; используйте GLB/OBJ/DAE или установите Blender.")
+            raise RuntimeError('导出 FBX 需要 Blender；请使用 GLB/OBJ/DAE 或安装 Blender。')
         with tempfile.TemporaryDirectory(prefix="sparta_exp_fbx_") as td:
             tmp_glb = Path(td) / "export.glb"
             scene.export(str(tmp_glb))
@@ -411,7 +411,7 @@ def export_mdl_to_format(
             creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
             proc = subprocess.run([blender, "--background", "--python-expr", script], creationflags=creationflags)
             if proc.returncode != 0 or not dst.is_file():
-                raise RuntimeError("Ошибка экспорта FBX через Blender.")
+                raise RuntimeError('通过 Blender 导出 FBX 时出错。')
         return dst
 
     if ext == ".dae":
@@ -467,7 +467,7 @@ def export_mdl_to_format(
 def export_texture_image(mdl: MdlModel, tex_idx: int, out_path: str | Path) -> Path:
     """Export a model texture to PNG, BMP (GoldSrc 8-bit indexed), TGA, JPEG, or WebP."""
     if not (0 <= tex_idx < len(mdl.textures)):
-        raise IndexError("Неверный индекс текстуры.")
+        raise IndexError('贴图索引无效。')
     tex = mdl.textures[tex_idx]
     dst = Path(out_path).resolve()
     dst.parent.mkdir(parents=True, exist_ok=True)

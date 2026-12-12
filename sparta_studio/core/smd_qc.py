@@ -197,11 +197,11 @@ def decompile_mdl(mdl_path: str | Path, out_dir: str | Path) -> dict[str, Any]:
     tools = discover_tools()
     mdldec = tools.get("mdldec")
     if not mdldec or not Path(mdldec).is_file():
-        raise RuntimeError("Не найден декомпилятор mdldec_win32-amd64.exe.")
+        raise RuntimeError('未找到反编译器 mdldec_win32-amd64.exe。')
 
     src = Path(mdl_path).resolve()
     if not src.is_file():
-        raise FileNotFoundError(f"Файл модели не найден: {src}")
+        raise FileNotFoundError(f"未找到模型文件： {src}")
     dst = Path(out_dir).resolve()
     if dst.exists():
         shutil.rmtree(dst, ignore_errors=True)
@@ -270,7 +270,7 @@ def decompile_mdl(mdl_path: str | Path, out_dir: str | Path) -> dict[str, Any]:
             qcs = sorted(out_sub.glob("*.qc")) if out_sub.is_dir() else []
 
         if not qcs:
-            raise RuntimeError(f"Ошибка декомпиляции '{src.name}' (код {proc.returncode}):\n{proc.stdout.strip()}")
+            raise RuntimeError(f"反编译错误 '{src.name}'（代码 {proc.returncode}):\n{proc.stdout.strip()}")
 
         shutil.move(str(out_sub), str(dst))
     finally:
@@ -476,20 +476,20 @@ def inject_skinfamilies_into_qc(qc_text: str, skin_rows: list[list[str]]) -> str
 def explain_studiomdl_error_ru(log: str) -> str:
     low = (log or "").lower()
     if "too many vertices" in low or "maxstudioverts" in low:
-        return "Превышен лимит вершин GoldSrc (2048 на сабмодель). Примените оптимизацию Poly или разделите меш на несколько $body."
+        return '超出 GoldSrc 顶点上限（每个子模型 2048）。请应用 Poly 优化或将网格拆分为多个 $body。'
     if "too many triangles" in low or "maxstudiotriangles" in low:
-        return "Превышен лимит треугольников GoldSrc. Уменьшите количество полигонов."
+        return '超出 GoldSrc 三角形上限。请减少多边形数量。'
     if "maxstudiotextures" in low or "too many textures" in low:
-        return "Слишком много текстур (лимит компилятора). Объедините текстуры в атлас или удалите дубликаты."
+        return '贴图过多（编译器上限）。请将贴图合并为图集或删除重复贴图。'
     if "cannot open" in low or "error opening" in low:
-        return "Компилятор не нашёл указанный BMP/SMD файл — проверьте пути $cdtexture и имена текстур."
+        return '编译器未找到指定的 BMP/SMD 文件——请检查 $cdtexture 路径和贴图名称。'
     if "bad command" in low:
-        return "Обнаружена QC-директива, не поддерживаемая классическим studiomdl.exe."
+        return '检测到经典 studiomdl.exe 不支持的 QC 指令。'
     if "memory" in low or "exceeds" in low or "overflow" in low:
-        return "Превышен буфер памяти studiomdl (~2 МБ). Уменьшите размер атласа текстур (384/256) или polycount."
+        return '超出 studiomdl 内存缓冲区（约 2 MB）。请减小贴图图集尺寸（384/256）或 polycount。'
     if "not 8 bit" in low or "palette" in low:
-        return "Текстура BMP должна быть 8-битной индексированной (256 цветов)."
-    return "Ошибка компиляции studiomdl — подробности в журнале."
+        return 'BMP 贴图必须是 8 位索引色（256 色）。'
+    return 'studiomdl 编译错误——详情见日志。'
 
 
 def _compact_base_tail_for_transplant(base: bytearray) -> None:
@@ -644,9 +644,9 @@ def transplant_compiled_render_data(
         struct.pack_into("<i", buf, off, int(val))
 
     if base[:4] != b"IDST" or r_i(base, 4) != 10:
-        raise ValueError("Базовый файл не является GoldSrc MDL v10.")
+        raise ValueError('基础文件不是 GoldSrc MDL v10。')
     if geom[:4] != b"IDST" or r_i(geom, 4) != 10:
-        raise ValueError("Скомпилированный файл геометрии не является GoldSrc MDL v10.")
+        raise ValueError('编译出的几何文件不是 GoldSrc MDL v10。')
 
     def read_bone_names(buf: bytearray) -> list[str]:
         cnt, idx = struct.unpack_from("<2i", buf, 140)
@@ -869,7 +869,7 @@ def _compile_chunked_to_base(
     header_lines, bp_specs, tex_rows = _parse_qc_bodyparts_structure(clean_lines)
     seq_block = _extract_first_sequence_block(clean_lines)
     if not bp_specs or not seq_block:
-        return False, "Не удалось разобрать структуру $body/$bodygroup или $sequence для чанковой сборки."
+        return False, '无法解析用于分块构建的 $body/$bodygroup 或 $sequence 结构。'
 
     # Flatten non-blank submodels to compile in chunks of 2
     flat_items: list[tuple[int, int, str]] = []
@@ -879,11 +879,11 @@ def _compile_chunked_to_base(
                 flat_items.append((bpi, smi, ent["smd_ref"]))
 
     if not flat_items:
-        return False, "Нет непустых сабмоделей для чанковой сборки."
+        return False, '没有非空子模型可用于分块构建。'
 
     base = bytearray(Path(fallback_base_mdl).read_bytes())
     if base[:4] != b"IDST" or struct.unpack_from("<i", base, 4)[0] != 10:
-        return False, "Базовый файл не является GoldSrc MDL v10."
+        return False, '基础文件不是 GoldSrc MDL v10。'
 
     def read_bone_names(buf: bytes | bytearray) -> list[str]:
         cnt, idx = struct.unpack_from("<2i", buf, 140)
@@ -1166,7 +1166,7 @@ def _compile_chunked_to_base(
     name_b = out_mdl.name.encode("latin-1", errors="ignore")[:63]
     base[8:72] = name_b + b"\x00" * (64 - len(name_b))
     atomic_write_bytes(out_mdl, bytes(base), create_backup=False)
-    return True, f"[SPARTA PRO] Успешная чанковая сборка ({len(flat_items)} сабмоделей, {n_tex} текстур, {len(skin_rows_idx)} SkinFamilies) поверх оригинальных анимаций CS 1.6!"
+    return True, f"[SPARTA PRO] 分块构建成功（{len(flat_items)} 个子模型， {n_tex} 张贴图， {len(skin_rows_idx)} SkinFamilies) 叠加在 CS 1.6 原始动画之上！"
 
 
 def _sanitize_bmps_for_studiomdl(work_dir: Path, tex_flags: dict[str, int] | None = None) -> int:
@@ -1249,7 +1249,7 @@ def compile_qc(
     tools = discover_tools()
     studiomdl = tools.get("studiomdl")
     if not studiomdl or not Path(studiomdl).is_file():
-        raise RuntimeError("Не найден компилятор studiomdl.exe.")
+        raise RuntimeError('未找到编译器 studiomdl.exe。')
 
     qc = Path(qc_path).resolve()
     work_dir = Path(cwd).resolve() if cwd else qc.parent
@@ -1340,7 +1340,7 @@ def compile_qc(
                 if st_proc.returncode == 0 and st_mdl.is_file() and st_mdl.stat().st_size > 244:
                     shutil.copy2(st_mdl, out_mdl)
                     ok = True
-                    log += "\n[SPARTA PRO] Успешная компиляция через ASCII-буфер (кириллический путь).\n" + (st_proc.stdout or "")
+                    log += '\n[SPARTA PRO] 通过 ASCII 缓冲区成功编译（西里尔字母路径）。\n' + (st_proc.stdout or "")
             finally:
                 shutil.rmtree(stage_dir, ignore_errors=True)
 
@@ -1379,7 +1379,7 @@ def compile_qc(
                 )
                 ok = True
                 used_transplant = True
-                log += "\n[SPARTA PRO] Классический studiomdl.exe переполнился на 111+ анимациях — применён безопасный бинарный перенос геометрии/текстур с сохранением 100% оригинальных анимаций и хитбоксов CS 1.6!\n"
+                log += '\n[SPARTA PRO] 经典 studiomdl.exe 在 111+ 个动画时溢出 — 已应用安全的几何/贴图二进制迁移，保留 100% 原始动画和 CS 1.6 命中盒！\n'
         finally:
             geom_qc.unlink(missing_ok=True)
             geom_mdl.unlink(missing_ok=True)
@@ -1515,7 +1515,7 @@ def add_submodel_to_qc_folder(
     """
     qc = Path(qc_path).resolve()
     if not qc.is_file():
-        raise FileNotFoundError(f"QC файл не найден: {qc}")
+        raise FileNotFoundError(f"未找到 QC 文件：{qc}")
     qc_text = qc.read_text(encoding="latin-1", errors="replace")
     tex_dir = _resolve_qc_texture_dir(qc, qc_text)
     bg_name = re.sub(r'[^A-Za-z0-9_\-]', '_', (bodygroup_name or "studio").strip()) or "studio"
@@ -1526,7 +1526,7 @@ def add_submodel_to_qc_folder(
 
     if not add_blank:
         if not source_file or not Path(source_file).is_file():
-            raise FileNotFoundError("Выберите исходный .smd или .mdl файл для добавления суб-модели.")
+            raise FileNotFoundError('选择用于添加子模型的源 .smd 或 .mdl 文件。')
         src = Path(source_file).resolve()
         safe_base = re.sub(r"[^A-Za-z0-9_\-]", "_", src.stem).strip("_") or "sub"
         # Pick unique SMD filename in QC folder
@@ -1544,7 +1544,7 @@ def add_submodel_to_qc_folder(
                 refs = parse_qc_reference_smds(dec["qc_path"])
                 ref_smd_p = next((r["smd_path"] for r in refs if r["smd_path"] and r["smd_path"].is_file()), None)
                 if not ref_smd_p:
-                    raise RuntimeError(f"В модели {src.name} не найден reference SMD.")
+                    raise RuntimeError(f"模型中 {src.name} 未找到 reference SMD。")
                 smd_data = parse_smd(ref_smd_p)
                 src_tex_dir = dec["out_dir"] / "textures"
                 if not src_tex_dir.is_dir():
@@ -1664,10 +1664,10 @@ def add_skin_family_to_qc_folder(
 
     qc = Path(qc_path).resolve()
     if not qc.is_file():
-        raise FileNotFoundError(f"QC файл не найден: {qc}")
+        raise FileNotFoundError(f"未找到 QC 文件：{qc}")
     src_img_p = Path(new_image_path).resolve()
     if not src_img_p.is_file():
-        raise FileNotFoundError(f"Файл текстуры не найден: {src_img_p}")
+        raise FileNotFoundError(f"未找到贴图文件： {src_img_p}")
 
     qc_text = qc.read_text(encoding="latin-1", errors="replace")
     tex_dir = _resolve_qc_texture_dir(qc, qc_text)

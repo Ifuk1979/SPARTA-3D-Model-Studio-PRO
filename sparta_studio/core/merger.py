@@ -72,7 +72,7 @@ def analyze_merge_candidates(mdl_paths: list[str | Path], profile_key: str = "st
     warnings: list[str] = []
 
     if not mdl_paths:
-        return {"ok": False, "error": "Список моделей пуст."}
+        return {"ok": False, "error": '模型列表为空。'}
 
     base_mdl = parse_mdl(mdl_paths[0], decode_animations=False)
     base_bones = {b.name.lower() for b in base_mdl.bones}
@@ -107,7 +107,7 @@ def analyze_merge_candidates(mdl_paths: list[str | Path], profile_key: str = "st
 
         seq_match = ([s.label.lower() for s in m.sequences] == base_seqs)
         if idx > 0 and overlap < 0.5:
-            warnings.append(f"'{mp.name}' имеет другой скелет (совпадение костей {int(overlap * 100)}%) — будет выполнена автопривязка и автовыравнивание.")
+            warnings.append(f"'{mp.name}' 具有不同的骨骼（骨骼匹配 {int(overlap * 100)}%) — 将执行自动绑定和自动对齐。")
 
         items.append({
             "index": idx,
@@ -126,13 +126,13 @@ def analyze_merge_candidates(mdl_paths: list[str | Path], profile_key: str = "st
 
     if distinct_mesh_count == 0 and identical_mesh_count > 0:
         recommended = "skinfamilies"
-        reason = "У всех моделей идентичная геометрия — режим Skin Families объединит их без лишних полигонов (0% прироста геометрии)."
+        reason = '所有模型几何完全相同——Skin Families 模式将合并它们，不增加多边形（几何增幅 0%）。'
     elif identical_mesh_count > 0 and distinct_mesh_count > 0:
         recommended = "hybrid"
-        reason = f"Найдены как одинаковые сетки ({identical_mesh_count}), так и уникальные ({distinct_mesh_count}) — оптимален режим Hybrid."
+        reason = f"发现为相同网格（{identical_mesh_count}），以及独有的（{distinct_mesh_count}) — Hybrid 模式最佳。"
     else:
         recommended = "bodygroups"
-        reason = "У моделей разная 3D-геометрия — требуется объединение через $bodygroup (с общими руками и авто-атласом)."
+        reason = '各模型 3D 几何不同——需要通过 $bodygroup 合并（共用手臂并自动生成图集）。'
 
     est_bytes = base_mdl.file_size + total_raw_tex_bytes + sum(it["triangles"] * 48 for it in items[1:])
     max_sub = prof["max_submodels_per_part"]
@@ -142,8 +142,8 @@ def analyze_merge_candidates(mdl_paths: list[str | Path], profile_key: str = "st
         # Propose safe chunking into packs of <= 10-12 skins each
         chunk_sz = min(max_sub, 10)
         warnings.append(
-            f"Суммарный объём ({len(items)} скинов, оценка ~{est_bytes / (1024*1024):.1f} МБ) может превысить лимит studiomdl (~2 МБ). "
-            f"Рекомендуется режим 'Авто-подбор' (атлас 384/256 px) либо разделение на {math.ceil(len(items) / chunk_sz)} MDL."
+            f"总容积 ({len(items)} 个皮肤，估计 ~{est_bytes / (1024*1024):.1f} MB) 可能超过 studiomdl 上限（约 2 MB）。建议使用“自动适配”模式（图集 384/256 px）或拆分为 "
+            f"{math.ceil(len(items) / chunk_sz)} MDL."
         )
         for s in range(0, len(items), chunk_sz):
             split_plan.append([it["name"] for it in items[s : s + chunk_sz]])
@@ -190,7 +190,7 @@ def _collect_model_triangles(dec_info: dict[str, Any], pick_submodel_idx: int = 
     if not chosen_smds:
         chosen_smds = sorted(qc_dir.glob("*.smd"))
     if not chosen_smds:
-        raise RuntimeError(f"Не найдены reference SMD файлы в {qc_dir}")
+        raise RuntimeError(f"未在以下位置找到 reference SMD 文件 {qc_dir}")
 
     master_smd = parse_smd(chosen_smds[0])
     master_name_to_id = {nd.name.lower(): nd.index for nd in master_smd.nodes}
@@ -333,7 +333,7 @@ class _TextureVault:
     def copy_dedup(self, src_dir: Path, mat_name: str, keep_name: bool = False) -> str:
         src = _find_tex_file(src_dir, mat_name)
         if src is None:
-            raise FileNotFoundError(f"Текстура '{mat_name}' не найдена в {src_dir}")
+            raise FileNotFoundError(f"贴图 '{mat_name}' 未在以下位置找到 {src_dir}")
         dig = hashlib.sha256(src.read_bytes()).hexdigest()
         if dig in self.by_hash:
             return self.by_hash[dig]
@@ -493,7 +493,7 @@ def merge_models(
         })
 
     if not bg_entries:
-        raise ValueError("Нет моделей для объединения.")
+        raise ValueError('没有可合并的模型。')
 
     dec_root = work / "dec"
     dec_cache: dict[str, dict[str, Any]] = {}
@@ -695,7 +695,7 @@ def merge_models(
     assert last is not None
     comp = last["compile"]
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка компиляции объединённого MDL:\n{comp['hint']}\n{comp['log'][-1800:]}")
+        raise RuntimeError(f"合并 MDL 编译错误：\n{comp['hint']}\n{comp['log'][-1800:]}")
 
     shutil.copy2(comp["mdl_path"], out_target)
     return {
@@ -718,7 +718,7 @@ def _merge_skinfamilies_only(base_path: Path, specs: list[dict[str, Any]], work:
     base_tex_dir: Path = base_dec["tex_dir"]
     base_bmps = sorted([p for p in base_tex_dir.glob("*.bmp") if not _is_hand_mat(p.name)]) or sorted(base_tex_dir.glob("*.bmp"))
     if not base_bmps:
-        raise ValueError("В базовой модели нет BMP текстур.")
+        raise ValueError('基础模型中没有 BMP 贴图。')
 
     rows = [[p.name for p in base_bmps]]
     manifest = [{"body_index": 0, "skin_index": 0, "label": base_path.stem, "source": base_path.name, "bone_mode": "base", "align_mode": "base"}]
@@ -749,7 +749,7 @@ def _merge_skinfamilies_only(base_path: Path, specs: list[dict[str, Any]], work:
     qc_f.write_bytes((qc_txt).replace("\r\n", "\n").encode("latin-1", errors="replace"))
     comp = compile_qc(qc_f, cwd=base_dec["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=base_path)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка компиляции SkinFamilies:\n{comp['hint']}\n{comp['log'][-1500:]}")
+        raise RuntimeError(f"SkinFamilies 编译错误：\n{comp['hint']}\n{comp['log'][-1500:]}")
     shutil.copy2(comp["mdl_path"], out_target)
     return {
         "mdl_path": str(out_target),
@@ -803,7 +803,7 @@ def extract_submodel_to_standalone_mdl(
                     kept_bodies.append((bp, r["smd_ref"]))
 
     if not kept_bodies:
-        raise ValueError("Выбранная сабмодель пуста (blank) или не найдена.")
+        raise ValueError('所选子模型为空 (blank) 或未找到。')
 
     qc_lines = [
         f'$modelname "{out_t.name}"',
@@ -824,7 +824,7 @@ def extract_submodel_to_standalone_mdl(
     qc_f.write_bytes(("\n".join(qc_lines) + "\n").replace("\r\n", "\n").encode("latin-1", errors="replace"))
     comp = compile_qc(qc_f, cwd=dec["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=src)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка извлечения скина:\n{comp['hint']}\n{comp['log'][-1500:]}")
+        raise RuntimeError(f"提取皮肤错误：\n{comp['hint']}\n{comp['log'][-1500:]}")
     shutil.copy2(comp["mdl_path"], out_t)
     return {"mdl_path": str(out_t), "mdl_size": out_t.stat().st_size, "validation": comp["validation"]}
 
@@ -864,13 +864,13 @@ def build_amxx_inc_snippet(mdl_filename: str, manifest: list[dict[str, Any]], se
         f"new const {guard}_BODY[{len(manifest)}] = {{ " + ", ".join(str(it.get("body_index", 0)) for it in manifest) + " };",
         f"new const {guard}_SKIN[{len(manifest)}] = {{ " + ", ".join(str(it.get("skin_index", 0)) for it in manifest) + " };",
         "",
-        "// Применение к entity через ReAPI (set_entvar -> reapi_engine.inc):",
+        '// 通过 ReAPI 应用到实体（set_entvar -> reapi_engine.inc）：',
         f"// set_entvar(ent, var_body, {guard}_BODY[skinIdx]);",
         f"// set_entvar(ent, var_skin, {guard}_SKIN[skinIdx]);",
     ])
     if sequences:
         lines.append("")
-        lines.append("// Индексы анимаций ($sequence):")
+        lines.append('// 动画索引 ($sequence)：')
         for si, sname in enumerate(sequences):
             lines.append(f"//   seq {si:2d}: {sname}")
     return "\n".join(lines) + "\n"

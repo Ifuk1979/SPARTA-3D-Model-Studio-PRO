@@ -1,20 +1,20 @@
-"""v3.1.0 Core Engine: Multi-Layer Overlay Meshes (Грим, Свечение, Плазма, Неон, Внешние 3D-меши)
-Directly on Existing GoldSrc CS 1.6 .mdl Models — Without Touching Original Textures!
+"""v3.1.0 核心引擎：多层叠加网格（妆容、发光、等离子、霓虹、外部 3D 网格）
+直接作用于现有的 GoldSrc CS 1.6 .mdl 模型——不触碰原始贴图！
 
-Key GoldSrc engineering principles:
-  1. Original base meshes & textures stay 100% untouched (honest map shading & shadows).
-  2. Each overlay layer generates a lean bone-skinned mstudiomesh_t pushed slightly outward
-     along smooth welded bone-local vertex normals (+0.06..0.50 units, zero cracks, zero Z-fighting)
-     using ONLY triangles that actually carry painted/masked pixels (typically 30..250 verts!).
-  3. Each overlay mesh gets its OWN dedicated 256-color GoldSrc texture with independent flags:
-       - Fullbright + {masked}   (STUDIO_NF_FULLBRIGHT | STUDIO_NF_MASKED) — glowing plasma liquid, eyes, warpaint!
-       - Additive + Fullbright   (STUDIO_NF_ADDITIVE | STUDIO_NF_FULLBRIGHT) — soft neon/energy aura (black=transparent)!
-       - Normal {masked}         (STUDIO_NF_MASKED) — face makeup, scars, blood, dirt with honest map shadows!
-       - Chrome + {masked}       (STUDIO_NF_CHROME | STUDIO_NF_MASKED) — metallic inlays / gold trim!
-       - Fullbright solid        (STUDIO_NF_FULLBRIGHT) — solid glowing external 3D attachment/part!
-  4. Multi-layer stacking: stack unlimited layers (e.g. makeup + plasma liquid + plasma aura)
-     with automatic progressive surface offset (+0.08 per layer) & automatic 2048-vert overflow bodypart safety.
-  5. Pure-Python binary StudioMDL v10 writer (<0.3s, ZERO studiomdl.exe, 100% animations/hitboxes/events intact!).
+GoldSrc 关键工程原理：
+  1. 原始基础网格与贴图保持 100% untouched（完全不动，保留真实的地图明暗与阴影）。
+  2. 每个叠加层都会生成一个精简的骨骼蒙皮 mstudiomesh_t，沿平滑焊接的骨骼局部顶点法线
+     向外微微推出（+0.06..0.50 单位，零裂缝、零 Z-fighting 闪烁）
+     且仅使用真正带有绘制/遮罩像素的三角形（通常仅 30..250 个顶点！）。
+  3. 每个叠加网格都有自己专属的 256 色 GoldSrc 贴图和独立标志：
+       - Fullbright + {masked}   (STUDIO_NF_FULLBRIGHT | STUDIO_NF_MASKED) — 发光的等离子液体、眼睛、战妆！
+       - Additive + Fullbright   (STUDIO_NF_ADDITIVE | STUDIO_NF_FULLBRIGHT) — 柔和的霓虹/能量光晕（黑色=透明）！
+       - Normal {masked}         (STUDIO_NF_MASKED) — 面部妆容、伤疤、血迹、污垢，带真实地图阴影！
+       - Chrome + {masked}       (STUDIO_NF_CHROME | STUDIO_NF_MASKED) — 金属镶嵌 / 金色饰边！
+       - Fullbright solid        (STUDIO_NF_FULLBRIGHT) — 实心发光的外部 3D 配件/部件！
+  4. 多层堆叠：可无限堆叠图层（例如妆容 + 等离子液体 + 等离子光晕）
+     自动递进表面偏移（每层 +0.08），并自动处理 2048 顶点溢出的 bodypart 安全问题。
+  5. 纯 Python 二进制 StudioMDL v10 写入器（<0.3s，完全不用 studiomdl.exe，100% animations/hitboxes/events intact，动画/命中盒/事件完整保留！）。
 """
 
 from __future__ import annotations
@@ -57,61 +57,61 @@ from sparta_studio.core.validator import validate_mdl
 
 OVERLAY_MATERIAL_PRESETS: dict[str, dict[str, Any]] = {
     "fullbright_masked": {
-        "name_ru": "🔥 Свечение в темноте (Fullbright + Прозр.)",
+        "name_ru": '🔥 暗处发光（Fullbright + 透明）',
         "short_ru": "🔥 Fullbright",
         "flags": STUDIO_NF_FULLBRIGHT | STUDIO_NF_MASKED,
         "mode": "masked",
         "prefix": "{",
         "default_offset": 0.10,
-        "hint_ru": "Плазменная жидкость в обойме, светящиеся глаза, руны и неон-грим: ярко горит в темноте, остальная модель в тени!",
+        "hint_ru": '弹匣中的等离子液体、发光的眼睛、符文和霓虹妆容：在黑暗中明亮燃烧，模型其余部分处于阴影中！',
     },
     "additive_glow": {
-        "name_ru": "✨ Неон / Энергия / Аура (Additive)",
+        "name_ru": '✨ 霓虹 / 能量 / 光环 (Additive)',
         "short_ru": "✨ Additive",
         "flags": STUDIO_NF_ADDITIVE | STUDIO_NF_FULLBRIGHT,
         "mode": "additive",
         "prefix": "",
         "default_offset": 0.16,
-        "hint_ru": "Мягкое полупрозрачное свечение, плазма, дымка и энерго-ореол (чёрный цвет 100% невидим в CS 1.6).",
+        "hint_ru": '柔和的半透明发光、等离子、雾气和能量光晕（黑色在 CS 1.6 中 100% 不可见）。',
     },
     "normal_masked": {
-        "name_ru": "🎭 Обычный грим / Кровь / Шрамы (Masked)",
-        "short_ru": "🎭 Грим",
+        "name_ru": '🎭 普通妆容 / 血迹 / 伤疤 (Masked)',
+        "short_ru": '🎭 妆容',
         "flags": STUDIO_NF_MASKED,
         "mode": "masked",
         "prefix": "{",
         "default_offset": 0.08,
-        "hint_ru": "Грим на лицо, боевая раскраска, шрамы, грязь, кровь или наклейка поверх скина — реагирует на тени карты!",
+        "hint_ru": '脸部彩绘、战斗涂装、伤疤、污垢、血迹或皮肤上的贴纸——会受地图阴影影响！',
     },
     "chrome_masked": {
-        "name_ru": "🪩 Хром / Металл-вставка (Chrome + Прозр.)",
-        "short_ru": "🪩 Хром",
+        "name_ru": '🪩 铬 / 金属嵌件（Chrome + 透明）',
+        "short_ru": '🪩 铬',
         "flags": STUDIO_NF_CHROME | STUDIO_NF_MASKED,
         "mode": "masked",
         "prefix": "{",
         "default_offset": 0.10,
-        "hint_ru": "Блестящий металлический хром / золотые узоры / отражающий визор поверх обычной текстуры.",
+        "hint_ru": '在普通贴图上叠加闪亮的金属铬 / 金色图案 / 反光面罩。',
     },
     "fullbright_solid": {
-        "name_ru": "💡 Сплошное свечение (Fullbright)",
+        "name_ru": '💡 整体发光 (Fullbright)',
         "short_ru": "💡 Solid Glow",
         "flags": STUDIO_NF_FULLBRIGHT,
         "mode": "solid",
         "prefix": "",
         "default_offset": 0.10,
-        "hint_ru": "Сплошной светящийся материал без прозрачности (удобно для внешней 3D-детали, колбы или прицела).",
+        "hint_ru": '无透明度的实心发光材质（适用于外部 3D 部件、灯泡或准星）。',
     },
 }
 
 OVERLAY_BRUSH_SWATCHES: list[tuple[str, str]] = [
-    ("💧 Плазма", "#00F0FF"),
-    ("☢ Токсик", "#39FF14"),
-    ("🔥 Лава", "#FF4D00"),
-    ("⚡ Неон", "#D938FF"),
-    ("👑 Золото", "#FFD43B"),
-    ("🩸 Кровь", "#C8141A"),
-    ("🎭 Белый", "#F5F7FA"),
-    ("🖤 Тёмный", "#181C24"),
+    ('💧 等离子体', "#00F0FF"),
+    ('☢ 毒性', "#39FF14"),
+    ('🔥 熔岩', "#FF4D00"),
+    ('⚡ 霓虹', "#D938FF"),
+    ('👑 金色', "#FFD43B"),
+    ('🩸 血液', "#C8141A"),
+    ('🎭 白色', "#F5F7FA"),
+    ('🖤 深色', "#181C24"),
 ]
 
 
@@ -120,7 +120,7 @@ class OverlayLayerSpec:
     """In-memory multi-layer overlay definition (painted, color-isolated, PNG mask, or external 3D mesh)."""
 
     layer_id: str = field(default_factory=lambda: uuid.uuid4().hex[:8])
-    name: str = "Слой свечения 1"
+    name: str = '发光图层 1'
     material_key: str = "fullbright_masked"
     offset_units: float = 0.10
     visible: bool = True
@@ -576,7 +576,7 @@ def export_overlay_png_kit(
     from sparta_studio.core.texture_uv import render_uv_wireframe_png
 
     if not (0 <= tex_idx < len(mdl.textures)):
-        raise IndexError(f"Неверный индекс текстуры: {tex_idx}")
+        raise IndexError(f"贴图索引无效： {tex_idx}")
     out_p = Path(out_dir)
     out_p.mkdir(parents=True, exist_ok=True)
     tex = mdl.textures[tex_idx]
@@ -1093,7 +1093,7 @@ def _load_external_mesh_for_layer(
     if suf == ".mdl":
         src_mdl = parse_mdl(mesh_path, decode_animations=False)
         if not src_mdl.bodyparts:
-            raise ValueError(f"В файле {mesh_path.name} нет геометрии.")
+            raise ValueError(f"在文件 {mesh_path.name} 没有几何体。")
         pos_l, nrm_l, uv_l = [], [], []
         first_tex = None
         for bp in src_mdl.bodyparts:
@@ -1111,7 +1111,7 @@ def _load_external_mesh_for_layer(
                 nrm_l.append(ms.normals)
                 uv_l.append(ms.uvs)
         if not pos_l:
-            raise ValueError(f"В {mesh_path.name} 0 треугольников.")
+            raise ValueError(f"在 {mesh_path.name} 0 个三角形。")
         raw_p = np.vstack(pos_l).astype(np.float32)
         raw_n = np.vstack(nrm_l).astype(np.float32)
         raw_u = np.vstack(uv_l).astype(np.float32)
@@ -1124,7 +1124,7 @@ def _load_external_mesh_for_layer(
         if isinstance(loaded, trimesh.Scene):
             geoms = [g for g in loaded.geometry.values() if hasattr(g, "faces") and len(g.faces) > 0]
             if not geoms:
-                raise ValueError(f"В 3D-файле {mesh_path.name} не найдено треугольников.")
+                raise ValueError(f"在 3D 文件中 {mesh_path.name} 未找到三角形。")
             loaded = trimesh.util.concatenate(geoms)
         verts = np.asarray(loaded.vertices, dtype=np.float32)
         faces = np.asarray(loaded.faces, dtype=np.int32)
@@ -1348,11 +1348,11 @@ def bake_overlay_layers_binary_mdl(
 
     active_layers = [lyr for lyr in layers if lyr.visible and lyr.has_paint()]
     if not active_layers:
-        raise ValueError("Нет видимых слоёв с рисунком или 3D-мешем для вшивки.")
+        raise ValueError('没有带图案或 3D 网格的可见图层可供嵌入。')
 
     mdl = parse_mdl(src_p, decode_animations=False)
     if not mdl.bodyparts:
-        raise ValueError("В модели нет bodyparts.")
+        raise ValueError('模型中没有 bodyparts。')
 
     bp_i = max(0, min(len(mdl.bodyparts) - 1, int(bp_idx)))
     sm_i = max(0, min(len(mdl.bodyparts[bp_i].submodels) - 1, int(sm_idx)))
@@ -1380,7 +1380,7 @@ def bake_overlay_layers_binary_mdl(
     if default_sub.get("is_blank"):
         non_b = next(((bi, si) for bi, si in active_pairs if not all_bp_subs[bi][1][si].get("is_blank")), None)
         if non_b is None:
-            raise ValueError("Выбран пустой слот (blank). Выберите видимый скин модели.")
+            raise ValueError('选中了空槽位（blank）。请选择可见的模型皮肤。')
         bp_i, sm_i = non_b
         default_sub = all_bp_subs[bp_i][1][sm_i]
 
@@ -1484,8 +1484,8 @@ def bake_overlay_layers_binary_mdl(
         else:
             if n_new_v > GOLDSRC_MAX_VERTS_PER_SUBMODEL - 4 or n_new_n > GOLDSRC_MAX_VERTS_PER_SUBMODEL - 4:
                 raise ValueError(
-                    f"Слой '{lyr_label}' содержит слишком много вершин ({n_new_v} > 2044). "
-                    "Уменьшите закрашиваемую область или упростите внешний 3D-меш."
+                    f"图层 '{lyr_label}' 包含过多顶点（{n_new_v} > 2044）。请缩小涂抹区域，或简化外部 3D 网格。"
+                    ""
                 )
             overflow_bodyparts_created += 1
             bp_nm = f"sparta_ovl_{overflow_bodyparts_created}"
@@ -1585,7 +1585,7 @@ def bake_overlay_layers_binary_mdl(
                 })
 
     if added_meshes_count == 0:
-        raise ValueError("Ни один слой не задел треугольников модели — нарисуйте область прямо по 3D-модели или выделите цвет.")
+        raise ValueError('没有任何图层碰到模型的三角形——请直接在 3D 模型上绘制区域，或选取一种颜色。')
 
     _write_assembled_mdl(mdl, all_bp_subs, global_textures, skin_rows, out_p, create_backup=create_backup)
 
@@ -1678,20 +1678,20 @@ def remove_mdl_mesh_layer_binary(
         all_bp_subs.append((bp.name, subs))
 
     if not (0 <= bp_idx < len(all_bp_subs)):
-        raise IndexError("Неверный bodypart.")
+        raise IndexError('bodypart 无效。')
     bp_name, subs = all_bp_subs[bp_idx]
     if not (0 <= sm_idx < len(subs)):
-        raise IndexError("Неверный submodel.")
+        raise IndexError('无效的 submodel。')
     sub = subs[sm_idx]
     meshes = sub.get("meshes", [])
     if not (0 <= mesh_idx < len(meshes)):
-        raise IndexError("Неверный индекс меша.")
+        raise IndexError('网格索引无效。')
 
     if len(meshes) <= 1:
         if bp_name.lower().startswith("sparta_ovl_") and len(all_bp_subs) > 1:
             all_bp_subs.pop(bp_idx)
         else:
-            raise ValueError("Нельзя удалить последний оставшийся базовый меш модели.")
+            raise ValueError('无法删除模型最后剩余的基础网格。')
     else:
         meshes.pop(mesh_idx)
 

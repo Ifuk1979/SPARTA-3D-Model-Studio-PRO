@@ -154,13 +154,13 @@ def parse_bsp_v30(bsp_path: str | Path, load_textures: bool = True, extra_wad_di
     """Parse any GoldSrc / CS 1.6 BSP v30 file cleanly."""
     p = Path(bsp_path).resolve()
     if not p.is_file():
-        raise FileNotFoundError(f"Файл карты .bsp не найден: {p}")
+        raise FileNotFoundError(f"未找到 .bsp 地图文件： {p}")
     data = p.read_bytes()
     if len(data) < 124:
-        raise ValueError(f"Файл слишком мал для GoldSrc BSP ({len(data)} байт).")
+        raise ValueError(f"文件太小，不是 GoldSrc BSP ({len(data)} 字节）。")
     ver = struct.unpack_from("<i", data, 0)[0]
     if ver != BSP_VERSION_GOLDSRC:
-        raise ValueError(f"Неподдерживаемая версия BSP: {ver} (требуется GoldSrc CS 1.6 BSP v30).")
+        raise ValueError(f"不支持的 BSP 版本： {ver} （需要 GoldSrc CS 1.6 BSP v30）。")
 
     lumps: list[tuple[int, int]] = []
     for i in range(NUM_LUMPS):
@@ -204,7 +204,7 @@ def parse_bsp_v30(bsp_path: str | Path, load_textures: bool = True, extra_wad_di
             if load_textures:
                 if embedded:
                     rgba = _decode_miptex_rgba(data, m_at, int(w), int(h), int(o0), is_masked)
-                    wad_src = "внутри .bsp"
+                    wad_src = '在 .bsp 内部'
                 else:
                     hit = wad_entries_by_name.get(nm.lower())
                     if hit is not None:
@@ -474,8 +474,8 @@ def export_bsp_placements_ini(
     clean_map = Path(map_name).stem
     lines = [
         f"; SPARTA BSP 3D Placer — CS-SPARTA.COM",
-        f"; Карта: {clean_map} | Точек: {len(placements)}",
-        f"; Формат: \"путь_к_файлу\" \"origin_x origin_y origin_z\" \"pitch yaw roll\" \"scale\"",
+        f"; 地图： {clean_map} | 点数：{len(placements)}",
+        f"; 格式：\"文件路径\" \"origin_x origin_y origin_z\" \"pitch yaw roll\" \"scale\"",
         "",
         f"[{clean_map}]",
     ]
@@ -488,8 +488,8 @@ def export_bsp_placements_ini(
         lines.append(f'"{res}" "{ox:.1f} {oy:.1f} {oz:.1f}" "{ap:.1f} {ay:.1f} {ar:.1f}" "{sc:.2f}" ; {note}')
     lines.extend([
         "",
-        "// Для плагинов In-Game Ads / Wall Banner / SPARTA Prop Spawner:",
-        "// просто скопируйте блок выше в addons/amxmodx/configs/in_game_ads.ini (или sparta_banners.ini)!",
+        '// 用于 In-Game Ads / Wall Banner / SPARTA Prop Spawner 插件：',
+        '// 只需把上面的代码块复制到 addons/amxmodx/configs/in_game_ads.ini（或 sparta_banners.ini）！',
     ])
     return "\n".join(lines) + "\n"
 
@@ -570,7 +570,7 @@ def replace_bsp_texture_binary(
 
     bsp = parse_bsp_v30(src_p, load_textures=False)
     if not (0 <= tex_index < len(bsp.textures)):
-        raise IndexError(f"Индекс текстуры {tex_index} вне диапазона (0..{len(bsp.textures)-1}).")
+        raise IndexError(f"贴图索引 {tex_index} 超出范围 (0..{len(bsp.textures)-1}).")
 
     data = bsp.raw_bytes
     tex_off, tex_len = bsp.lumps[LUMP_TEXTURES]

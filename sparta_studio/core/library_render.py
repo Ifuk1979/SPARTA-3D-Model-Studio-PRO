@@ -19,31 +19,31 @@ from sparta_studio.core.paint_decal import load_ttf_font
 
 
 LIBRARY_CATEGORIES = [
-    "Оружие",
-    "Ножи",
-    "Игроки",
-    "Перчатки / Руки",
+    '武器',
+    '刀具',
+    '玩家',
+    '手套 / 手臂',
     "VIP / ADMIN",
-    "Гранаты / Бомба",
-    "Прочее",
+    '手雷 / 炸弹',
+    '其他',
 ]
 
 
 def _guess_category(filename: str) -> str:
     low = filename.lower()
     if "knife" in low or "bayonet" in low or "karambit" in low or "m9" in low:
-        return "Ножи"
+        return '刀具'
     if "glove" in low or "hand" in low:
-        return "Перчатки / Руки"
+        return '手套 / 手臂'
     if any(k in low for k in ("vip", "admin", "boss", "sparta")):
         return "VIP / ADMIN"
     if any(k in low for k in ("hegrenade", "flashbang", "smokegrenade", "c4", "backpack")):
-        return "Гранаты / Бомба"
+        return '手雷 / 炸弹'
     if low.startswith(("v_", "p_", "w_")):
-        return "Оружие"
+        return '武器'
     if any(k in low for k in ("sas", "urban", "terror", "leet", "arctic", "gsg9", "gign", "guerilla", "player")):
-        return "Игроки"
-    return "Прочее"
+        return '玩家'
+    return '其他'
 
 
 class ModelLibraryIndex:
@@ -100,13 +100,13 @@ class ModelLibraryIndex:
         self.save()
         return added
 
-    def search(self, query: str = "", category: str = "Все", only_favorites: bool = False, sort_by: str = "name") -> list[dict[str, Any]]:
+    def search(self, query: str = "", category: str = '全部', only_favorites: bool = False, sort_by: str = "name") -> list[dict[str, Any]]:
         q = query.strip().lower()
         out = []
         for it in self.data.get("items", []):
             if only_favorites and not it.get("favorite"):
                 continue
-            if category and category != "Все" and it.get("category") != category:
+            if category and category != '全部' and it.get("category") != category:
                 continue
             if q:
                 hay = (it["name"] + " " + " ".join(it.get("tags", [])) + " " + it.get("category", "")).lower()
@@ -283,7 +283,7 @@ def build_contact_sheet(
 ) -> Path:
     """Assemble multiple rendered sub-model cards into a single Telegram/GameCMS overview collage PNG."""
     if not cards:
-        raise ValueError("Нет карточек для сборки коллажа.")
+        raise ValueError('没有可拼贴的卡片。')
     c = max(1, min(cols, len(cards)))
     rows = int(math.ceil(len(cards) / float(c)))
     cw, ch = cell_size
@@ -313,7 +313,7 @@ def batch_render_submodels_and_skins(
     loaded MDL in `viewport`, render crisp GameCMS/Telegram preview cards, and restore state!
     """
     if viewport.primary is None:
-        raise RuntimeError("Сначала откройте 3D-модель .mdl.")
+        raise RuntimeError('请先打开 3D 模型 .mdl。')
 
     mdl = viewport.primary.mdl
     out_d = Path(out_dir).resolve()

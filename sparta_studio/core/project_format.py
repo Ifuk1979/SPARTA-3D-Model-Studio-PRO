@@ -120,7 +120,7 @@ def load_project(proj_path: str | Path, extract_dir: str | Path) -> SpartaProjec
     """Open an editable .s3dproj file without losing paint layers, decals, or history."""
     src = Path(proj_path).resolve()
     if not src.is_file():
-        raise FileNotFoundError(f"Файл проекта не найден: {src}")
+        raise FileNotFoundError(f"未找到项目文件：{src}")
     ext_dir = Path(extract_dir).resolve()
     if ext_dir.exists():
         shutil.rmtree(ext_dir, ignore_errors=True)
@@ -128,14 +128,14 @@ def load_project(proj_path: str | Path, extract_dir: str | Path) -> SpartaProjec
 
     with zipfile.ZipFile(src, "r") as zf:
         if "sparta_project.json" not in zf.namelist():
-            raise ValueError("Файл не является корректным проектом SPARTA (.s3dproj).")
+            raise ValueError('文件不是有效的 SPARTA 项目 (.s3dproj)。')
         manifest = json.loads(zf.read("sparta_project.json").decode("utf-8"))
 
         # Safe extraction preventing Zip Slip path traversal
         for member in zf.namelist():
             target = (ext_dir / member).resolve()
             if not str(target).startswith(str(ext_dir)):
-                raise ValueError(f"Небезопасный путь в архиве проекта: {member}")
+                raise ValueError(f"项目压缩包中的路径不安全： {member}")
             if member.endswith("/"):
                 target.mkdir(parents=True, exist_ok=True)
             else:

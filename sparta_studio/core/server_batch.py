@@ -86,7 +86,7 @@ def analyze_server_models_folder(
     """
     root = Path(folder).resolve()
     if not root.is_dir():
-        raise FileNotFoundError(f"Папка не найдена: {root}")
+        raise FileNotFoundError(f"未找到文件夹： {root}")
 
     mdl_files = sorted(p for p in root.rglob("*.mdl") if p.is_file())
     total = len(mdl_files)
@@ -138,15 +138,15 @@ def analyze_server_models_folder(
 
     plan = []
     if corrupt_or_bad:
-        plan.append(f"Исправить или удалить {len(corrupt_or_bad)} повреждённых/несовместимых моделей.")
+        plan.append(f"修复或删除 {len(corrupt_or_bad)} 个损坏/不兼容的模型。")
     if high_poly:
-        plan.append(f"Оптимизировать Poly для {len(high_poly)} высокополигональных моделей (≥2500 tris).")
+        plan.append(f"为以下项优化 Poly {len(high_poly)} 个高多边形模型（≥2500 tris）。")
     if dup_models:
-        plan.append(f"Устранить {len(dup_models)} групп полных дубликатов .mdl.")
+        plan.append(f"消除 {len(dup_models)} 组 .mdl 完全重复项。")
     if merge_candidates:
-        plan.append(f"Объединить в Bodygroup-паки ({len(merge_candidates)} категорий: {', '.join(merge_candidates.keys())}) для экономии слотов прекеша CS 1.6 (лимит 512 ресурсов).")
+        plan.append(f"合并为 Bodygroup 包（{len(merge_candidates)} 个类别： {', '.join(merge_candidates.keys())}) 以节省 CS 1.6 的 precache 槽位（上限 512 个资源）。")
     if dup_tex_groups > 0:
-        plan.append(f"Найдено {dup_tex_groups} повторяющихся текстур между моделями.")
+        plan.append(f"已找到 {dup_tex_groups} 张模型间重复贴图。")
 
     return {
         "folder": str(root),
@@ -163,8 +163,7 @@ def analyze_server_models_folder(
         "merge_candidates": merge_candidates,
         "plan": plan,
         "honest_note": (
-            "Уменьшение веса .mdl и объединение скинов снижает объём скачивания FastDL, число прекеш-слотов (лимит 512) и нагрузку на память/FPS клиента CS 1.6; "
-            "оно само по себе не гарантирует снижения CPU сервера или игрового сетевого трафика."
+            '减小 .mdl 体积并合并皮肤可降低 FastDL 下载量、预缓存槽位占用（上限 512）以及 CS 1.6 客户端的内存/FPS 负担；但这本身并不能保证降低服务器 CPU 或游戏网络流量。'
         ),
     }
 
@@ -257,7 +256,7 @@ def run_batch_queue(
             elif operation == "replace_hands":
                 donor = params.get("donor_hands_mdl")
                 if not donor:
-                    raise ValueError("Не указана модель донорских рук/перчаток.")
+                    raise ValueError('未指定供体手臂/手套模型。')
                 r = replace_weapon_hands(src, donor, item_work, out_file)
                 res = {"path": str(src), "name": src.name, "ok": True, "out": r["mdl_path"], "before_size": before_sz, "after_size": r["mdl_size"], "info": f"hands={r['align_mode']}"}
             elif operation in ("convert_obj", "convert_glb", "convert_stl"):
@@ -280,7 +279,7 @@ def run_batch_queue(
                 shutil.copy2(src, target_f)
                 res = {"path": str(src), "name": src.name, "ok": True, "out": str(target_f), "before_size": before_sz, "after_size": before_sz, "info": f"-> {target_f.name}"}
             else:
-                raise ValueError(f"Неизвестная пакетная операция: {operation}")
+                raise ValueError(f"未知的批量操作： {operation}")
         except Exception as exc:
             res = {"path": str(src), "name": src.name, "ok": False, "before_size": before_sz, "after_size": before_sz, "error": str(exc), "info": f"ERROR: {exc}"}
         finally:
@@ -452,7 +451,7 @@ def analyze_server_precache_512(folder: str | Path, baseline_engine_models: int 
             if matched:
                 groups.setdefault(f"{pref}{matched}*", []).append(mp)
         elif "/player/" in ("/" + rel_low):
-            groups.setdefault("player/* (модели игроков)", []).append(mp)
+            groups.setdefault('player/*（玩家模型）', []).append(mp)
 
     merge_recs: list[dict[str, Any]] = []
     total_savable_slots = 0
@@ -481,13 +480,13 @@ def analyze_server_precache_512(folder: str | Path, baseline_engine_models: int 
 
     if estimated_map_slots >= 512:
         risk = "CRITICAL"
-        risk_ru = "КРИТИЧЕСКИЙ РИСК КРАША (PF_precache_model_I > 512)!"
+        risk_ru = '崩溃的严重风险（PF_precache_model_I > 512）！'
     elif estimated_map_slots >= 430:
         risk = "WARNING"
-        risk_ru = "ВЫСОКИЙ РИСК (>430 / 512 слотов) — рекомендуется слияние скинов!"
+        risk_ru = '高风险（>430 / 512 槽位）——建议合并皮肤！'
     else:
         risk = "OK"
-        risk_ru = "В ПРЕДЕЛАХ НОРМЫ (<430 / 512 слотов)"
+        risk_ru = '在正常范围内 (<430 / 512 槽位)'
 
     return {
         "cstrike_root": str(cstrike_root),

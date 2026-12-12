@@ -22,61 +22,61 @@ from sparta_studio.core.smd_qc import (
 
 TEAM_PRESETS: dict[str, dict[str, Any]] = {
     "t_red": {
-        "name": "Terrorist — Красный (T)",
+        "name": 'Terrorist——红色 (T)',
         "hex": "#D92626", "mode": "smart_team",
         "strength": 0.88, "saturation": 0.86, "brightness": 1.03, "contrast": 1.10,
         "protect_skin": 0.85, "protect_dark": 0.25,
     },
     "ct_blue": {
-        "name": "Counter-Terrorist — Синий (CT)",
+        "name": 'Counter-Terrorist — 蓝色 (CT)',
         "hex": "#1E6BFF", "mode": "smart_team",
         "strength": 0.88, "saturation": 0.88, "brightness": 1.05, "contrast": 1.10,
         "protect_skin": 0.85, "protect_dark": 0.25,
     },
     "vip_gold": {
-        "name": "VIP — Золотой",
+        "name": 'VIP — 金色',
         "hex": "#E6B422", "mode": "metallic_tint",
         "strength": 0.88, "saturation": 0.88, "brightness": 1.10, "contrast": 1.18,
         "protect_skin": 0.85, "protect_dark": 0.22,
     },
     "admin_black": {
-        "name": "ADMIN — Тактический чёрный",
+        "name": 'ADMIN — 战术黑',
         "hex": "#2A2F38", "mode": "smart_team",
         "strength": 0.90, "saturation": 0.14, "brightness": 0.56, "contrast": 1.25,
         "protect_skin": 0.90, "protect_dark": 0.10,
     },
     "premium_purple": {
-        "name": "PREMIUM — Фиолетовый",
+        "name": 'PREMIUM — 紫色',
         "hex": "#8B2CF5", "mode": "smart_team",
         "strength": 0.88, "saturation": 0.88, "brightness": 1.06, "contrast": 1.10,
         "protect_skin": 0.85, "protect_dark": 0.25,
     },
     "sparta_red_gold": {
-        "name": "SPARTA — Красно-золотой",
+        "name": 'SPARTA — 红金配色',
         "hex": "#C81E24", "secondary_hex": "#E8B030", "mode": "duotone_sparta",
         "strength": 0.90, "saturation": 0.90, "brightness": 1.06, "contrast": 1.16,
         "protect_skin": 0.85, "protect_dark": 0.20,
     },
     "camo": {
-        "name": "Камуфляж (Тактический)",
+        "name": '迷彩（战术）',
         "hex": "#4E6B3A", "mode": "camo_pattern",
         "strength": 0.86, "saturation": 0.58, "brightness": 0.96, "contrast": 1.08,
         "protect_skin": 0.90, "protect_dark": 0.30,
     },
     "military": {
-        "name": "Военный (Olive Drab)",
+        "name": '军用色 (Olive Drab)',
         "hex": "#5C6842", "mode": "smart_team",
         "strength": 0.84, "saturation": 0.48, "brightness": 0.95, "contrast": 1.08,
         "protect_skin": 0.90, "protect_dark": 0.30,
     },
     "metallic": {
-        "name": "Металлический (Сталь/Титан)",
+        "name": '金属（钢/钛）',
         "hex": "#A8B8CC", "mode": "metallic_tint",
         "strength": 0.88, "saturation": 0.18, "brightness": 1.12, "contrast": 1.32,
         "protect_skin": 0.90, "protect_dark": 0.15,
     },
     "custom": {
-        "name": "Пользовательский цвет",
+        "name": '自定义颜色',
         "hex": "#22C55E", "mode": "smart_team",
         "strength": 0.88, "saturation": 0.85, "brightness": 1.02, "contrast": 1.08,
         "protect_skin": 0.80, "protect_dark": 0.25,
@@ -88,16 +88,16 @@ def classify_texture_region(tex_name: str) -> str:
     """Classify a GoldSrc texture name into CS 1.6 part categories for smart selective recoloring."""
     low = tex_name.lower()
     if any(k in low for k in ("face", "head", "eye", "hair", "teeth", "mouth", "beard")):
-        return "Лицо / Кожа"
+        return '面部 / 皮肤'
     if any(k in low for k in ("helmet", "hat", "cap", "beret", "visor", "mask")):
-        return "Шлем / Головной убор"
+        return '头盔 / 头饰'
     if any(k in low for k in HAND_MATERIAL_KEYWORDS):
-        return "Руки / Перчатки"
+        return '手臂 / 手套'
     if any(k in low for k in ("vest", "armor", "kevlar", "chest", "torso", "suit", "pant", "leg", "boot", "body", "jacket")):
-        return "Одежда / Броня"
+        return '服装 / 护甲'
     if any(k in low for k in ("ak", "m4", "awp", "knife", "blade", "barrel", "mag", "clip", "gun", "silencer", "scope", "handle", "part_")):
-        return "Оружие"
-    return "Общий материал"
+        return '武器'
+    return '通用材质'
 
 
 def _hex_to_rgb01(h: str) -> tuple[float, float, float]:
@@ -307,7 +307,7 @@ def recolor_texture(tex: MdlTexture, params: dict[str, Any], region_mask: np.nda
 def auto_select_recolor_indices(mdl: MdlModel, exclude_face_and_hands: bool = True) -> list[int]:
     if not exclude_face_and_hands:
         return list(range(len(mdl.textures)))
-    picked = [t.index for t in mdl.textures if classify_texture_region(t.name) not in ("Лицо / Кожа", "Руки / Перчатки")]
+    picked = [t.index for t in mdl.textures if classify_texture_region(t.name) not in ('面部 / 皮肤', '手臂 / 手套')]
     return picked if picked else list(range(len(mdl.textures)))
 
 
@@ -350,7 +350,7 @@ def export_team_single_skinfamilies(
         ct_row.append(ctn)
 
     if not orig_row:
-        raise ValueError("Не выбраны текстуры для SkinFamilies.")
+        raise ValueError('未选择 SkinFamilies 贴图。')
 
     out_t = Path(out_mdl_path).resolve()
     out_t.parent.mkdir(parents=True, exist_ok=True)
@@ -367,6 +367,6 @@ def export_team_single_skinfamilies(
     qc_f.write_bytes((qc_txt).replace("\r\n", "\n").encode("latin-1", errors="replace"))
     comp = compile_qc(qc_f, cwd=dec["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=mdl.path)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка сборки T+CT SkinFamilies:\n{comp['hint']}\n{comp['log'][-1500:]}")
+        raise RuntimeError(f"T+CT SkinFamilies 构建错误：\n{comp['hint']}\n{comp['log'][-1500:]}")
     shutil.copy2(comp["mdl_path"], out_t)
     return {"mdl_path": str(out_t), "mdl_size": out_t.stat().st_size, "validation": comp["validation"]}

@@ -170,7 +170,7 @@ def edit_smd_topology(
     if operation == "delete":
         out = [t for i, t in enumerate(tris) if not is_sel(i, t)]
         if not out:
-            raise ValueError("Нельзя удалить все треугольники модели.")
+            raise ValueError('不能删除模型的全部三角形。')
     elif operation == "duplicate":
         out = list(tris)
         for i, t in enumerate(tris):
@@ -381,7 +381,7 @@ def create_primitive_mdl(
         f'$sequence "idle" "idle" fps 30 loop\n').replace("\r\n", "\n").encode("latin-1", errors="replace"))
     comp = compile_qc(qc, cwd=work)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка создания примитива:\n{comp['hint']}\n{comp['log'][-1200:]}")
+        raise RuntimeError(f"创建图元错误：\n{comp['hint']}\n{comp['log'][-1200:]}")
     shutil.copy2(comp["mdl_path"], out_t)
     return {"mdl_path": str(out_t), "mdl_size": out_t.stat().st_size, "validation": comp["validation"]}
 
@@ -424,6 +424,6 @@ def apply_geometry_edit_to_mdl(
     dec["qc_path"].write_bytes((sanitize_qc_for_goldsrc(raw_qc, modelname=out_t.name)).replace("\r\n", "\n").encode("latin-1", errors="replace"))
     comp = compile_qc(dec["qc_path"], cwd=dec["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=src)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка перекомпиляции после правки геометрии:\n{comp['hint']}\n{comp['log'][-1500:]}")
+        raise RuntimeError(f"几何编辑后重新编译错误：\n{comp['hint']}\n{comp['log'][-1500:]}")
     shutil.copy2(comp["mdl_path"], out_t)
     return {"mdl_path": str(out_t), "mdl_size": out_t.stat().st_size, "compile_log": comp["log"], "validation": comp["validation"]}

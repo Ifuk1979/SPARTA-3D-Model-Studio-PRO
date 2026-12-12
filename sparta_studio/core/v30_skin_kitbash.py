@@ -29,52 +29,52 @@ from sparta_studio.core.validator import validate_mdl
 
 KITBASH_PRESETS: dict[str, dict[str, Any]] = {
     "hat_head": {
-        "name_ru": "👑 Шапка / Шлем / Маска (Голова)",
+        "name_ru": '👑 帽子 / 头盔 / 面罩（头部）',
         "bone_candidates": ["Bip01 Head", "Head", "head"],
         "offset": (0.0, 0.0, 0.0),
         "rot": (0.0, 0.0, 0.0),
         "scale": 1.0,
-        "hint_ru": "Привязка к кости головы — шапка/маска двигается и наклоняется вместе с головой игрока.",
+        "hint_ru": '绑定到头部骨骼——帽子/面具会随玩家头部一起移动和倾斜。',
     },
     "wings_back": {
-        "name_ru": "✨ Крылья / Плащ (За спиной)",
+        "name_ru": '✨ 翅膀 / 披风（背后）',
         "bone_candidates": ["Bip01 Spine2", "Bip01 Spine1", "Spine2", "Spine"],
         "offset": (0.0, 0.0, 0.0),
         "rot": (0.0, 0.0, 0.0),
         "scale": 1.0,
-        "hint_ru": "Привязка к верхней части спины (Spine2) — идеально для крыльев, рюкзака и плаща.",
+        "hint_ru": '绑定到背部上部 (Spine2) — 非常适合翅膀、背包和披风。',
     },
     "backpack_back": {
-        "name_ru": "🎒 Рюкзак / Щит / Меч за спину",
+        "name_ru": '🎒 背包 / 盾牌 / 背剑',
         "bone_candidates": ["Bip01 Spine2", "Bip01 Spine1", "Spine2", "Spine"],
         "offset": (0.0, -4.0, 0.0),
         "rot": (0.0, 0.0, 0.0),
         "scale": 1.0,
-        "hint_ru": "Смещение чуть назад на спину — двигается со спиной при беге и приседании.",
+        "hint_ru": '稍微向后偏移到背部——奔跑和蹲下时随背部移动。',
     },
     "chest_badge": {
-        "name_ru": "🎖 Броня / Нагрудник / Значок (Грудь)",
+        "name_ru": '🎖 护甲 / 胸甲 / 徽章（胸部）',
         "bone_candidates": ["Bip01 Spine2", "Bip01 Spine1", "Spine2"],
         "offset": (0.0, 4.0, 0.0),
         "rot": (0.0, 0.0, 0.0),
         "scale": 1.0,
-        "hint_ru": "Крепится на груди игрока (бронежилет, знак VIP, медаль).",
+        "hint_ru": '固定在玩家胸部（防弹衣、VIP 标志、奖章）。',
     },
     "waist_prop": {
-        "name_ru": "🔫 Пояс / Кобура / Хвост (Таз)",
+        "name_ru": '🔫 腰带 / 枪套 / 尾巴（骨盆）',
         "bone_candidates": ["Bip01 Pelvis", "Pelvis", "pelvis", "Bip01 Spine"],
         "offset": (0.0, 0.0, 0.0),
         "rot": (0.0, 0.0, 0.0),
         "scale": 1.0,
-        "hint_ru": "Привязка к центру тела (Pelvis) — для поясов, хвостов, ауры вокруг тела.",
+        "hint_ru": '绑定到身体中心 (Pelvis) — 用于腰带、尾巴、环绕身体的光环。',
     },
     "right_hand": {
-        "name_ru": "🗡 Аксессуар в правую руку",
+        "name_ru": '🗡 右手配件',
         "bone_candidates": ["Bip01 R Hand", "R Hand", "RightHand"],
         "offset": (0.0, 0.0, 0.0),
         "rot": (0.0, 0.0, 0.0),
         "scale": 1.0,
-        "hint_ru": "Крепится строго к кисти правой руки.",
+        "hint_ru": '严格固定在右手手腕上。',
     },
 }
 
@@ -155,7 +155,7 @@ def _extract_accessory_geometry_world(acc_mdl: MdlModel) -> tuple[list[dict[str,
             })
 
     if not meshes:
-        raise ValueError(f"В модели аксессуара '{acc_mdl.path.name}' не найдено 3D-геометрии.")
+        raise ValueError(f"在配饰模型 ' 中{acc_mdl.path.name}' 未找到 3D 几何。")
     if not acc_texs:
         acc_texs[0] = MdlTexture(0, "acc_default.bmp", 0, 8, 8, 0, 0, False, bytes(64), bytes([180] * 768))
     return meshes, acc_texs
@@ -190,7 +190,7 @@ def bake_accessory_into_player_mdl(
     player = parse_mdl(p_path, decode_animations=False)
     accessory = parse_mdl(a_path, decode_animations=False)
     if not player.bodyparts:
-        raise ValueError("В базовой модели игрока отсутствуют bodyparts.")
+        raise ValueError('基础玩家模型中缺少 bodyparts。')
 
     bone_idx, resolved_bone_name = resolve_player_bone_index(player, bone_name)
     raw_meshes, acc_texs = _extract_accessory_geometry_world(accessory)

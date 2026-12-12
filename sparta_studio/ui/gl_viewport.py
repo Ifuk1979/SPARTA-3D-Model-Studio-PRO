@@ -514,37 +514,37 @@ class _GpuModelSlot:
 # v1.6.0 Feature 4: CS 1.6 Map Lighting Presets (works across all 3 GL tiers)
 MAP_LIGHTING_PRESETS: dict[str, dict[str, Any]] = {
     "studio": {
-        "name_ru": "Свет: Студия",
+        "name_ru": '光照：工作室',
         "bg": (0.055, 0.068, 0.095, 1.0),
         "ambient": 0.48, "diffuse": 0.88, "az": 45.0, "el": 50.0,
         "tint": (1.0, 1.0, 1.0), "nvg": False,
     },
     "de_dust2": {
-        "name_ru": "Карта: de_dust2 (Солнце)",
+        "name_ru": '地图：de_dust2（阳光）',
         "bg": (0.42, 0.48, 0.56, 1.0),
         "ambient": 0.60, "diffuse": 1.08, "az": 35.0, "el": 68.0,
         "tint": (1.06, 1.00, 0.90), "nvg": False,
     },
     "de_inferno": {
-        "name_ru": "Карта: de_inferno (Сумерки)",
+        "name_ru": '地图：de_inferno（黄昏）',
         "bg": (0.18, 0.14, 0.13, 1.0),
         "ambient": 0.42, "diffuse": 0.90, "az": 125.0, "el": 28.0,
         "tint": (1.08, 0.88, 0.70), "nvg": False,
     },
     "dark_tunnel": {
-        "name_ru": "Карта: Тёмный тоннель / ZM",
+        "name_ru": '地图：黑暗隧道 / ZM',
         "bg": (0.02, 0.025, 0.032, 1.0),
         "ambient": 0.12, "diffuse": 0.24, "az": 45.0, "el": 35.0,
         "tint": (0.74, 0.82, 0.96), "nvg": False,
     },
     "nvg": {
-        "name_ru": "Карта: Ночное видение (NVG)",
+        "name_ru": '地图：夜视仪 (NVG)',
         "bg": (0.02, 0.14, 0.04, 1.0),
         "ambient": 0.56, "diffuse": 0.62, "az": 0.0, "el": 30.0,
         "tint": (0.45, 1.15, 0.48), "nvg": True,
     },
     "muzzle_flash": {
-        "name_ru": "Карта: Вспышка выстрела",
+        "name_ru": '地图：枪口闪光',
         "bg": (0.09, 0.075, 0.065, 1.0),
         "ambient": 0.52, "diffuse": 1.24, "az": 0.0, "el": 10.0,
         "tint": (1.18, 0.94, 0.62), "nvg": False,
@@ -2634,7 +2634,7 @@ class GoldSrcGLViewport(QOpenGLWidget):
         from sparta_studio.core.v19_sprite_studio import autocrop_sprite_frames, fit_image_to_sprite_canvas
 
         if self.primary is None:
-            raise ValueError("Сначала откройте 3D-модель (.mdl / .glb / .obj) в главном окне!")
+            raise ValueError('请先在主窗口中打开 3D 模型（.mdl / .glb / .obj）！')
 
         n = 1 if single_angle else max(2, min(32, int(num_frames)))
         old_state = (

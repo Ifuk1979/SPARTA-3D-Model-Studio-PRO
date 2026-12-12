@@ -39,8 +39,8 @@ from sparta_studio.core.v16_tools import clean_masked_png_to_goldsrc
 
 SPRITE_USECASE_PRESETS: dict[str, dict[str, Any]] = {
     "map_preview": {
-        "name_ru": "🗺️ Фото карт (Map Preview)",
-        "hint_ru": "Пак превью карт для голосования (MapChooser): 1 кадр = 1 карта (256×160, сочные цвета, рамка + подпись).",
+        "name_ru": '🗺️ 地图照片 (Map Preview)',
+        "hint_ru": '地图投票预览包 (MapChooser)：1 帧 = 1 张地图（256×160，鲜艳色彩，边框 + 标签）。',
         "spr_type": 2,      # VP_PARALLEL
         "tex_format": 0,    # SPR_NORMAL
         "width": 256,
@@ -50,8 +50,8 @@ SPRITE_USECASE_PRESETS: dict[str, dict[str, Any]] = {
         "preview_bg": "cs_hud",
     },
     "head_icon": {
-        "name_ru": "👑 Иконка VIP / Клан",
-        "hint_ru": "Иконка над головой игрока (VIP, Админ, Девушка, Клан): прозрачный фон без синей каймы #0000FF.",
+        "name_ru": '👑 VIP / 战队图标',
+        "hint_ru": '玩家头顶图标（VIP、管理员、女生、战队）：透明背景，无蓝色边缘 #0000FF。',
         "spr_type": 2,      # VP_PARALLEL (always faces player)
         "tex_format": 3,    # SPR_ALPHTEST
         "width": 128,
@@ -61,8 +61,8 @@ SPRITE_USECASE_PRESETS: dict[str, dict[str, Any]] = {
         "preview_bg": "dust2",
     },
     "glow_fx": {
-        "name_ru": "✨ Свечение / Эффект / Прицел",
-        "hint_ru": "Светящийся эффект, аура, вспышка, лазер или прицел: чёрный фон становится на 100% прозрачным в CS 1.6!",
+        "name_ru": '✨ 发光 / 特效 / 准星',
+        "hint_ru": '发光效果、光环、闪光、激光或准星：黑色背景在 CS 1.6 中变为 100% 透明！',
         "spr_type": 2,      # VP_PARALLEL
         "tex_format": 1,    # SPR_ADDITIVE
         "width": 128,
@@ -72,8 +72,8 @@ SPRITE_USECASE_PRESETS: dict[str, dict[str, Any]] = {
         "preview_bg": "dark_tunnel",
     },
     "wall_banner": {
-        "name_ru": "📢 Баннер на стену карты",
-        "hint_ru": "Реклама сайта/Telegram на стене карты (de_dust2 и др.): ориентированный спрайт 256×128.",
+        "name_ru": '📢 地图墙面横幅',
+        "hint_ru": '地图墙面上的网站/Telegram 广告（de_dust2 等）：定向精灵图 256×128。',
         "spr_type": 3,      # ORIENTED
         "tex_format": 0,    # SPR_NORMAL
         "width": 256,
@@ -83,8 +83,8 @@ SPRITE_USECASE_PRESETS: dict[str, dict[str, Any]] = {
         "preview_bg": "dust2",
     },
     "ranks_killmark": {
-        "name_ru": "🏅 Ранги / Killmark (пак)",
-        "hint_ru": "Серия званий, рангов AES/CSStatsX или килл-марок в 1 файле .spr с прозрачным фоном.",
+        "name_ru": '🏅 段位 / Killmark（包）',
+        "hint_ru": '一系列军衔、AES/CSStatsX 等级或击杀标记，放在 1 个透明背景的 .spr 文件中。',
         "spr_type": 2,      # VP_PARALLEL
         "tex_format": 3,    # SPR_ALPHTEST
         "width": 128,
@@ -97,7 +97,7 @@ SPRITE_USECASE_PRESETS: dict[str, dict[str, Any]] = {
 
 MAP_CARD_STYLES: dict[str, dict[str, Any]] = {
     "sparta_gold": {
-        "name_ru": "SPARTA Золото (Премиум)",
+        "name_ru": 'SPARTA 金色（高级版）',
         "accent": (245, 197, 66),
         "text": (255, 255, 255),
         "badge_bg": (18, 22, 32, 210),
@@ -105,7 +105,7 @@ MAP_CARD_STYLES: dict[str, dict[str, Any]] = {
         "border_px": 3,
     },
     "cyber_blue": {
-        "name_ru": "Кибер Неон (Синий)",
+        "name_ru": '赛博霓虹（蓝色）',
         "accent": (56, 189, 248),
         "text": (240, 250, 255),
         "badge_bg": (8, 22, 38, 215),
@@ -113,7 +113,7 @@ MAP_CARD_STYLES: dict[str, dict[str, Any]] = {
         "border_px": 3,
     },
     "crimson_pro": {
-        "name_ru": "Красный CS / VIP",
+        "name_ru": '红色 CS / VIP',
         "accent": (239, 68, 68),
         "text": (255, 248, 240),
         "badge_bg": (38, 10, 14, 215),
@@ -121,7 +121,7 @@ MAP_CARD_STYLES: dict[str, dict[str, Any]] = {
         "border_px": 3,
     },
     "clean_minimal": {
-        "name_ru": "Минимализм (Чистое фото + подпись)",
+        "name_ru": '极简主义（纯照片 + 说明文字）',
         "accent": (230, 235, 245),
         "text": (255, 255, 255),
         "badge_bg": (12, 14, 18, 175),
@@ -129,7 +129,7 @@ MAP_CARD_STYLES: dict[str, dict[str, Any]] = {
         "border_px": 1,
     },
     "none": {
-        "name_ru": "Без рамки и подписи (только фото)",
+        "name_ru": '无边框和签名（仅照片）',
         "accent": (0, 0, 0),
         "text": (255, 255, 255),
         "badge_bg": (0, 0, 0, 0),
@@ -140,61 +140,61 @@ MAP_CARD_STYLES: dict[str, dict[str, Any]] = {
 
 SPRITE_ANIM_EFFECTS: dict[str, dict[str, str]] = {
     "pulse_glow": {
-        "name_ru": "✨ Пульсация + Неоновое свечение",
-        "desc_ru": "Плавное дыхание размера и пульсирующая аура — идеально для VIP/Админ иконок.",
+        "name_ru": '✨ 脉动 + 霓虹发光',
+        "desc_ru": '大小平滑呼吸与脉动光环 — 非常适合 VIP/管理员图标。',
     },
     "gold_shine": {
-        "name_ru": "⚡ Золотой бегущий блик",
-        "desc_ru": "Эффектный диагональный световой блик, пробегающий по логотипу или тексту.",
+        "name_ru": '⚡ 金色流动高光',
+        "desc_ru": '扫过 Logo 或文字的醒目斜向光泽闪光。',
     },
     "float_bob": {
-        "name_ru": "🎈 Плавное парение вверх-вниз",
-        "desc_ru": "Мягкое левитирование с лёгким покачиванием — классика CS 1.6 иконок над головой.",
+        "name_ru": '🎈 平滑上下浮动',
+        "desc_ru": '轻柔悬浮并微微摇摆 — CS 1.6 头顶图标的经典效果。',
     },
     "rainbow_rgb": {
-        "name_ru": "🌈 RGB-перелив (Неон)",
-        "desc_ru": "Бесшовный цветовой цикл по всем оттенкам радуги (отлично на тёмных картах).",
+        "name_ru": '🌈 RGB 渐变（霓虹）',
+        "desc_ru": '无缝彩虹色循环，涵盖所有色调（在暗色地图上效果极佳）。',
     },
     "coin_spin": {
-        "name_ru": "🪙 3D-вращение (Монетка)",
-        "desc_ru": "Плавный объёмный поворот вокруг вертикальной оси с блеском — супер для эмблем кланов.",
+        "name_ru": '🪙 3D 旋转（硬币）',
+        "desc_ru": '绕垂直轴平滑立体旋转并带光泽 — 非常适合战队徽章。',
     },
     "flash_burst": {
-        "name_ru": "💥 Вспышка + Энерго-кольцо",
-        "desc_ru": "Расходящееся светящееся кольцо и вспышка — идеально для Killmark / Hitmarker / Бонусов.",
+        "name_ru": '💥 闪光 + 能量环',
+        "desc_ru": '扩散的发光圆环与闪光——非常适合 Killmark / Hitmarker / 奖励。',
     },
 }
 
 SPRITE_BG_MODES: dict[str, str] = {
-    "auto_corner": "Авто по краям (умная вырезка фона)",
-    "black_to_alpha": "Убрать чёрный фон (для неона/огня)",
-    "white_to_alpha": "Убрать белый фон",
-    "chroma_green": "Убрать зелёный фон (хромакей)",
+    "auto_corner": '按边缘自动（智能背景抠除）',
+    "black_to_alpha": '去除黑色背景（用于霓虹/火焰）',
+    "white_to_alpha": '去除白色背景',
+    "chroma_green": '去除绿色背景（色度键）',
 }
 
 SPRITESHEET_PRESETS: list[tuple[str, int, int]] = [
-    ("4 × 4 (16 кадров — взрывы / огонь)", 4, 4),
-    ("5 × 5 (25 кадров — длинный эффект)", 5, 5),
-    ("8 × 2 (16 кадров — горизонтальная лента)", 8, 2),
-    ("4 × 2 (8 кадров — быстрый эффект)", 4, 2),
-    ("3 × 3 (9 кадров — монетка / аура)", 3, 3),
-    ("8 × 1 (8 кадров в ряд)", 8, 1),
-    ("6 × 1 (6 кадров в ряд)", 6, 1),
+    ('4 × 4（16 帧 — 爆炸/火焰）', 4, 4),
+    ('5 × 5（25 帧 — 长效果）', 5, 5),
+    ('8 × 2（16 帧 — 水平条带）', 8, 2),
+    ('4 × 2（8 帧 — 快速效果）', 4, 2),
+    ('3 × 3（9 帧 — 硬币 / 光环）', 3, 3),
+    ('8 × 1（一行 8 帧）', 8, 1),
+    ('6 × 1（6 帧一排）', 6, 1),
 ]
 
 SPRITE_RECOLOR_PRESETS: dict[str, dict[str, Any]] = {
-    "sparta_gold": {"name_ru": "Золото", "hex": "#FFBF1A", "strength": 0.94, "sat": 1.32, "bright": 1.08},
-    "t_red": {"name_ru": "T Красн.", "hex": "#FF2A2A", "strength": 0.94, "sat": 1.30, "bright": 1.05},
-    "ct_blue": {"name_ru": "CT Синий", "hex": "#1AA3FF", "strength": 0.94, "sat": 1.25, "bright": 1.06},
-    "vip_purple": {"name_ru": "VIP Фиол.", "hex": "#C83BFF", "strength": 0.94, "sat": 1.28, "bright": 1.06},
-    "toxic_green": {"name_ru": "ZM Зелён.", "hex": "#28E84B", "strength": 0.94, "sat": 1.30, "bright": 1.06},
-    "ice_cyan": {"name_ru": "Циан", "hex": "#1EEBFF", "strength": 0.94, "sat": 1.25, "bright": 1.06},
+    "sparta_gold": {"name_ru": '金色', "hex": "#FFBF1A", "strength": 0.94, "sat": 1.32, "bright": 1.08},
+    "t_red": {"name_ru": 'T 红色', "hex": "#FF2A2A", "strength": 0.94, "sat": 1.30, "bright": 1.05},
+    "ct_blue": {"name_ru": 'CT 蓝色', "hex": "#1AA3FF", "strength": 0.94, "sat": 1.25, "bright": 1.06},
+    "vip_purple": {"name_ru": 'VIP 紫色', "hex": "#C83BFF", "strength": 0.94, "sat": 1.28, "bright": 1.06},
+    "toxic_green": {"name_ru": 'ZM 绿色', "hex": "#28E84B", "strength": 0.94, "sat": 1.30, "bright": 1.06},
+    "ice_cyan": {"name_ru": '青色', "hex": "#1EEBFF", "strength": 0.94, "sat": 1.25, "bright": 1.06},
 }
 
 SPRITE_ORIGIN_PRESETS: dict[str, str] = {
-    "center": "По центру (карты / взрывы / баннеры)",
-    "bottom": "По низу (иконка над головой VIP / на полу)",
-    "top": "По верху (подвесной эффект)",
+    "center": '居中（地图/爆炸/横幅）',
+    "bottom": '底部对齐（VIP 头顶图标/地板上）',
+    "top": '沿顶部（悬挂效果）',
 }
 
 
@@ -243,7 +243,7 @@ def style_map_preview_card(
     height: int = 160,
     style_key: str = "sparta_gold",
     top_tag: str = "",
-    font_key: str = "Impact (Жирный игровой)",
+    font_key: str = 'Impact（粗体游戏风）',
     enhance_photo: bool = True,
 ) -> Image.Image:
     """
@@ -433,7 +433,7 @@ def create_text_sprite_frame(
     text: str,
     width: int = 256,
     height: int = 128,
-    font_key: str = "Impact (Жирный игровой)",
+    font_key: str = 'Impact（粗体游戏风）',
     color_hex: str = "#F5C542",
     stroke_hex: str = "#111111",
     style: str = "metallic",
@@ -640,7 +640,7 @@ def slice_spritesheet_to_frames(
     src = img.convert("RGBA")
     w, h = src.size
     if w < c or h < r:
-        raise ValueError(f"Картинка ({w}×{h}) слишком мала для сетки {c}×{r}.")
+        raise ValueError(f"图片 ({w}×{h}) 对于网格来说太小 {c}×{r}.")
 
     cw = w / float(c)
     ch = h / float(r)
@@ -667,7 +667,7 @@ def slice_spritesheet_to_frames(
             frames.append(tile)
 
     if not frames:
-        raise ValueError("После нарезки сетки не осталось непустых кадров (попробуйте снять «Пропустить пустые»).")
+        raise ValueError('网格切片后没有剩余的非空帧（试试取消勾选「跳过空帧」）。')
     return frames
 
 
@@ -854,7 +854,7 @@ def build_spr_studio_file(
     - Clean premultiplied black transparency for SPR_ADDITIVE
     """
     if not frames_rgba:
-        raise ValueError("Нет ни одного кадра для сборки спрайта.")
+        raise ValueError('没有可用于组装精灵图的帧。')
 
     tw = max(8, min(512, (int(width) // 2) * 2))
     th = max(8, min(512, (int(height) // 2) * 2))
@@ -1104,7 +1104,7 @@ def compose_sprite_preview_on_bg(
 def export_sprite_frames_gif(frames_rgba: list[Image.Image], out_gif_path: str | Path, fps: int = 12) -> Path:
     """Export sprite animation frames cleanly as a looping GIF (with crisp alpha transparency)."""
     if not frames_rgba:
-        raise ValueError("Нет кадров для экспорта GIF.")
+        raise ValueError('没有可导出 GIF 的帧。')
     out_p = Path(out_gif_path).resolve()
     out_p.parent.mkdir(parents=True, exist_ok=True)
     dur_ms = max(25, int(round(1000.0 / max(1, int(fps)))))
@@ -1147,7 +1147,7 @@ def format_sprite_server_manifest(spr_filename: str, frame_labels: list[str]) ->
     """Generate a clean copy-pasteable CS 1.6 map/frame index table (.ini + AMXX comment)."""
     lines = [
         f"; SPARTA Sprite Studio PRO (CS-SPARTA.COM)",
-        f"; Sprite: sprites/{spr_filename} | Кадров: {len(frame_labels)}",
+        f"; Sprite: sprites/{spr_filename} | 帧数： {len(frame_labels)}",
         "",
         "[frames]",
     ]
@@ -1156,6 +1156,6 @@ def format_sprite_server_manifest(spr_filename: str, frame_labels: list[str]) ->
         lines.append(f"{idx} = {clean_lbl}")
     lines.extend([
         "",
-        f"// В AMXX / ReAPI: set_entvar(ent, var_frame, float(frame_idx)); // 0..{max(0, len(frame_labels) - 1)}",
+        f"// 在 AMXX / ReAPI 中：set_entvar(ent, var_frame, float(frame_idx)); // 0..{max(0, len(frame_labels) - 1)}",
     ])
     return "\n".join(lines) + "\n"

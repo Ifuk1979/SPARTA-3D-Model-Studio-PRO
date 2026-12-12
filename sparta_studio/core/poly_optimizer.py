@@ -30,56 +30,56 @@ from sparta_studio.core.smd_qc import (
 
 OPTIMIZER_MODES: dict[str, dict[str, Any]] = {
     "lossless": {
-        "name_ru": "Без потерь (Lossless — только избыточные грани)",
+        "name_ru": '无损（Lossless — 仅冗余面）',
         "default_reduction": 0.35,
         "max_error_limit": 0.04,
         "agg": 3.0,
         "lossless": True,
     },
     "max_quality": {
-        "name_ru": "Максимальное качество (порог отклонения ≤ 0.10)",
+        "name_ru": '最高质量（偏差阈值 ≤ 0.10）',
         "default_reduction": 0.30,
         "max_error_limit": 0.10,
         "agg": 4.0,
         "lossless": False,
     },
     "balanced": {
-        "name_ru": "Сбалансированный (оптимум CS 1.6 FPS / качество)",
+        "name_ru": '均衡（CS 1.6 FPS / 画质最佳平衡）',
         "default_reduction": 0.42,
         "max_error_limit": 0.28,
         "agg": 5.5,
         "lossless": False,
     },
     "max_perf": {
-        "name_ru": "Максимальная производительность (слабые ПК / большие паки)",
+        "name_ru": '最高性能（低配电脑 / 大型皮肤包）',
         "default_reduction": 0.65,
         "max_error_limit": 0.65,
         "agg": 7.5,
         "lossless": False,
     },
     "target_percent": {
-        "name_ru": "Уменьшение на заданный процент",
+        "name_ru": '按指定百分比缩小',
         "default_reduction": 0.40,
         "max_error_limit": 0.45,
         "agg": 5.5,
         "lossless": False,
     },
     "target_triangles": {
-        "name_ru": "Указанное количество треугольников",
+        "name_ru": '指定的三角形数量',
         "default_reduction": 0.40,
         "max_error_limit": 0.60,
         "agg": 6.0,
         "lossless": False,
     },
     "auto_cs16": {
-        "name_ru": "Автоподбор под ограничения Steam CS 1.6 (≤2048 вершин)",
+        "name_ru": '自动适配 Steam CS 1.6 限制（≤2048 顶点）',
         "default_reduction": 0.35,
         "max_error_limit": 0.35,
         "agg": 5.0,
         "lossless": False,
     },
     "max_within_error": {
-        "name_ru": "Макс. сокращение в пределах допустимой погрешности",
+        "name_ru": '允许误差范围内的最大缩减',
         "default_reduction": 0.70,
         "max_error_limit": 0.15,
         "agg": 4.5,
@@ -641,7 +641,7 @@ def optimize_mdl_file(
     dec["qc_path"].write_bytes((sanitize_qc_for_goldsrc(raw_qc, modelname=out.name)).replace("\r\n", "\n").encode("latin-1", errors="replace"))
     comp = compile_qc(dec["qc_path"], cwd=dec["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=src)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка компиляции после Poly-оптимизации:\n{comp['hint']}\n{comp['log'][-1500:]}")
+        raise RuntimeError(f"Poly 优化后编译错误：\n{comp['hint']}\n{comp['log'][-1500:]}")
 
     shutil.copy2(comp["mdl_path"], out)
     after_size = out.stat().st_size

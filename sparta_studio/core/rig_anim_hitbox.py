@@ -108,7 +108,7 @@ def edit_mdl_skeleton(
     qc_path.write_bytes((sanitize_qc_for_goldsrc(qc_updated, modelname=out_t.name)).replace("\r\n", "\n").encode("latin-1", errors="replace"))
     comp = compile_qc(qc_path, cwd=dec["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=src)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка перекомпиляции после правки скелета:\n{comp['hint']}\n{comp['log'][-1500:]}")
+        raise RuntimeError(f"修改骨骼后重新编译出错：\n{comp['hint']}\n{comp['log'][-1500:]}")
     shutil.copy2(comp["mdl_path"], out_t)
     return {"mdl_path": str(out_t), "mdl_size": out_t.stat().st_size, "validation": comp["validation"]}
 
@@ -163,7 +163,7 @@ def edit_mdl_sequence(
     if trim_start is None and trim_end is None and add_event is None:
         mdl = parse_mdl(src, decode_animations=False)
         if not (0 <= seq_index < len(mdl.sequences)):
-            raise IndexError("Неверный индекс анимации.")
+            raise IndexError('动画索引无效。')
         seq = mdl.sequences[seq_index]
         upd: dict[str, Any] = {}
         eff_fps = (new_fps if new_fps and new_fps > 0 else seq.fps) * max(0.1, speed_multiplier)
@@ -205,7 +205,7 @@ def edit_mdl_sequence(
             i += 1
 
     if not (0 <= seq_index < len(seq_ranges)):
-        raise IndexError("Анимация не найдена в QC.")
+        raise IndexError('QC 中未找到动画。')
     s0, s1 = seq_ranges[seq_index]
     block_text = "\n".join(lines[s0:s1])
 
@@ -241,7 +241,7 @@ def edit_mdl_sequence(
     qc_path.write_bytes((sanitize_qc_for_goldsrc("\n".join(new_lines), modelname=out_t.name)).replace("\r\n", "\n").encode("latin-1", errors="replace"))
     comp = compile_qc(qc_path, cwd=dec["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=src)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка компиляции анимации:\n{comp['hint']}\n{comp['log'][-1500:]}")
+        raise RuntimeError(f"动画编译错误：\n{comp['hint']}\n{comp['log'][-1500:]}")
     shutil.copy2(comp["mdl_path"], out_t)
     return {"mdl_path": str(out_t), "mdl_size": out_t.stat().st_size, "validation": comp["validation"]}
 
@@ -254,7 +254,7 @@ def compare_hitboxes_with_cs16_reference(mdl: MdlModel) -> dict[str, Any]:
     """Compare a player model's hitboxes against the official Steam CS 1.6 reference player model (sas.mdl)."""
     cs_models = discover_tools().get("cs16_models")
     if not cs_models:
-        return {"ok": False, "reason": "Не найдена папка официального Steam CS 1.6 cstrike/models."}
+        return {"ok": False, "reason": '未找到官方 Steam CS 1.6 cstrike/models 文件夹。'}
     ref_path = None
     for cand in ("player/sas/sas.mdl", "player/urban/urban.mdl", "player/terror/terror.mdl"):
         p = Path(cs_models) / cand
@@ -262,7 +262,7 @@ def compare_hitboxes_with_cs16_reference(mdl: MdlModel) -> dict[str, Any]:
             ref_path = p
             break
     if not ref_path:
-        return {"ok": False, "reason": "Эталонная модель игрока CS 1.6 не найдена."}
+        return {"ok": False, "reason": '未找到 CS 1.6 参考玩家模型。'}
 
     ref = parse_mdl(ref_path, decode_animations=False)
     ref_groups = {}
@@ -274,17 +274,17 @@ def compare_hitboxes_with_cs16_reference(mdl: MdlModel) -> dict[str, Any]:
 
     diffs = []
     # Check Head (group 1) specifically — critical for CS 1.6 headshot fairness!
-    for grp, gname in ((1, "Голова (Group 1)"), (2, "Грудь (Group 2)"), (3, "Живот (Group 3)"), (4, "Л.Рука (4)"), (5, "П.Рука (5)"), (6, "Л.Нога (6)"), (7, "П.Нога (7)")):
+    for grp, gname in ((1, '头部 (Group 1)'), (2, '胸部 (Group 2)'), (3, '腹部 (Group 3)'), (4, '左手 (4)'), (5, '右手 (5)'), (6, '左腿 (6)'), (7, '右腿 (7)')):
         r_list = ref_groups.get(grp, [])
         c_list = cur_groups.get(grp, [])
         if len(r_list) != len(c_list):
-            diffs.append(f"{gname}: количество хитбоксов {len(c_list)} vs эталон {len(r_list)}")
+            diffs.append(f"{gname}: 命中盒数量 {len(c_list)} vs 基准 {len(r_list)}")
         elif r_list and c_list:
             r_vol = sum((h.bbmax[0] - h.bbmin[0]) * (h.bbmax[1] - h.bbmin[1]) * (h.bbmax[2] - h.bbmin[2]) for h in r_list)
             c_vol = sum((h.bbmax[0] - h.bbmin[0]) * (h.bbmax[1] - h.bbmin[1]) * (h.bbmax[2] - h.bbmin[2]) for h in c_list)
             ratio = (c_vol / max(1e-3, r_vol)) * 100.0
             if ratio < 75.0 or ratio > 130.0:
-                diffs.append(f"{gname}: объём {ratio:.0f}% от эталона Steam CS 1.6 ({ref_path.name})")
+                diffs.append(f"{gname}: 体积 {ratio:.0f}%（相对于 Steam CS 1.6 参考值）({ref_path.name})")
 
     return {
         "ok": True,
@@ -350,7 +350,7 @@ def update_hitboxes_or_attachments_qc(
         copy_hitboxes=(hitboxes is not None),
     )
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка компиляции хитбоксов/attachments:\n{comp['hint']}\n{comp['log'][-1500:]}")
+        raise RuntimeError(f"命中盒/attachments 编译错误：\n{comp['hint']}\n{comp['log'][-1500:]}")
     shutil.copy2(comp["mdl_path"], out_t)
     return {"mdl_path": str(out_t), "mdl_size": out_t.stat().st_size, "validation": comp["validation"]}
 

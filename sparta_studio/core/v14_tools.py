@@ -179,7 +179,7 @@ def _sanitize_mdl_binary_in_memory(raw_bytes: bytes, fix_bbox: bool = True, stri
     data = bytearray(raw_bytes)
     n = len(data)
     if n < 244 or data[:4] != b"IDST":
-        raise ValueError("Файл не является валидной GoldSrc MDL v10 (сигнатура IDST отсутствует).")
+        raise ValueError('文件不是有效的 GoldSrc MDL v10（缺少 IDST 签名）。')
 
     fixes: list[str] = []
 
@@ -203,7 +203,7 @@ def _sanitize_mdl_binary_in_memory(raw_bytes: bytes, fix_bbox: bool = True, stri
             if not clean_h.lower().endswith(".mdl"):
                 clean_h += ".mdl"
             _write_cstr(8, 64, clean_h)
-            fixes.append(f"Исправлено имя заголовка MDL: '{h_name[:28]}' → '{clean_h}'")
+            fixes.append(f"已修复 MDL 标题名称：'{h_name[:28]}' → '{clean_h}'")
 
         # 2. Bones (mstudiobone_t = 112 bytes; name[32] at +0)
         numbones, boneindex = struct.unpack_from("<ii", data, 140)
@@ -238,7 +238,7 @@ def _sanitize_mdl_binary_in_memory(raw_bytes: bytes, fix_bbox: bool = True, stri
                     struct.pack_into("<i", data, boff + 32, -1 if i == 0 else 0)
                     fixed_b += 1
             if fixed_b:
-                fixes.append(f"Очищены/дедуплицированы кости (anti-decompile): {fixed_b} шт.")
+                fixes.append(f"已清理/去重骨骼 (anti-decompile)： {fixed_b} 个。")
 
         # 3. Textures (mstudiotexture_t = 80 bytes; name[64] at +0)
         numtex, texindex = struct.unpack_from("<ii", data, 180)
@@ -272,7 +272,7 @@ def _sanitize_mdl_binary_in_memory(raw_bytes: bytes, fix_bbox: bool = True, stri
                 else:
                     seen_t.add(low)
             if fixed_t:
-                fixes.append(f"Очищены имена текстур (пробелы / пути / дубли / anti-decompile): {fixed_t} шт.")
+                fixes.append(f"已清理贴图名称（空格 / 路径 / 重复 / anti-decompile）： {fixed_t} 个。")
 
         # 4. Sequences (mstudioseqdesc_t = 176 bytes; label[32] at +0)
         numseq, seqindex = struct.unpack_from("<ii", data, 164)
@@ -302,7 +302,7 @@ def _sanitize_mdl_binary_in_memory(raw_bytes: bytes, fix_bbox: bool = True, stri
                 else:
                     seen_s.add(low)
             if fixed_s:
-                fixes.append(f"Очищены/дедуплицированы имена анимаций: {fixed_s} шт.")
+                fixes.append(f"已清理/去重的动画名称： {fixed_s} 个。")
 
         # 5. Bodyparts & submodels (mstudiobodyparts_t = 76 bytes; mstudiomodel_t = 112 bytes)
         numbp, bpindex = struct.unpack_from("<ii", data, 204)
@@ -335,13 +335,13 @@ def _sanitize_mdl_binary_in_memory(raw_bytes: bytes, fix_bbox: bool = True, stri
                         else:
                             seen_m.add(mn.lower())
             if fixed_bp:
-                fixes.append(f"Очищены имена bodygroups/сабмоделей: {fixed_bp} шт.")
+                fixes.append(f"已清理 bodygroups/子模型名称： {fixed_bp} 个。")
 
     # 6. Sanitize eyeposition / $bbox / $cbox
     eye = list(struct.unpack_from("<3f", data, 76))
     if not all(math.isfinite(v) and abs(v) <= 250.0 for v in eye):
         struct.pack_into("<3f", data, 76, 0.0, 0.0, 0.0)
-        fixes.append("Исправлен некорректный $eyeposition (NaN/выброс -> 0 0 0)")
+        fixes.append('已修复不正确的 $eyeposition (NaN/异常值 -> 0 0 0)')
 
     if fix_bbox:
         # Parse sanitized bytes via temporary parse_mdl to compute true world-space bounds
@@ -376,7 +376,7 @@ def _sanitize_mdl_binary_in_memory(raw_bytes: bytes, fix_bbox: bool = True, stri
             struct.pack_into("<3f", data, 112, *true_min)
             struct.pack_into("<3f", data, 124, *true_max)
             fixes.append(
-                f"Пересчитаны точные $bbox/$cbox: min={[round(v, 1) for v in true_min]}, max={[round(v, 1) for v in true_max]} (убирает пропадание модели на краю экрана)"
+                f"已重新计算精确 $bbox/$cbox：min={[round(v, 1) for v in true_min]}, max={[round(v, 1) for v in true_max]}（避免模型在屏幕边缘消失）"
             )
 
     return bytes(data), fixes
@@ -387,7 +387,7 @@ def diagnose_mdl_doctor(mdl_path: str | Path) -> dict[str, Any]:
     p = Path(mdl_path).resolve()
     raw = p.read_bytes()
     if len(raw) < 244 or raw[:4] != b"IDST":
-        raise ValueError(f"'{p.name}' не является GoldSrc MDL v10 (IDST).")
+        raise ValueError(f"'{p.name}' 不是 GoldSrc MDL v10 (IDST)。")
 
     mdl = parse_mdl(p, decode_animations=True)
     true_min, true_max = _compute_true_skinned_bbox(mdl)
@@ -413,8 +413,8 @@ def diagnose_mdl_doctor(mdl_path: str | Path) -> dict[str, Any]:
         issues.append({
             "code": "BAD_BBOX",
             "severity": "error",
-            "title": "Сломан $bbox / $cbox — модель может пропадать при повороте камеры в CS 1.6!",
-            "detail": f"В заголовке: min={[round(v, 1) for v in hdr_bbmin]}, max={[round(v, 1) for v in hdr_bbmax]} | Реально: min={[round(v, 1) for v in true_min]}, max={[round(v, 1) for v in true_max]}",
+            "title": '$bbox / $cbox 已损坏——在 CS 1.6 中转动视角时模型可能消失！',
+            "detail": f"文件头中：min={[round(v, 1) for v in hdr_bbmin]}, max={[round(v, 1) for v in hdr_bbmax]} | 实际：min={[round(v, 1) for v in true_min]}, max={[round(v, 1) for v in true_max]}",
             "fixable": True,
         })
 
@@ -422,7 +422,7 @@ def diagnose_mdl_doctor(mdl_path: str | Path) -> dict[str, Any]:
         issues.append({
             "code": "BAD_EYE",
             "severity": "warning",
-            "title": "Некорректный $eyeposition (NaN или выброс координат)",
+            "title": '$eyeposition 无效（NaN 或坐标异常）',
             "detail": f"eyeposition={eye}",
             "fixable": True,
         })
@@ -450,7 +450,7 @@ def diagnose_mdl_doctor(mdl_path: str | Path) -> dict[str, Any]:
         issues.append({
             "code": "ANTI_DECOMPILE",
             "severity": "error",
-            "title": f"Обнаружены ловушки anti-decompile / битые имена ({len(trap_hits)} шт.)",
+            "title": f"检测到 anti-decompile 陷阱 / 损坏的名称（{len(trap_hits)} 个）",
             "detail": ", ".join(trap_hits[:6]),
             "fixable": True,
         })
@@ -460,12 +460,12 @@ def diagnose_mdl_doctor(mdl_path: str | Path) -> dict[str, Any]:
     for bp in mdl.bodyparts:
         for sm in bp.submodels:
             if sm.numverts > 2048:
-                over_2048.append(f"{bp.name}/{sm.name} ({sm.numverts} верш.)")
+                over_2048.append(f"{bp.name}/{sm.name} ({sm.numverts} 顶点）")
     if over_2048:
         issues.append({
             "code": "OVER_2048_VERTS",
             "severity": "error",
-            "title": f"Превышен лимит 2048 вершин на сабмодель ({len(over_2048)} шт.)",
+            "title": f"超过每个子模型 2048 个顶点的上限 ({len(over_2048)} 个）",
             "detail": ", ".join(over_2048[:4]),
             "fixable": True,
         })
@@ -475,8 +475,8 @@ def diagnose_mdl_doctor(mdl_path: str | Path) -> dict[str, Any]:
         issues.append({
             "code": "EXTERNAL_T_MDL",
             "severity": "warning",
-            "title": "Внешние текстуры (*T.mdl) — риск чёрных текстур или лишнего файла на FastDL",
-            "detail": f"Текстур загружено из *T.mdl: {len(mdl.textures)}",
+            "title": '外部贴图（*T.mdl）——有贴图变黑或 FastDL 多一个文件的风险',
+            "detail": f"从 *T.mdl 加载的贴图数： {len(mdl.textures)}",
             "fixable": bool(mdl.textures),
         })
 
@@ -485,8 +485,8 @@ def diagnose_mdl_doctor(mdl_path: str | Path) -> dict[str, Any]:
         issues.append({
             "code": "EXT_SEQGROUPS",
             "severity": "info",
-            "title": f"Разделённые анимации (numseqgroups={numseqgroups}, файлы *01.mdl)",
-            "detail": "Можно объединить при пересборке в один файл .mdl.",
+            "title": f"分离的动画 (numseqgroups={numseqgroups}，文件 *01.mdl)",
+            "detail": '重建时可合并为一个 .mdl 文件。',
             "fixable": False,
         })
 
@@ -495,7 +495,7 @@ def diagnose_mdl_doctor(mdl_path: str | Path) -> dict[str, Any]:
         issues.append({
             "code": "PARSE_WARN",
             "severity": "warning",
-            "title": "Предупреждение структуры MDL",
+            "title": 'MDL 结构警告',
             "detail": pi,
             "fixable": True,
         })
@@ -585,7 +585,7 @@ def repair_mdl_doctor(
         # Strip $externaltextures when embedding *T.mdl
         if embed_t_mdl and diag_before["is_external_t"]:
             raw_qc = re.sub(r"^\s*\$externaltextures\b.*$", "", raw_qc, flags=re.IGNORECASE | re.MULTILINE)
-            fixes.append("Вшиты внешние текстуры *T.mdl внутрь основного .mdl")
+            fixes.append('外部贴图 *T.mdl 已嵌入主 .mdl 内部')
 
         # Split any >2048-vert reference SMD cleanly into extra $body chunks
         if split_over_2048 and diag_before["over_2048"]:
@@ -613,7 +613,7 @@ def repair_mdl_doctor(
                 ins_at = next((idx for idx, ln in enumerate(qc_lines) if ln.strip().lower().startswith("$sequence")), len(qc_lines))
                 qc_lines = qc_lines[:ins_at] + extra_bodies + qc_lines[ins_at:]
                 raw_qc = "\n".join(qc_lines) + "\n"
-                fixes.append(f"Разбито перегруженных (>2048 верш.) сабмоделей: {split_cnt} (+{len(extra_bodies)} чанков)")
+                fixes.append(f"已拆分过载（>2048 顶点）的子模型：{split_cnt} (+{len(extra_bodies)} 个数据块)")
 
         qc_p.write_bytes(
             sanitize_qc_for_goldsrc(raw_qc, modelname=out_t.name)
@@ -622,7 +622,7 @@ def repair_mdl_doctor(
         )
         comp = compile_qc(qc_p, cwd=dec["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=san_mdl)
         if not comp["ok"] or not comp["mdl_path"]:
-            raise RuntimeError(f"Ошибка пересборки в Докторе MDL:\n{comp['hint']}\n{comp['log'][-1000:]}")
+            raise RuntimeError(f"MDL 医生重建错误：\n{comp['hint']}\n{comp['log'][-1000:]}")
         final_bytes = Path(comp["mdl_path"]).read_bytes()
         if fix_bbox:
             final_bytes, bbox_fixes = _sanitize_mdl_binary_in_memory(final_bytes, fix_bbox=True, strip_traps=False)
@@ -632,7 +632,7 @@ def repair_mdl_doctor(
         atomic_write_bytes(out_t, sanitized_bytes, create_backup=False)
 
     if not fixes:
-        fixes.append("Модель уже здорова — критических повреждений не обнаружено.")
+        fixes.append('模型已健康 — 未发现严重损坏。')
 
     diag_after = diagnose_mdl_doctor(out_t)
     val = validate_mdl(parse_mdl(out_t, decode_animations=True))
@@ -652,15 +652,15 @@ def repair_mdl_doctor(
 # ===========================================================================
 
 HITGROUP_NAMES: dict[int, str] = {
-    0: "Общий (Generic)",
-    1: "Голова (Head)",
-    2: "Грудь (Chest)",
-    3: "Живот (Stomach)",
-    4: "Левая рука (L Arm)",
-    5: "Правая рука (R Arm)",
-    6: "Левая нога (L Leg)",
-    7: "Правая нога (R Leg)",
-    8: "Щит / Доп. (Shield)",
+    0: '通用 (Generic)',
+    1: '头部 (Head)',
+    2: '胸部 (Chest)',
+    3: '腹部 (Stomach)',
+    4: '左臂 (L Arm)',
+    5: '右臂 (R Arm)',
+    6: '左腿 (L Leg)',
+    7: '右腿 (R Leg)',
+    8: '盾牌 / 附加（Shield）',
 }
 
 
@@ -707,7 +707,7 @@ def analyze_player_hitbox_fairplay(
     mdl = mdl_or_path if isinstance(mdl_or_path, MdlModel) else parse_mdl(mdl_or_path, decode_animations=True)
     ref_p = Path(ref_player_mdl) if ref_player_mdl else _find_steam_sas_mdl()
     if ref_p is None or not ref_p.is_file():
-        raise FileNotFoundError("Эталонная модель Steam CS 1.6 (sas.mdl) не найдена — укажите её вручную.")
+        raise FileNotFoundError('未找到 Steam CS 1.6 参考模型 (sas.mdl) — 请手动指定。')
     ref = parse_mdl(ref_p, decode_animations=True)
 
     # Evaluate standing poses on both models
@@ -808,7 +808,7 @@ def analyze_player_hitbox_fairplay(
             dist = 25.0
             dz = 0.0
         max_grp_err = max(max_grp_err, dist)
-        st = "OK" if dist <= 3.0 else ("СДВИГ" if dist <= 7.0 else "НЕЧЕСТНЫЙ")
+        st = "OK" if dist <= 3.0 else ('偏移' if dist <= 7.0 else '不公正')
         rows.append({
             "group": grp,
             "name": HITGROUP_NAMES.get(grp, f"Group {grp}"),
@@ -829,9 +829,9 @@ def analyze_player_hitbox_fairplay(
     )
     score = int(round(max(0.0, min(100.0, 100.0 - penalty))))
     verdict = (
-        "ЧЕСТНЫЙ (идеальное совпадение с CS 1.6)"
+        '公平（与 CS 1.6 完美匹配）'
         if score >= 82
-        else ("ЕСТЬ ОТКЛОНЕНИЯ (возможны промахи в голову)" if score >= 55 else "НЕЧЕСТНЫЙ СКИН (критическое расхождение хитбоксов!)")
+        else ('存在偏差（可能打偏头部）' if score >= 55 else '不公平皮肤（命中盒严重不一致！）')
     )
 
     return {
@@ -868,7 +868,7 @@ def autofit_hitboxes_to_geometry(
     out_t = Path(out_mdl_path).resolve()
     mdl = parse_mdl(src, decode_animations=True)
     if not mdl.hitboxes:
-        raise ValueError("В модели нет хитбоксов для подгонки.")
+        raise ValueError('模型中没有可适配的命中盒。')
 
     bone_pts: dict[int, list[np.ndarray]] = {}
     for bp in mdl.bodyparts:
@@ -929,7 +929,7 @@ def align_player_skin_to_fair_hitboxes(
 
     ref_p = Path(ref_player_mdl) if ref_player_mdl else _find_steam_sas_mdl()
     if ref_p is None or not ref_p.is_file():
-        raise FileNotFoundError("Эталонная модель Steam CS 1.6 (sas.mdl) не найдена.")
+        raise FileNotFoundError('未找到 Steam CS 1.6 参考模型 (sas.mdl)。')
 
     before = analyze_player_hitbox_fairplay(src, ref_p)
     mdl = parse_mdl(src, decode_animations=True)
@@ -1001,7 +1001,7 @@ def align_player_skin_to_fair_hitboxes(
         )
         comp = compile_qc(qc_p, cwd=dec["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=src)
         if not comp["ok"] or not comp["mdl_path"]:
-            raise RuntimeError(f"Ошибка пересборки при выравнивании Fair-Play:\n{comp['hint']}\n{comp['log'][-1000:]}")
+            raise RuntimeError(f"Fair-Play 对齐时重建错误：\n{comp['hint']}\n{comp['log'][-1000:]}")
         working_mdl = work / "aligned_mesh.mdl"
         shutil.copy2(comp["mdl_path"], working_mdl)
 
@@ -1066,11 +1066,11 @@ def align_player_skin_to_fair_hitboxes(
 # ===========================================================================
 
 PORT_ROLES: list[tuple[str, str]] = [
-    ("v_weapon", "v_ Оружие (1-е лицо, ствол +X, длина ~26 u)"),
-    ("p_weapon", "p_ Оружие в руках (кость Bip01 R Hand)"),
-    ("w_prop", "w_ На земле / Проп (на полу Z=0)"),
-    ("hat_accessory", "Шапка / Маска / Аксессуар (кость Bip01 Head)"),
-    ("player_skin", "Скин игрока (рост 72 u, скелет SAS + 21 хитбокс)"),
+    ("v_weapon", 'v_ 武器（第一人称，枪管 +X，长度约 26 u）'),
+    ("p_weapon", 'p_ 手持武器（骨骼 Bip01 R Hand）'),
+    ("w_prop", 'w_ 地面 / 道具（地面 Z=0）'),
+    ("hat_accessory", '帽子 / 面具 / 配饰（骨骼 Bip01 Head）'),
+    ("player_skin", '玩家皮肤（身高 72 u，SAS 骨骼 + 21 个命中盒）'),
 ]
 
 
@@ -1285,7 +1285,7 @@ def port_modern_3d_to_cs16_mdl(
         raw_meshes.append((geom_name, gc, getattr(getattr(gc, "visual", None), "material", None)))
 
     if not raw_meshes:
-        raise RuntimeError(f"В файле '{src.name}' не найдено 3D-геометрии.")
+        raise RuntimeError(f"在文件 '{src.name}' 未找到 3D 几何。")
 
     # Compute combined bounds after Y-up -> Z-up + optional yaw rotation
     R_yup = np.array([[1.0, 0.0, 0.0], [0.0, 0.0, -1.0], [0.0, 1.0, 0.0]], dtype=np.float64) if y_up_to_z_up else np.eye(3)
@@ -1526,7 +1526,7 @@ def port_modern_3d_to_cs16_mdl(
 
     comp = compile_qc(qc_p, cwd=bdir, fallback_base_mdl=None)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка компиляции портированной модели:\n{comp['hint']}\n{comp['log'][-1000:]}")
+        raise RuntimeError(f"移植模型编译错误：\n{comp['hint']}\n{comp['log'][-1000:]}")
 
     built_p = Path(comp["mdl_path"])
     if target_role == "player_skin" and sas_ref_path is not None and sas_nodes:

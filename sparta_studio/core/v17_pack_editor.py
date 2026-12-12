@@ -200,7 +200,7 @@ def list_donor_skin_choices(donor_mdl_path: str | Path) -> list[dict[str, Any]]:
                     "name": sm.name,
                     "tris": sm.numtris,
                     "verts": sm.numverts,
-                    "label": f"#{sm.index} — {sm.name} ({sm.numtris} полиг.)",
+                    "label": f"#{sm.index} — {sm.name} ({sm.numtris} 个多边形）",
                 })
     return choices
 
@@ -620,7 +620,7 @@ def _encode_donor_mdl_as_submodel(
     """
     donor = parse_mdl(donor_path, decode_animations=False)
     if not donor.bodyparts:
-        raise ValueError(f"В файле '{Path(donor_path).name}' нет 3D-геометрии.")
+        raise ValueError(f"在文件 '{Path(donor_path).name}' 没有 3D 几何体。")
 
     # Select donor submodels: explicit choice OR default pev_body=0 across all bodyparts
     selected_subs = []
@@ -649,7 +649,7 @@ def _encode_donor_mdl_as_submodel(
                         break
 
     if not selected_subs or sum(s.numtris for s in selected_subs) == 0:
-        raise ValueError(f"В модели '{Path(donor_path).name}' выбран пустой скин (0 полигонов).")
+        raise ValueError(f"模型 '{Path(donor_path).name}' 选中了空皮肤（0 个多边形）。")
 
     # Build bone mapping & common reference pose matrices
     bmap, overlap = _build_smart_bone_map(donor, pack)
@@ -925,13 +925,13 @@ def build_pack_edit_mdl(
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     if not slots:
-        raise ValueError("В паке должна остаться хотя бы одна сабмодель.")
+        raise ValueError('皮肤包中必须至少保留一个子模型。')
 
     pack = parse_mdl(src_path, decode_animations=False)
     if not pack.bodyparts:
-        raise ValueError("В исходной модели нет bodyparts.")
+        raise ValueError('源模型中没有 bodyparts。')
     if not (0 <= target_bp_idx < len(pack.bodyparts)):
-        raise IndexError(f"Bodypart #{target_bp_idx} не найден.")
+        raise IndexError(f"Bodypart #{target_bp_idx} 未找到。")
 
     # Step 1: Collect raw binary submodels for ALL bodyparts + encode donor skins
     all_bp_subs: list[tuple[str, list[dict[str, Any]]]] = []
@@ -975,7 +975,7 @@ def build_pack_edit_mdl(
                 new_subs.append(sub_p)
                 donor_reports.append(d_meta)
             else:
-                raise ValueError(f"Неизвестный тип операции слота: {kind}")
+                raise ValueError(f"未知槽位操作类型：{kind}")
 
         all_bp_subs.append((bp.name, new_subs))
 
@@ -1220,13 +1220,13 @@ def extract_submodel_binary(
     """
     pack = parse_mdl(pack_mdl_path, decode_animations=False)
     if not (0 <= bodypart_idx < len(pack.bodyparts)):
-        raise IndexError(f"Bodypart #{bodypart_idx} не найден.")
+        raise IndexError(f"Bodypart #{bodypart_idx} 未找到。")
     bp = pack.bodyparts[bodypart_idx]
     if not (0 <= submodel_idx < len(bp.submodels)):
-        raise IndexError(f"Сабмодель #{submodel_idx} не найдена.")
+        raise IndexError(f"子模型 #{submodel_idx} 未找到。")
     sm = bp.submodels[submodel_idx]
     if sm.numtris == 0:
-        raise ValueError("Выбран пустой слот (blank) — в нём нет 3D-модели.")
+        raise ValueError('已选择空槽位 (blank)——其中没有 3D 模型。')
     return build_pack_edit_mdl(
         pack_mdl_path,
         target_bp_idx=bodypart_idx,

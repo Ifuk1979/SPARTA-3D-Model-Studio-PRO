@@ -185,7 +185,7 @@ def cleanup_and_dedup_mdl_textures(
     dec["qc_path"].write_bytes((sanitize_qc_for_goldsrc(raw_qc, modelname=out_t.name)).replace("\r\n", "\n").encode("latin-1", errors="replace"))
     comp = compile_qc(dec["qc_path"], cwd=dec["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=src)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка перекомпиляции после очистки текстур:\n{comp['hint']}\n{comp['log'][-1500:]}")
+        raise RuntimeError(f"清理贴图后重新编译错误：\n{comp['hint']}\n{comp['log'][-1500:]}")
     shutil.copy2(comp["mdl_path"], out_t)
     return {
         "mdl_path": str(out_t),
@@ -212,7 +212,7 @@ def render_uv_wireframe_png(
     or on a transparent canvas (ready to import into Photoshop / GIMP as a UV guide).
     """
     if not (0 <= tex_idx < len(mdl.textures)):
-        raise IndexError(f"Неверный индекс текстуры: {tex_idx}")
+        raise IndexError(f"贴图索引无效： {tex_idx}")
     tex = mdl.textures[tex_idx]
     sc = max(1, min(4, int(scale)))
     w = max(8, tex.width * sc)
@@ -316,7 +316,7 @@ def apply_uv_transform_to_mdl(
     )
     comp = compile_qc(dec["qc_path"], cwd=dec["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=src)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка перекомпиляции UV:\n{comp['hint']}\n{comp['log'][-1200:]}")
+        raise RuntimeError(f"UV 重新编译错误：\n{comp['hint']}\n{comp['log'][-1200:]}")
     shutil.copy2(comp["mdl_path"], out_t)
     return {
         "mdl_path": str(out_t),

@@ -15,18 +15,18 @@ from sparta_studio.app_info import atomic_write_bytes
 from sparta_studio.core.team_recolor import quantize_to_goldsrc
 
 SPR_TYPES: dict[int, str] = {
-    0: "VP_PARALLEL_UPRIGHT (вертикальный)",
-    1: "FACING_UPRIGHT (лицом к игроку)",
-    2: "VP_PARALLEL (обычный / HUD)",
-    3: "ORIENTED (ориентированный)",
-    4: "VP_PARALLEL_ORIENTED (вращаемый)",
+    0: 'VP_PARALLEL_UPRIGHT（垂直）',
+    1: 'FACING_UPRIGHT（面向玩家）',
+    2: 'VP_PARALLEL（普通 / HUD）',
+    3: 'ORIENTED（定向）',
+    4: 'VP_PARALLEL_ORIENTED（可旋转）',
 }
 
 SPR_FORMATS: dict[int, str] = {
-    0: "SPR_NORMAL (обычный)",
-    1: "SPR_ADDITIVE (свечение / HUD / вспышка)",
-    2: "SPR_INDEXALPHA (цвет по последнему индексу)",
-    3: "SPR_ALPHTEST (прозрачность по индексу 255)",
+    0: 'SPR_NORMAL（普通）',
+    1: 'SPR_ADDITIVE（发光 / HUD / 闪光）',
+    2: 'SPR_INDEXALPHA（按最后一个索引取色）',
+    3: 'SPR_ALPHTEST（按索引 255 透明）',
 }
 
 
@@ -79,25 +79,25 @@ def parse_spr(path: str | Path) -> SprFile:
     """Safely parse any GoldSrc IDSP v2 .spr file (single-frame or animated groups)."""
     p = Path(path).resolve()
     if not p.is_file():
-        raise FileNotFoundError(f"Файл спрайта не найден: {p}")
+        raise FileNotFoundError(f"未找到精灵图文件： {p}")
     data = p.read_bytes()
     n = len(data)
     if n < 42:
-        raise ValueError(f"Файл слишком мал для GoldSrc SPR ({n} байт).")
+        raise ValueError(f"文件太小，不是 GoldSrc SPR ({n} 字节）。")
 
     ident, version, spr_type, tex_fmt, b_rad, max_w, max_h, num_frames, beam_len, sync_type = struct.unpack_from(
         "<4siiifiiifi", data, 0
     )
     if ident != b"IDSP":
-        raise ValueError(f"Неверная сигнатура '{ident.decode('latin-1', errors='replace')}' (ожидается 'IDSP').")
+        raise ValueError(f"签名无效 '{ident.decode('latin-1', errors='replace')}'（应为 'IDSP'）。")
     if version != 2:
-        raise ValueError(f"Неподдерживаемая версия SPR: {version} (для CS 1.6 / GoldSrc нужна v2).")
+        raise ValueError(f"不支持的 SPR 版本： {version} （CS 1.6 / GoldSrc 需要 v2）。")
 
     pal_cnt = struct.unpack_from("<H", data, 40)[0]
     off = 42
     pal_bytes_len = pal_cnt * 3
     if off + pal_bytes_len > n:
-        raise ValueError("Палитра SPR выходит за границы файла.")
+        raise ValueError('SPR 调色板超出文件边界。')
     raw_pal = data[off : off + pal_bytes_len]
     if len(raw_pal) < 768:
         raw_pal = raw_pal + bytes(768 - len(raw_pal))
@@ -147,7 +147,7 @@ def parse_spr(path: str | Path) -> SprFile:
                 frames.append(SprFrame(len(frames), ox, oy, fw, fh, pix, interval=dt))
 
     if not frames:
-        raise ValueError("В файле .spr не найдено ни одного валидного кадра.")
+        raise ValueError('.spr 文件中未找到任何有效帧。')
 
     return SprFile(
         path=p,
@@ -197,7 +197,7 @@ def build_spr_from_images(
     Builds a single shared 256-color palette across all frames, preserving index 255 transparency for SPR_ALPHTEST.
     """
     if not images:
-        raise ValueError("Не передано ни одного изображения для сборки спрайта.")
+        raise ValueError('未传入任何用于组装精灵图的图片。')
 
     # Normalize dimensions (multiple of 2, <= max_dim)
     if fixed_size is not None:

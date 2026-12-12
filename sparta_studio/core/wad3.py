@@ -198,7 +198,7 @@ def inspect_t_mdl_status(mdl_path: str | Path) -> dict[str, Any]:
     src = Path(mdl_path).resolve()
     raw = src.read_bytes()
     if len(raw) < 244 or raw[:4] != b"IDST" or struct.unpack_from("<i", raw, 4)[0] != 10:
-        return {"ok": False, "status": "Не является GoldSrc MDL v10."}
+        return {"ok": False, "status": '不是 GoldSrc MDL v10。'}
 
     numtex, texidx, texdata, numskinref, numskinfam, skinidx = struct.unpack_from("<6i", raw, 180)
     t_cand = None
@@ -216,7 +216,7 @@ def inspect_t_mdl_status(mdl_path: str | Path) -> dict[str, Any]:
             "numskinfamilies": numskinfam,
             "t_mdl_exists": t_cand is not None,
             "t_mdl_path": str(t_cand) if t_cand else None,
-            "summary": f"Текстуры вшиты внутрь ({numtex} шт., SkinFamilies: {numskinfam}). Внешний *T.mdl не требуется.",
+            "summary": f"贴图已嵌入内部 ({numtex} 个，SkinFamilies： {numskinfam}). 不需要外部 *T.mdl。",
         }
 
     if t_cand is None:
@@ -226,7 +226,7 @@ def inspect_t_mdl_status(mdl_path: str | Path) -> dict[str, Any]:
             "numtextures": 0,
             "t_mdl_exists": False,
             "t_mdl_path": None,
-            "summary": f"ОШИБКА: модель ссылается на внешний {src.stem}T.mdl, но файл не найден рядом! Модель в CS 1.6 будет белой/не загрузится.",
+            "summary": f"错误：模型引用了外部 {src.stem}T.mdl，但旁边未找到该文件！CS 1.6 中的模型将变白/无法加载。",
         }
 
     traw = t_cand.read_bytes()
@@ -236,7 +236,7 @@ def inspect_t_mdl_status(mdl_path: str | Path) -> dict[str, Any]:
             "mode": "broken_corrupt_t",
             "t_mdl_exists": True,
             "t_mdl_path": str(t_cand),
-            "summary": f"ОШИБКА: внешний {t_cand.name} повреждён (неверный заголовок IDST).",
+            "summary": f"错误：外部 {t_cand.name} 已损坏（IDST 标头无效）。",
         }
     t_numtex, _, _, t_skinref, t_skinfam, _ = struct.unpack_from("<6i", traw, 180)
     return {
@@ -246,7 +246,7 @@ def inspect_t_mdl_status(mdl_path: str | Path) -> dict[str, Any]:
         "numskinfamilies": t_skinfam,
         "t_mdl_exists": True,
         "t_mdl_path": str(t_cand),
-        "summary": f"Внешние текстуры в {t_cand.name} ({t_numtex} шт., SkinFamilies: {t_skinfam}). Можно безопасно вшить внутрь одного .mdl.",
+        "summary": f"外部贴图位于 {t_cand.name} ({t_numtex} 个，SkinFamilies： {t_skinfam})。可以安全嵌入单个 .mdl 内部。",
     }
 
 
@@ -269,14 +269,14 @@ def embed_t_mdl_into_main(mdl_path: str | Path, out_mdl_path: str | Path, explic
     if not t_path or not t_path.is_file():
         if mdl.textures and not mdl.t_mdl_path:
             atomic_write_bytes(out_p, src.read_bytes(), create_backup=False)
-            return {"mdl_path": str(out_p), "textures": len(mdl.textures), "note": "Текстуры уже были вшиты в основную модель."}
-        raise FileNotFoundError(f"Внешний файл текстур {src.stem}T.mdl не найден.")
+            return {"mdl_path": str(out_p), "textures": len(mdl.textures), "note": '贴图已嵌入主模型。'}
+        raise FileNotFoundError(f"外部贴图文件 {src.stem}未找到 T.mdl。")
 
     t_mdl = parse_mdl(t_path, decode_animations=False)
     textures = t_mdl.textures if t_mdl.textures else mdl.textures
     skinfamilies = t_mdl.skinfamilies if t_mdl.skinfamilies else mdl.skinfamilies
     if not textures:
-        raise ValueError(f"В файле {t_path.name} нет текстур.")
+        raise ValueError(f"在文件 {t_path.name} 无贴图。")
 
     base = bytearray(src.read_bytes())
     tex_table_off = _align4(base)
@@ -301,7 +301,7 @@ def embed_t_mdl_into_main(mdl_path: str | Path, out_mdl_path: str | Path, explic
     struct.pack_into("<3i", base, 192, n_ref, max(1, len(skinfamilies)), skin_off)
     struct.pack_into("<i", base, 72, len(base))
     atomic_write_bytes(out_p, bytes(base), create_backup=False)
-    return {"mdl_path": str(out_p), "textures": len(textures), "size": out_p.stat().st_size, "note": f"Вшито {len(textures)} текстур из {t_path.name} в {out_p.name}."}
+    return {"mdl_path": str(out_p), "textures": len(textures), "size": out_p.stat().st_size, "note": f"已内置 {len(textures)} 张贴图，来自 {t_path.name} 在 {out_p.name}."}
 
 
 def split_mdl_to_t_mdl(mdl_path: str | Path, out_main_path: str | Path) -> dict[str, Any]:
@@ -314,7 +314,7 @@ def split_mdl_to_t_mdl(mdl_path: str | Path, out_main_path: str | Path) -> dict[
     out_t = out_main.with_name(out_main.stem + "T" + out_main.suffix)
     mdl = parse_mdl(src, decode_animations=False)
     if not mdl.textures:
-        raise ValueError("В исходной модели нет текстур для выноса в *T.mdl.")
+        raise ValueError('源模型中没有可移出到 *T.mdl 的贴图。')
 
     # 1. Build standalone valid GoldSrc *T.mdl header (244 bytes) + texture headers + skinfamilies + pixel/palette data
     t_buf = bytearray(244)
@@ -424,14 +424,14 @@ def parse_wad3(wad_path: str | Path) -> list[Wad3Entry]:
     data = p.read_bytes()
     n_data = len(data)
     if n_data < 12:
-        raise ValueError("Файл слишком мал для заголовка WAD3.")
+        raise ValueError('文件太小，不足以包含 WAD3 文件头。')
     ident, num_lumps, dir_off = struct.unpack_from("<4s2i", data, 0)
     if ident != b"WAD3":
         if ident == b"WAD2":
-            raise ValueError("Обнаружен Quake WAD2 — для Counter-Strike 1.6 требуется формат GoldSrc WAD3.")
-        raise ValueError(f"Неверная сигнатура WAD: {ident!r} (требуется b'WAD3').")
+            raise ValueError('检测到 Quake WAD2——Counter-Strike 1.6 需要 GoldSrc WAD3 格式。')
+        raise ValueError(f"WAD 签名无效： {ident!r}（需要 b'WAD3'）。")
     if num_lumps < 0 or num_lumps > 16384 or dir_off < 12 or dir_off + num_lumps * 32 > n_data:
-        raise ValueError("Повреждённый каталог WAD3.")
+        raise ValueError('WAD3 目录损坏。')
 
     entries: list[Wad3Entry] = []
     for i in range(num_lumps):
@@ -606,7 +606,7 @@ def apply_wad_entry_to_mdl(
     out_p = Path(out_mdl_path).resolve()
     mdl = parse_mdl(src, decode_animations=False)
     if not (0 <= tex_index < len(mdl.textures)):
-        raise IndexError("Неверный индекс текстуры модели.")
+        raise IndexError('模型贴图索引无效。')
     target_tex = mdl.textures[tex_index]
     is_masked = target_tex.is_masked or entry.is_masked
 

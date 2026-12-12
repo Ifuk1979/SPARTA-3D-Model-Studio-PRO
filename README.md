@@ -1,3 +1,13 @@
+# SPARTA 3D Model Studio PRO — 中文汉化版
+
+CS 1.6 / GoldSrc 模型编辑工具的简体中文汉化版：全界面汉化（3097 条字符串），功能与原版一致。
+
+- 原项目：https://github.com/vipclient/SPARTA-3D-Model-Studio-PRO
+- 许可证：MIT（见 LICENSE，原作者版权声明保留）
+- Windows exe 由 GitHub Actions 云端构建，见 Releases，双击运行，无需安装 Python。首次启动稍慢是 onefile 解压，属正常现象。
+
+---
+
 <div align="center">
 
 <img src="packaging/sparta_studio.png" alt="SPARTA 3D Model Studio PRO" width="108" />

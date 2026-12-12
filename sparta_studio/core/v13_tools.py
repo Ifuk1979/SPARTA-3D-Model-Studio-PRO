@@ -40,11 +40,11 @@ from sparta_studio.core.smd_qc import (
 # ---------------------------------------------------------------------------
 
 MANNEQUIN_BONE_PRESETS: list[tuple[str, str]] = [
-    ("Bip01 Head", "Голова (шапки, шлемы, маски, нимбы)"),
-    ("Bip01 Spine2", "Спина / Грудь (крылья, рюкзаки, плащи)"),
-    ("Bip01 R Hand", "Правая рука (p_-оружие, щит, предмет)"),
-    ("Bip01 L Hand", "Левая рука (щит, левое оружие)"),
-    ("Bip01 Pelvis", "Пояс / Таз (хвосты, ауры, питомцы)"),
+    ("Bip01 Head", '头部（帽子、头盔、面具、光环）'),
+    ("Bip01 Spine2", '背部 / 胸部（翅膀、背包、斗篷）'),
+    ("Bip01 R Hand", '右手（p_ 武器、盾牌、物品）'),
+    ("Bip01 L Hand", '左手（盾牌、左手武器）'),
+    ("Bip01 Pelvis", '腰带 / 骨盆（尾巴、光环、宠物）'),
 ]
 
 
@@ -85,7 +85,7 @@ def bake_accessory_on_player_bone(
     smd, _hands, obj_tris = _collect_model_triangles(dec)
     all_tris = smd.triangles if smd.triangles else obj_tris
     if not all_tris:
-        raise RuntimeError(f"В модели '{src.name}' не найдено треугольников для привязки.")
+        raise RuntimeError(f"模型 '{src.name}' 未找到可绑定的三角形。")
 
     src_flags = extract_texrendermode_flags(dec["qc_path"].read_text(encoding="latin-1", errors="replace"))
 
@@ -171,7 +171,7 @@ def bake_accessory_on_player_bone(
 
     comp = compile_qc(qc_p, cwd=bdir, extra_tex_flags=out_flags)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка компиляции аксессуара:\n{comp['hint']}\n{comp['log'][-1200:]}")
+        raise RuntimeError(f"配件编译错误：\n{comp['hint']}\n{comp['log'][-1200:]}")
     shutil.copy2(comp["mdl_path"], out_t)
     return {
         "mdl_path": str(out_t),
@@ -187,14 +187,14 @@ def bake_accessory_on_player_bone(
 # ---------------------------------------------------------------------------
 
 COMMON_CS16_EVENTS: list[tuple[int, str]] = [
-    (5004, "Звук клиента (.wav из sound/)"),
-    (5001, "Вспышка дула (Attachment #0, options: 1..30)"),
-    (5011, "Вспышка дула (Attachment #1)"),
-    (5021, "Вспышка дула (Attachment #2)"),
-    (5031, "Вспышка дула (Attachment #3)"),
-    (5008, "Выброс гильзы / эффект"),
-    (1004, "Серверный звук (.wav)"),
-    (1008, "Событие движка"),
+    (5004, '客户端声音（sound/ 中的 .wav）'),
+    (5001, '枪口火焰 (Attachment #0, options: 1..30)'),
+    (5011, '枪口火焰 (Attachment #1)'),
+    (5021, '枪口闪光 (Attachment #2)'),
+    (5031, '枪口火光（Attachment #3）'),
+    (5008, '抛壳/效果'),
+    (1004, '服务器声音 (.wav)'),
+    (1008, '引擎事件'),
 ]
 
 _STANDARD_WEAPON_SOUNDS: dict[str, dict[str, str]] = {
@@ -374,7 +374,7 @@ def replace_sequence_events_in_mdl(
             i += 1
 
     if not (0 <= seq_index < len(seq_ranges)):
-        raise IndexError(f"Анимация #{seq_index} не найдена в QC (всего {len(seq_ranges)}).")
+        raise IndexError(f"动画 #{seq_index} 在 QC 中未找到（共 {len(seq_ranges)}).")
 
     s0, s1 = seq_ranges[seq_index]
     block_lines = lines[s0:s1]
@@ -412,7 +412,7 @@ def replace_sequence_events_in_mdl(
     # Do NOT pass fallback_base_mdl here: Stage-2 transplant preserves old sequences/events from src!
     comp = compile_qc(qc_p, cwd=dec["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=None)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка компиляции событий анимации:\n{comp['hint']}\n{comp['log'][-1200:]}")
+        raise RuntimeError(f"动画事件编译错误：\n{comp['hint']}\n{comp['log'][-1200:]}")
     shutil.copy2(comp["mdl_path"], out_t)
     return {
         "mdl_path": str(out_t),
@@ -539,7 +539,7 @@ def bake_viewmodel_origin_and_mirror(
         # Fallback with base_mdl only if direct compile failed (e.g. 111-seq player)
         comp = compile_qc(qc_p, cwd=dec["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=src)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка перекомпиляции v_-модели:\n{comp['hint']}\n{comp['log'][-1200:]}")
+        raise RuntimeError(f"v_ 模型重新编译错误：\n{comp['hint']}\n{comp['log'][-1200:]}")
     shutil.copy2(comp["mdl_path"], out_t)
     return {
         "mdl_path": str(out_t),

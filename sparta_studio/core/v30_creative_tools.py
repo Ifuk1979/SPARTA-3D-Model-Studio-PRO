@@ -37,7 +37,7 @@ from sparta_studio.core.v30_sound_studio import decode_video_frames_media_founda
 
 CROSSHAIR_PRESETS: dict[str, dict[str, Any]] = {
     "csgo_classic": {
-        "name_ru": "🎯 CS:GO Классический крест (зелёный)",
+        "name_ru": '🎯 CS:GO 经典十字（绿色）',
         "style": "cross",
         "size": 64,
         "length": 9,
@@ -49,7 +49,7 @@ CROSSHAIR_PRESETS: dict[str, dict[str, Any]] = {
         "tex_format": 3,
     },
     "red_dot": {
-        "name_ru": "🔴 Точка Red-Dot (прицел в голову)",
+        "name_ru": '🔴 Red-Dot 圆点（瞄准头部的准星）',
         "style": "dot",
         "size": 64,
         "length": 4,
@@ -61,7 +61,7 @@ CROSSHAIR_PRESETS: dict[str, dict[str, Any]] = {
         "tex_format": 3,
     },
     "esports_circle": {
-        "name_ru": "💠 Киберспорт Круг + Крест (циан)",
+        "name_ru": '💠 电竞圆圈 + 十字（青色）',
         "style": "circle_cross",
         "size": 64,
         "length": 8,
@@ -73,7 +73,7 @@ CROSSHAIR_PRESETS: dict[str, dict[str, Any]] = {
         "tex_format": 3,
     },
     "sparta_gold": {
-        "name_ru": "👑 SPARTA Золотой тактический",
+        "name_ru": '👑 SPARTA 金色战术',
         "style": "circle_cross",
         "size": 64,
         "length": 10,
@@ -85,7 +85,7 @@ CROSSHAIR_PRESETS: dict[str, dict[str, Any]] = {
         "tex_format": 3,
     },
     "awp_pro_scope": {
-        "name_ru": "🔭 Снайперская сетка AWP / Scout (Тонкая)",
+        "name_ru": '🔭 AWP / Scout 狙击镜网格（细线）',
         "style": "awp_scope",
         "size": 256,
         "length": 115,
@@ -97,7 +97,7 @@ CROSSHAIR_PRESETS: dict[str, dict[str, Any]] = {
         "tex_format": 3,
     },
     "awp_neon_scope": {
-        "name_ru": "⚡ Снайперская сетка AWP Неон (Циан/Золото)",
+        "name_ru": '⚡ AWP 霓虹狙击镜网格（青色/金色）',
         "style": "awp_scope",
         "size": 256,
         "length": 115,
@@ -231,15 +231,9 @@ def build_crosshair_or_scope_pack(
     sz = im.width
     if is_scope:
         txt = (
-            f"// SPARTA Crosshair & Scope Studio (CS-SPARTA.COM)\n"
-            f"// Положите {clean_spr}.spr и {clean_wpn}.txt в cstrike/sprites/\n"
-            f"10\n"
-            f"weapon\t\t\t320 320hud1\t0\t0\t80\t20\n"
-            f"weapon_s\t\t320 320hud1\t0\t20\t80\t20\n"
-            f"ammo\t\t\t320 640hud7\t0\t72\t24\t24\n"
-            f"crosshair\t\t320 crosshairs\t24\t0\t24\t24\n"
-            f"autoaim\t\t\t320 crosshairs\t0\t72\t24\t24\n"
-            f"zoom\t\t\t320 {clean_spr}\t0\t0\t{sz}\t{sz}\n"
+            f"// SPARTA Crosshair & Scope Studio (CS-SPARTA.COM)\n// 放入 "
+            f"{clean_spr}.spr 和 {clean_wpn}.txt 位于 cstrike/sprites/\n10\nweapon\t\t\t320 320hud1\t0\t0\t80\t20\nweapon_s\t\t320 320hud1\t0\t20\t80\t20\nammo\t\t\t320 640hud7\t0\t72\t24\t24\ncrosshair\t\t320 crosshairs\t24\t0\t24\t24\nautoaim\t\t\t320 crosshairs\t0\t72\t24\t24\nzoom\t\t\t320 "
+            f"{clean_spr}\t0\t0\t{sz}\t{sz}\n"
             f"weapon\t\t\t640 640hud2\t0\t135\t170\t45\n"
             f"weapon_s\t\t640 640hud5\t0\t135\t170\t45\n"
             f"ammo\t\t\t640 640hud7\t0\t72\t24\t24\n"
@@ -247,13 +241,9 @@ def build_crosshair_or_scope_pack(
         )
     else:
         txt = (
-            f"// SPARTA Crosshair & Scope Studio (CS-SPARTA.COM)\n"
-            f"// Положите {clean_spr}.spr и {clean_wpn}.txt в cstrike/sprites/\n"
-            f"10\n"
-            f"weapon\t\t\t320 320hud1\t0\t0\t80\t20\n"
-            f"weapon_s\t\t320 320hud1\t0\t20\t80\t20\n"
-            f"ammo\t\t\t320 640hud7\t0\t72\t24\t24\n"
-            f"crosshair\t\t320 {clean_spr}\t0\t0\t{sz}\t{sz}\n"
+            f"// SPARTA Crosshair & Scope Studio (CS-SPARTA.COM)\n// 放入 "
+            f"{clean_spr}.spr 和 {clean_wpn}.txt 放入 cstrike/sprites/\n10\nweapon\t\t\t320 320hud1\t0\t0\t80\t20\nweapon_s\t\t320 320hud1\t0\t20\t80\t20\nammo\t\t\t320 640hud7\t0\t72\t24\t24\ncrosshair\t\t320 "
+            f"{clean_spr}\t0\t0\t{sz}\t{sz}\n"
             f"autoaim\t\t\t320 {clean_spr}\t0\t0\t{sz}\t{sz}\n"
             f"weapon\t\t\t640 640hud2\t0\t0\t170\t45\n"
             f"weapon_s\t\t640 640hud5\t0\t0\t170\t45\n"
@@ -279,7 +269,7 @@ def build_crosshair_or_scope_pack(
 
 RANK_PACK_TEMPLATES: dict[str, dict[str, Any]] = {
     "killstreak": {
-        "name_ru": "💥 Killstreak CS 1.6 (8 килл-марок)",
+        "name_ru": '💥 Killstreak CS 1.6（8 个击杀标记）',
         "shape": "burst",
         "items": [
             ("FIRST BLOOD", "#FF4444"),
@@ -293,46 +283,46 @@ RANK_PACK_TEMPLATES: dict[str, dict[str, Any]] = {
         ],
     },
     "sparta_shields": {
-        "name_ru": "🛡 Звания SPARTA (12 щитов для AES / CSStatsX)",
+        "name_ru": '🛡 SPARTA 军衔（AES / CSStatsX 的 12 面盾牌）',
         "shape": "shield",
         "items": [
-            ("РЕКРУТ", "#8E9AAF"),
-            ("БОЕЦ", "#9FB3C8"),
-            ("ВОИН", "#64B5F6"),
-            ("СЕРЖАНТ", "#4FC3F7"),
-            ("ВЕТЕРАН", "#4DD0E1"),
-            ("ОФИЦЕР", "#43E87A"),
-            ("КАПИТАН", "#AEEA00"),
-            ("МАЙОР", "#FFD54F"),
-            ("ПОЛКОВНИК", "#FFB300"),
-            ("ГЕНЕРАЛ", "#FF7043"),
-            ("СПАРТАНЕЦ", "#EF5350"),
-            ("ЛЕГЕНДА", "#F5C542"),
+            ('新兵', "#8E9AAF"),
+            ('战士', "#9FB3C8"),
+            ('战士', "#64B5F6"),
+            ('中士', "#4FC3F7"),
+            ('老兵', "#4DD0E1"),
+            ('军官', "#43E87A"),
+            ('上尉', "#AEEA00"),
+            ('少校', "#FFD54F"),
+            ('上校', "#FFB300"),
+            ('将军', "#FF7043"),
+            ('斯巴达战士', "#EF5350"),
+            ('图例', "#F5C542"),
         ],
     },
     "army_ranks": {
-        "name_ru": "⭐ Армейские звания (15 рангов)",
+        "name_ru": '⭐ 军衔（15 个等级）',
         "shape": "chevron",
         "items": [
-            ("РЯДОВОЙ", "#8D99AE"),
-            ("ЕФРЕЙТОР", "#99A8BD"),
-            ("МЛ. СЕРЖАНТ", "#72B5E8"),
-            ("СЕРЖАНТ", "#4CA6E8"),
-            ("СТ. СЕРЖАНТ", "#2995E8"),
-            ("СТАРШИНА", "#26C6DA"),
-            ("ПРАПОРЩИК", "#26D99C"),
-            ("МЛ. ЛЕЙТЕНАНТ", "#4CE062"),
-            ("ЛЕЙТЕНАНТ", "#8AE038"),
-            ("СТ. ЛЕЙТЕНАНТ", "#C5E028"),
-            ("КАПИТАН", "#FFD230"),
-            ("МАЙОР", "#FFA726"),
-            ("ПОДПОЛКОВНИК", "#FF7043"),
-            ("ПОЛКОВНИК", "#F44336"),
-            ("МАРШАЛ", "#FFD700"),
+            ('列兵', "#8D99AE"),
+            ('下士', "#99A8BD"),
+            ('初级军士', "#72B5E8"),
+            ('中士', "#4CA6E8"),
+            ('上士', "#2995E8"),
+            ('军士长', "#26C6DA"),
+            ('准尉', "#26D99C"),
+            ('少尉', "#4CE062"),
+            ('中尉', "#8AE038"),
+            ('高级中尉', "#C5E028"),
+            ('上尉', "#FFD230"),
+            ('少校', "#FFA726"),
+            ('中校', "#FF7043"),
+            ('上校', "#F44336"),
+            ('元帅', "#FFD700"),
         ],
     },
     "csgo_ranks": {
-        "name_ru": "🏆 CS:GO / Premier Ранги (10 званий)",
+        "name_ru": '🏆 CS:GO / Premier 段位（10 个等级）',
         "shape": "medal",
         "items": [
             ("SILVER I", "#9EABB8"),
@@ -430,9 +420,9 @@ def generate_rank_pack_frames(
 
         max_tw = int(w * 0.84)
         f_sz = max(11, int(h * (0.20 if len(lines) == 1 else 0.165)))
-        font = load_ttf_font("Impact (Жирный игровой)", f_sz)
+        font = load_ttf_font('Impact（粗体游戏风）', f_sz)
         while f_sz > 9:
-            font = load_ttf_font("Impact (Жирный игровой)", f_sz)
+            font = load_ttf_font('Impact（粗体游戏风）', f_sz)
             w_max = max((dr.textbbox((0, 0), ln, font=font)[2] for ln in lines), default=10)
             if w_max <= max_tw:
                 break
@@ -458,32 +448,32 @@ def generate_rank_pack_frames(
 
 SKYBOX_PRESETS: dict[str, dict[str, Any]] = {
     "sparta_sunset": {
-        "name_ru": "🌅 Закат SPARTA (Красно-золотой)",
+        "name_ru": '🌅 SPARTA 日落（红金色）',
         "zenith": (28, 22, 58), "horizon": (235, 118, 48), "ground": (42, 24, 22),
         "sun_dir": (0.72, 0.55, 0.24), "sun_col": (255, 230, 140), "stars": 0.15, "clouds": 0.65,
     },
     "starry_night": {
-        "name_ru": "🌌 Звёздная ночь (Для Паблика / ZM)",
+        "name_ru": '🌌 星夜（用于公共服 / ZM）',
         "zenith": (6, 10, 26), "horizon": (24, 38, 68), "ground": (10, 14, 22),
         "sun_dir": (-0.5, 0.6, 0.45), "sun_col": (210, 232, 255), "stars": 1.0, "clouds": 0.25,
     },
     "cyber_neon": {
-        "name_ru": "🌆 Киберпанк Неон (Фиол. + Циан)",
+        "name_ru": '🌆 赛博朋克霓虹（紫 + 青）',
         "zenith": (18, 8, 48), "horizon": (215, 42, 165), "ground": (14, 28, 52),
         "sun_dir": (0.65, -0.5, 0.18), "sun_col": (60, 245, 255), "stars": 0.65, "clouds": 0.50,
     },
     "winter_alps": {
-        "name_ru": "❄️ Зимнее морозное небо",
+        "name_ru": '❄️ 冬日严寒天空',
         "zenith": (45, 92, 158), "horizon": (210, 230, 248), "ground": (175, 195, 215),
         "sun_dir": (0.4, 0.7, 0.35), "sun_col": (255, 250, 235), "stars": 0.0, "clouds": 0.55,
     },
     "dust_day": {
-        "name_ru": "🏜 Солнечная пустыня (de_dust)",
+        "name_ru": '🏜 阳光沙漠 (de_dust)',
         "zenith": (52, 118, 205), "horizon": (238, 215, 175), "ground": (182, 150, 108),
         "sun_dir": (0.6, 0.45, 0.52), "sun_col": (255, 248, 215), "stars": 0.0, "clouds": 0.35,
     },
     "zombie_fog": {
-        "name_ru": "☣️ Зомби-туман (Ядовито-зелёная ночь)",
+        "name_ru": '☣️ 僵尸迷雾（毒绿色之夜）',
         "zenith": (8, 20, 16), "horizon": (42, 118, 62), "ground": (12, 24, 16),
         "sun_dir": (-0.6, -0.4, 0.32), "sun_col": (140, 255, 120), "stars": 0.45, "clouds": 0.80,
     },
@@ -652,9 +642,9 @@ def save_goldsrc_skybox_tga(faces: dict[str, Image.Image], out_dir: str | Path, 
 # ===========================================================================
 
 SPRITE_AMXX_TEMPLATES: list[tuple[str, str]] = [
-    ("vip_head_icon", "👑 Иконка над головой VIP / Админа (TE_PLAYERATTACHMENT)"),
-    ("wall_ad_banner", "📢 Реклама / Баннер на стене карты (env_sprite + .ini)"),
-    ("killmark_fx", "💥 Эффект / Киллмарк при убийстве (RG_CBasePlayer_Killed + TE_SPRITE)"),
+    ("vip_head_icon", '👑 VIP / 管理员头顶图标（TE_PLAYERATTACHMENT）'),
+    ("wall_ad_banner", '📢 地图墙面广告 / 横幅 (env_sprite + .ini)'),
+    ("killmark_fx", '💥 击杀特效 / 击杀标记（RG_CBasePlayer_Killed + TE_SPRITE）'),
 ]
 
 
@@ -697,123 +687,7 @@ const SPRITE_LIFE_DEC = 150;
 const Float:TASK_REFRESH_SEC = 14.0;
 const TASK_ID_REFRESH = 4810;
 
-new const SPRITE_FILE[] = "{spr_path}";
-
-new g_iSprIndex;
-new bool:g_bEnabled[MAX_PLAYERS + 1];
-
-public plugin_precache()
-{{
-    g_iSprIndex = precache_model(SPRITE_FILE);
-}}
-
-public plugin_init()
-{{
-    register_plugin(PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_AUTHOR);
-
-    register_clcmd("say /icon", "CmdToggleIcon");
-    register_clcmd("say_team /icon", "CmdToggleIcon");
-
-    RegisterHookChain(RG_CBasePlayer_Spawn, "OnPlayerSpawn_Post", true);
-    RegisterHookChain(RG_CBasePlayer_Killed, "OnPlayerKilled_Post", true);
-}}
-
-public plugin_end()
-{{
-    for (new i = 1; i <= MaxClients; i++)
-        remove_task(TASK_ID_REFRESH + i);
-}}
-
-public client_putinserver(id)
-{{
-    g_bEnabled[id] = true;
-}}
-
-public client_disconnected(id)
-{{
-    g_bEnabled[id] = false;
-    remove_task(TASK_ID_REFRESH + id);
-    ClearHeadSprite(id);
-}}
-
-public CmdToggleIcon(id)
-{{
-    if (!is_user_connected(id) || is_user_bot(id) || is_user_hltv(id))
-        return PLUGIN_HANDLED;
-
-    if (ACCESS_FLAG != 0 && !(get_user_flags(id) & ACCESS_FLAG))
-    {{
-        client_print(id, print_chat, "[SPARTA] Доступно только для VIP/Админов.");
-        return PLUGIN_HANDLED;
-    }}
-
-    g_bEnabled[id] = !g_bEnabled[id];
-    if (g_bEnabled[id] && is_user_alive(id))
-    {{
-        ShowHeadSprite(id);
-        client_print(id, print_chat, "[SPARTA] Иконка над головой включена.");
-    }}
-    else
-    {{
-        remove_task(TASK_ID_REFRESH + id);
-        ClearHeadSprite(id);
-        client_print(id, print_chat, "[SPARTA] Иконка над головой отключена.");
-    }}
-    return PLUGIN_HANDLED;
-}}
-
-public OnPlayerSpawn_Post(const id)
-{{
-    if (!is_user_alive(id) || is_user_bot(id) || is_user_hltv(id))
-        return;
-
-    if (!g_bEnabled[id])
-        return;
-
-    if (ACCESS_FLAG != 0 && !(get_user_flags(id) & ACCESS_FLAG))
-        return;
-
-    ShowHeadSprite(id);
-    remove_task(TASK_ID_REFRESH + id);
-    set_task(TASK_REFRESH_SEC, "TaskRefreshIcon", TASK_ID_REFRESH + id, _, _, "b");
-}}
-
-public OnPlayerKilled_Post(const iVictim, iAttacker, iGib)
-{{
-    remove_task(TASK_ID_REFRESH + iVictim);
-    ClearHeadSprite(iVictim);
-}}
-
-public TaskRefreshIcon(iTaskId)
-{{
-    new id = iTaskId - TASK_ID_REFRESH;
-    if (!(1 <= id <= MaxClients) || !is_user_alive(id) || !g_bEnabled[id])
-    {{
-        remove_task(iTaskId);
-        return;
-    }}
-    ShowHeadSprite(id);
-}}
-
-stock ShowHeadSprite(const id)
-{{
-    message_begin(MSG_ALL, SVC_TEMPENTITY);
-    write_byte(TE_PLAYERATTACHMENT);
-    write_byte(id);
-    write_coord(SPRITE_HEIGHT);
-    write_short(g_iSprIndex);
-    write_short(SPRITE_LIFE_DEC);
-    message_end();
-}}
-
-stock ClearHeadSprite(const id)
-{{
-    message_begin(MSG_ALL, SVC_TEMPENTITY);
-    write_byte(TE_KILLPLAYERATTACHMENTS);
-    write_byte(id);
-    message_end();
-}}
-"""
+new const SPRITE_FILE[] = "{spr_path}";\n\nnew g_iSprIndex;\nnew bool:g_bEnabled[MAX_PLAYERS + 1];\n\npublic plugin_precache()\n{{\n    g_iSprIndex = precache_model(SPRITE_FILE);\n}}\n\npublic plugin_init()\n{{\n    register_plugin(PLUGIN_NAME, PLUGIN_VERSION, PLUGIN_AUTHOR);\n\n    register_clcmd("say /icon", "CmdToggleIcon");\n    register_clcmd("say_team /icon", "CmdToggleIcon");\n\n    RegisterHookChain(RG_CBasePlayer_Spawn, "OnPlayerSpawn_Post", true);\n    RegisterHookChain(RG_CBasePlayer_Killed, "OnPlayerKilled_Post", true);\n}}\n\npublic plugin_end()\n{{\n    for (new i = 1; i <= MaxClients; i++)\n        remove_task(TASK_ID_REFRESH + i);\n}}\n\npublic client_putinserver(id)\n{{\n    g_bEnabled[id] = true;\n}}\n\npublic client_disconnected(id)\n{{\n    g_bEnabled[id] = false;\n    remove_task(TASK_ID_REFRESH + id);\n    ClearHeadSprite(id);\n}}\n\npublic CmdToggleIcon(id)\n{{\n    if (!is_user_connected(id) || is_user_bot(id) || is_user_hltv(id))\n        return PLUGIN_HANDLED;\n\n    if (ACCESS_FLAG != 0 && !(get_user_flags(id) & ACCESS_FLAG))\n    {{\n        client_print(id, print_chat, "[SPARTA] 仅限 VIP/管理员使用。");\n        return PLUGIN_HANDLED;\n    }}\n\n    g_bEnabled[id] = !g_bEnabled[id];\n    if (g_bEnabled[id] && is_user_alive(id))\n    {{\n        ShowHeadSprite(id);\n        client_print(id, print_chat, "[SPARTA] 头顶图标已开启。");\n    }}\n    else\n    {{\n        remove_task(TASK_ID_REFRESH + id);\n        ClearHeadSprite(id);\n        client_print(id, print_chat, "[SPARTA] 头顶图标已关闭。");\n    }}\n    return PLUGIN_HANDLED;\n}}\n\npublic OnPlayerSpawn_Post(const id)\n{{\n    if (!is_user_alive(id) || is_user_bot(id) || is_user_hltv(id))\n        return;\n\n    if (!g_bEnabled[id])\n        return;\n\n    if (ACCESS_FLAG != 0 && !(get_user_flags(id) & ACCESS_FLAG))\n        return;\n\n    ShowHeadSprite(id);\n    remove_task(TASK_ID_REFRESH + id);\n    set_task(TASK_REFRESH_SEC, "TaskRefreshIcon", TASK_ID_REFRESH + id, _, _, "b");\n}}\n\npublic OnPlayerKilled_Post(const iVictim, iAttacker, iGib)\n{{\n    remove_task(TASK_ID_REFRESH + iVictim);\n    ClearHeadSprite(iVictim);\n}}\n\npublic TaskRefreshIcon(iTaskId)\n{{\n    new id = iTaskId - TASK_ID_REFRESH;\n    if (!(1 <= id <= MaxClients) || !is_user_alive(id) || !g_bEnabled[id])\n    {{\n        remove_task(iTaskId);\n        return;\n    }}\n    ShowHeadSprite(id);\n}}\n\nstock ShowHeadSprite(const id)\n{{\n    message_begin(MSG_ALL, SVC_TEMPENTITY);\n    write_byte(TE_PLAYERATTACHMENT);\n    write_byte(id);\n    write_coord(SPRITE_HEIGHT);\n    write_short(g_iSprIndex);\n    write_short(SPRITE_LIFE_DEC);\n    message_end();\n}}\n\nstock ClearHeadSprite(const id)\n{{\n    message_begin(MSG_ALL, SVC_TEMPENTITY);\n    write_byte(TE_KILLPLAYERATTACHMENTS);\n    write_byte(id);\n    message_end();\n}}\n"""
         fname = f"sparta_head_spr_{stem}.sma"
 
     elif template_key == "wall_ad_banner":
@@ -1013,7 +887,7 @@ def extract_video_frames_for_sprite(
     """Extract evenly spaced frames from MP4 / WMV / AVI / WebM / GIF / WebP into sprite-ready RGBA frames."""
     p = Path(video_path).resolve()
     if not p.is_file():
-        raise FileNotFoundError(f"Видеофайл не найден: {p}")
+        raise FileNotFoundError(f"未找到视频文件：{p}")
 
     ext = p.suffix.lower()
     raw_frames: list[Image.Image] = []
@@ -1052,8 +926,8 @@ def extract_video_frames_for_sprite(
 
     if not raw_frames:
         raise RuntimeError(
-            f"Не удалось декодировать видео '{p.name}'. На Windows поддерживаются MP4/WMV/AVI/GIF/WebP; "
-            "для WebM/MKV установите ffmpeg в PATH."
+            f"无法解码视频 '{p.name}'. 在 Windows 上支持 MP4/WMV/AVI/GIF/WebP；WebM/MKV 请将 ffmpeg 安装到 PATH。"
+            ""
         )
 
     out: list[Image.Image] = []

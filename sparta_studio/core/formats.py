@@ -24,11 +24,11 @@ def detect_file_format(path: str | Path) -> DetectedFormat:
     """
     p = Path(path)
     if not p.is_file():
-        return DetectedFormat("missing", "unsupported", None, "Файл не найден", False)
+        return DetectedFormat("missing", "unsupported", None, '文件未找到', False)
 
     size = p.stat().st_size
     if size == 0:
-        return DetectedFormat("empty", "unsupported", None, "Пустой файл (0 байт)", False)
+        return DetectedFormat("empty", "unsupported", None, '空文件（0 字节）', False)
 
     with p.open("rb") as f:
         head = f.read(4096)
@@ -45,17 +45,17 @@ def detect_file_format(path: str | Path) -> DetectedFormat:
                 "source_mdl",
                 "unsupported",
                 ver,
-                f"Source Engine MDL v{ver} (CS:S / CS:GO / HL2 — НЕ GoldSrc v10!)",
+                f"Source Engine MDL v{ver} (CS:S / CS:GO / HL2 — 不是 GoldSrc v10！)",
                 False,
-                "Обнаружен формат Source Engine MDL, несовместимый с CS 1.6 / GoldSrc v10.",
+                '检测到 Source Engine MDL 格式，与 CS 1.6 / GoldSrc v10 不兼容。',
             )
         return DetectedFormat(
             "unknown_mdl",
             "unsupported",
             ver,
-            f"Неизвестная версия StudioMDL v{ver}",
+            f"未知 StudioMDL 版本 v{ver}",
             False,
-            f"Версия MDL {ver} не является GoldSrc v10.",
+            f"MDL 版本 {ver} 不是 GoldSrc v10。",
         )
 
     if len(head) >= 8 and head[:4] == b"IDSQ":
@@ -64,25 +64,25 @@ def detect_file_format(path: str | Path) -> DetectedFormat:
             "goldsrc_seqgroup",
             "mdl",
             ver,
-            f"GoldSrc Sequence Group (IDSQ v{ver}) — внешний файл анимаций",
+            f"GoldSrc Sequence Group (IDSQ v{ver}) — 外部动画文件",
             False,
-            "Это вспомогательный файл группы анимаций (*01.mdl). Откройте основной файл модели.",
+            '这是动画组的辅助文件（*01.mdl）。请打开模型的主文件。',
         )
 
     # 2. SPARTA Project (.s3dproj ZIP archive with manifest)
     if head[:4] == b"PK\x03\x04":
         if ext == ".s3dproj" or b"sparta_project.json" in head:
-            return DetectedFormat("s3dproj", "project", 1, "Проект SPARTA 3D Model Studio PRO (.s3dproj)", True)
+            return DetectedFormat("s3dproj", "project", 1, 'SPARTA 3D Model Studio PRO 项目 (.s3dproj)', True)
 
     # 3. Images by magic signature
     if head[:8] == b"\x89PNG\r\n\x1a\n":
-        return DetectedFormat("png", "image", None, "PNG изображение", True)
+        return DetectedFormat("png", "image", None, 'PNG 图片', True)
     if head[:2] == b"BM" and len(head) >= 14:
-        return DetectedFormat("bmp", "image", None, "BMP изображение", True)
+        return DetectedFormat("bmp", "image", None, 'BMP 图片', True)
     if head[:3] == b"\xff\xd8\xff":
-        return DetectedFormat("jpeg", "image", None, "JPEG изображение", True)
+        return DetectedFormat("jpeg", "image", None, 'JPEG 图片', True)
     if head[:4] == b"RIFF" and len(head) >= 12 and head[8:12] == b"WEBP":
-        return DetectedFormat("webp", "image", None, "WebP изображение", True)
+        return DetectedFormat("webp", "image", None, 'WebP 图像', True)
 
     # 4. Binary 3D formats by magic
     if head[:4] == b"glTF":
@@ -103,7 +103,7 @@ def detect_file_format(path: str | Path) -> DetectedFormat:
     if txt.startswith("version 1") and ("nodes" in low or "skeleton" in low or "triangles" in low):
         return DetectedFormat("smd", "mesh", 1, "GoldSrc / Valve SMD v1", True)
     if "$modelname" in low or "$body" in low or "$bodygroup" in low or "$sequence" in low:
-        return DetectedFormat("qc", "script", None, "GoldSrc QC скрипт компиляции", True)
+        return DetectedFormat("qc", "script", None, 'GoldSrc QC 编译脚本', True)
     if low.startswith("{") and ('"asset"' in low and ('"scenes"' in low or '"meshes"' in low or '"gltf"' in low)):
         return DetectedFormat("gltf", "mesh", 2, "glTF 2.0 JSON", True)
     if "<collada" in low:
@@ -143,19 +143,19 @@ def detect_file_format(path: str | Path) -> DetectedFormat:
 
     # Fallback on extension with warning
     ext_map = {
-        ".smd": ("smd", "mesh", "SMD (по расширению)"),
-        ".qc": ("qc", "script", "QC скрипт (по расширению)"),
-        ".obj": ("obj", "mesh", "Wavefront OBJ (по расширению)"),
-        ".fbx": ("fbx", "mesh", "FBX (по расширению)"),
-        ".gltf": ("gltf", "mesh", "glTF (по расширению)"),
-        ".glb": ("glb", "mesh", "GLB (по расширению)"),
-        ".stl": ("stl", "mesh", "STL (по расширению)"),
-        ".dae": ("dae", "mesh", "COLLADA DAE (по расширению)"),
-        ".ply": ("ply", "mesh", "PLY (по расширению)"),
+        ".smd": ("smd", "mesh", 'SMD（按扩展名）'),
+        ".qc": ("qc", "script", 'QC 脚本（按扩展名）'),
+        ".obj": ("obj", "mesh", 'Wavefront OBJ（按扩展名）'),
+        ".fbx": ("fbx", "mesh", 'FBX（按扩展名）'),
+        ".gltf": ("gltf", "mesh", 'glTF（按扩展名）'),
+        ".glb": ("glb", "mesh", 'GLB（按扩展名）'),
+        ".stl": ("stl", "mesh", 'STL（按扩展名）'),
+        ".dae": ("dae", "mesh", 'COLLADA DAE（按扩展名）'),
+        ".ply": ("ply", "mesh", 'PLY（按扩展名）'),
         ".s3dproj": ("s3dproj", "project", "SPARTA Project"),
     }
     if ext in ext_map:
         k, cat, desc = ext_map[ext]
-        return DetectedFormat(k, cat, None, desc, True, "Определено по расширению файла.")
+        return DetectedFormat(k, cat, None, desc, True, '根据文件扩展名确定。')
 
-    return DetectedFormat("unknown", "unsupported", None, f"Неизвестный формат ({ext or 'без расширения'})", False)
+    return DetectedFormat("unknown", "unsupported", None, f"未知格式 ({ext or '无扩展名'})", False)

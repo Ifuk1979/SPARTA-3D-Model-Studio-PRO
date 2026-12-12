@@ -20,10 +20,10 @@ from sparta_studio.core.team_recolor import quantize_to_goldsrc
 WINDOWS_FONTS_DIR = Path(r"C:\Windows\Fonts")
 
 AVAILABLE_FONTS: dict[str, str] = {
-    "Impact (Жирный игровой)": "impact.ttf",
+    'Impact（粗体游戏风）': "impact.ttf",
     "Arial Bold": "arialbd.ttf",
     "Segoe UI Bold": "segoeuib.ttf",
-    "Consolas Bold (Техно)": "consolab.ttf",
+    'Consolas Bold（科技风）': "consolab.ttf",
     "Verdana Bold": "verdanab.ttf",
     "Times New Roman Bold": "timesbd.ttf",
     "Tahoma Bold": "tahomabd.ttf",
@@ -59,7 +59,7 @@ AD_TEXT_PRESETS: dict[str, dict[str, Any]] = {
     "sparta_site": {
         "label": "CS-SPARTA.COM",
         "text": "CS-SPARTA.COM",
-        "font_key": "Impact (Жирный игровой)",
+        "font_key": 'Impact（粗体游戏风）',
         "style": "metallic",
         "color_hex": "#F5C542",
         "stroke_hex": "#111111",
@@ -70,7 +70,7 @@ AD_TEXT_PRESETS: dict[str, dict[str, Any]] = {
         "width_3d": 12.0,
     },
     "server_ip": {
-        "label": "IP Сервера",
+        "label": '服务器 IP',
         "text": "CS-SPARTA.COM\nIP: 185.10.10.10:27015",
         "font_key": "Arial Bold",
         "style": "normal",
@@ -98,7 +98,7 @@ AD_TEXT_PRESETS: dict[str, dict[str, Any]] = {
     "vip_tag": {
         "label": "VIP / ADMIN",
         "text": "VIP • SPARTA",
-        "font_key": "Impact (Жирный игровой)",
+        "font_key": 'Impact（粗体游戏风）',
         "style": "relief",
         "color_hex": "#F5C542",
         "stroke_hex": "#240606",
@@ -117,7 +117,7 @@ AD_TEXT_PRESETS: dict[str, dict[str, Any]] = {
 
 def render_text_stamp_rgba(
     text: str,
-    font_key: str = "Impact (Жирный игровой)",
+    font_key: str = 'Impact（粗体游戏风）',
     font_size: int = 36,
     color_hex: str = "#F5C542",
     stroke_width: int = 2,
@@ -1003,7 +1003,7 @@ class TexturePaintCanvas:
         self.layers: list[PaintLayerData] = [
             PaintLayerData(
                 layer_id=uuid.uuid4().hex[:8],
-                name="Слой 1 (Покраска)",
+                name='图层 1（涂装）',
                 tex_idx=tex.index,
                 visible=True,
                 opacity=1.0,
@@ -1032,7 +1032,7 @@ class TexturePaintCanvas:
         self.preview_overlay = overlay_rgba
         return self.composite_rgba()
 
-    def commit_preview_overlay(self, layer_name: str = "Надпись / Реклама", layer_id: str | None = None) -> PaintLayerData | None:
+    def commit_preview_overlay(self, layer_name: str = '字样 / 广告', layer_id: str | None = None) -> PaintLayerData | None:
         """Promote the active non-destructive preview_overlay into a permanent editable paint layer."""
         if self.preview_overlay is None:
             return None
@@ -1058,11 +1058,11 @@ class TexturePaintCanvas:
 
     def active_layer(self) -> PaintLayerData:
         if not self.layers:
-            self.add_layer("Слой 1")
+            self.add_layer('图层 1')
         self.active_layer_idx = min(max(0, self.active_layer_idx), len(self.layers) - 1)
         return self.layers[self.active_layer_idx]
 
-    def add_layer(self, name: str = "Новый слой") -> PaintLayerData:
+    def add_layer(self, name: str = '新图层') -> PaintLayerData:
         lyr = PaintLayerData(
             layer_id=uuid.uuid4().hex[:8],
             name=name,
@@ -1231,7 +1231,7 @@ class TexturePaintCanvas:
         px, py = self._uv_to_px(u, v)
         return (int(comp[py, px, 0]), int(comp[py, px, 1]), int(comp[py, px, 2]))
 
-    def stamp_image_at_uv(self, stamp: Image.Image, u: float, v: float, layer_name: str = "Надпись / Логотип") -> np.ndarray:
+    def stamp_image_at_uv(self, stamp: Image.Image, u: float, v: float, layer_name: str = '文字 / 标志') -> np.ndarray:
         """Bake a text or logo RGBA stamp cleanly into a dedicated editable layer centered at UV (u, v)."""
         lyr = self.add_layer(layer_name)
         base = Image.new("RGBA", (self.width, self.height), (0, 0, 0, 0))
@@ -1254,7 +1254,7 @@ class TexturePaintCanvas:
             rgb = ImageEnhance.Contrast(rgb).enhance(contrast)
         rgba = rgb.convert("RGBA")
         rgba.putalpha(comp_img.getchannel("A"))
-        lyr = self.add_layer("Коррекция цвета")
+        lyr = self.add_layer('颜色校正')
         lyr.image_rgba = rgba
         return self.composite_rgba()
 

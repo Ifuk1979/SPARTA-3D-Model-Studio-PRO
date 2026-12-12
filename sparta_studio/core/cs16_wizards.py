@@ -57,9 +57,9 @@ def replace_weapon_hands(
     w_smd, _w_hands, w_obj = _collect_model_triangles(w_dec)
     h_smd, h_hands, h_obj = _collect_model_triangles(h_dec)
     if not w_obj:
-        raise ValueError(f"В модели '{w_src.name}' не найдена геометрия оружия (кроме рук).")
+        raise ValueError(f"模型 '{w_src.name}' 中未找到武器几何（手臂除外）。")
     if not h_hands:
-        raise ValueError(f"В донорской модели '{h_src.name}' не найдены материалы рук/перчаток.")
+        raise ValueError(f"在供体模型 '{h_src.name}' 未找到手臂/手套材质。")
 
     # Use donor hands skeleton if weapon bones differ, OR use weapon skeleton if bone names match!
     w_names = {nd.name.lower() for nd in w_smd.nodes}
@@ -170,7 +170,7 @@ def replace_weapon_hands(
     qc_f.write_bytes(("\n".join(qc_lines) + "\n").replace("\r\n", "\n").encode("latin-1", errors="replace"))
     comp = compile_qc(qc_f, cwd=bdir, extra_tex_flags=all_flags, fallback_base_mdl=master_src)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка замены рук/перчаток:\n{comp['hint']}\n{comp['log'][-1500:]}")
+        raise RuntimeError(f"替换手臂/手套错误：\n{comp['hint']}\n{comp['log'][-1500:]}")
     shutil.copy2(comp["mdl_path"], out_t)
     return {
         "mdl_path": str(out_t),
@@ -249,7 +249,7 @@ def generate_v_p_w_suite(
         f'$body "studio" "w_ref"\n$flags 0\n$sequence "idle" "idle" fps 15 loop\n').replace("\r\n", "\n").encode("latin-1", errors="replace"))
     w_comp = compile_qc(w_qc, cwd=w_dir, extra_tex_flags=w_fl)
     if not w_comp["ok"] or not w_comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка генерации w_ модели:\n{w_comp['hint']}\n{w_comp['log'][-1200:]}")
+        raise RuntimeError(f"w_ 模型生成错误：\n{w_comp['hint']}\n{w_comp['log'][-1200:]}")
     w_out = out_d / f"w_{clean_name}.mdl"
     shutil.copy2(w_comp["mdl_path"], w_out)
 
@@ -261,7 +261,7 @@ def generate_v_p_w_suite(
                 cp = Path(cs_m) / cand_n
                 if cp.is_file():
                     p_template_mdl = cp
-                    notes.append(f"Для p_-модели использован эталонный скелет CS 1.6: {cp.name}")
+                    notes.append(f"p_ 模型使用了 CS 1.6 参考骨骼： {cp.name}")
                     break
 
     p_dir = work / "p_build"
@@ -295,7 +295,7 @@ def generate_v_p_w_suite(
         p_seqs = pt_tail["sequences"]
         p_misc = pt_tail["misc"]
     else:
-        notes.append("Эталон p_*.mdl не найден — создана базовая p_-модель с костью Bip01 R Hand (рекомендуется уточнить шаблон).")
+        notes.append('未找到参考 p_*.mdl——已创建带 Bip01 R Hand 骨骼的基础 p_ 模型（建议确认模板）。')
         p_nodes = [SmdNode(0, "Bip01 R Hand", -1)]
         p_skel = ["time 0", "0 0.000000 0.000000 0.000000 0.000000 0.000000 0.000000"]
         p_tris = [
@@ -331,7 +331,7 @@ def generate_v_p_w_suite(
         ]) + "\n").replace("\r\n", "\n").encode("latin-1", errors="replace"))
     p_comp = compile_qc(p_qc, cwd=p_dir, extra_tex_flags=p_fl)
     if not p_comp["ok"] or not p_comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка генерации p_ модели:\n{p_comp['hint']}\n{p_comp['log'][-1200:]}")
+        raise RuntimeError(f"p_ 模型生成错误：\n{p_comp['hint']}\n{p_comp['log'][-1200:]}")
     p_out = out_d / f"p_{clean_name}.mdl"
     shutil.copy2(p_comp["mdl_path"], p_out)
 

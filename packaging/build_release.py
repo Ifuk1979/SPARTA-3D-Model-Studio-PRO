@@ -414,103 +414,8 @@ def build_windows_gui_installer(portable_zip: Path, crt_dlls: list[Path]) -> Pat
     """Build standalone Windows 7/8/8.1/10/11 x64 GUI Setup Installer EXE."""
     installer_py = PKG_DIR / "_setup_stub.py"
     installer_py.write_text(
-        f'''"""Standalone Windows 7/8/8.1/10/11 GUI Installer for SPARTA 3D Model Studio PRO."""
-import os, shutil, subprocess, sys, zipfile
-from pathlib import Path
-import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
-
-APP_NAME = "SPARTA 3D Model Studio PRO"
-
-def create_shortcut(target: Path, link_path: Path, work_dir: Path, icon: Path):
-    ps = (
-        f'$s = (New-Object -COM WScript.Shell).CreateShortcut("{{link_path}}");'
-        f'$s.TargetPath = "{{target}}";'
-        f'$s.WorkingDirectory = "{{work_dir}}";'
-        f'$s.IconLocation = "{{icon}},0";'
-        f'$s.Save()'
-    )
-    subprocess.run(["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps], creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
-
-def main():
-    root = tk.Tk()
-    root.title(f"Установка {{APP_NAME}} v{VERSION} (Win 7/8/8.1/10/11 x64)")
-    root.geometry("540x320")
-    root.resizable(False, False)
-    root.configure(bg="#15181F")
-
-    tk.Label(root, text=APP_NAME, fg="#F6C453", bg="#15181F", font=("Segoe UI", 15, "bold")).pack(pady=(18, 4))
-    tk.Label(root, text="CS-SPARTA.COM · 3D-редактор моделей CS 1.6 (Windows 7/8/8.1/10/11 x64)", fg="#A8B3C2", bg="#15181F", font=("Segoe UI", 9)).pack(pady=(0, 14))
-
-    frm = tk.Frame(root, bg="#15181F")
-    frm.pack(fill="x", padx=24)
-    tk.Label(frm, text="Папка установки:", fg="#E8ECF2", bg="#15181F").pack(anchor="w")
-    row = tk.Frame(frm, bg="#15181F")
-    row.pack(fill="x", pady=4)
-    default_dir = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Programs" / "SPARTA_3D_Model_Studio_PRO"
-    dir_var = tk.StringVar(value=str(default_dir))
-    tk.Entry(row, textvariable=dir_var, bg="#0E1014", fg="#FFFFFF", insertbackground="#FFFFFF").pack(side="left", fill="x", expand=True)
-    tk.Button(row, text="Обзор...", command=lambda: dir_var.set(filedialog.askdirectory(initialdir=dir_var.get()) or dir_var.get())).pack(side="left", padx=(6, 0))
-
-    v_desk = tk.BooleanVar(value=True)
-    v_start = tk.BooleanVar(value=True)
-    v_launch = tk.BooleanVar(value=True)
-    tk.Checkbutton(frm, text="Создать ярлык на Рабочем столе", variable=v_desk, bg="#15181F", fg="#E8ECF2", selectcolor="#252B36").pack(anchor="w", pady=(8, 0))
-    tk.Checkbutton(frm, text="Создать ярлык в меню Пуск", variable=v_start, bg="#15181F", fg="#E8ECF2", selectcolor="#252B36").pack(anchor="w")
-    tk.Checkbutton(frm, text="Запустить программу после установки", variable=v_launch, bg="#15181F", fg="#E8ECF2", selectcolor="#252B36").pack(anchor="w")
-
-    pb = ttk.Progressbar(root, mode="determinate", length=490)
-    pb.pack(pady=(14, 4))
-    lbl = tk.Label(root, text="Готов к установке.", fg="#A8B3C2", bg="#15181F")
-    lbl.pack()
-
-    def do_install():
-        dst = Path(dir_var.get().strip())
-        dst.mkdir(parents=True, exist_ok=True)
-        payload = Path(getattr(sys, "_MEIPASS", Path(__file__).parent)) / "payload.zip"
-        if not payload.is_file():
-            messagebox.showerror("Ошибка", "Архив установки payload.zip не найден.")
-            return
-        lbl.config(text="Распаковка файлов...")
-        root.update()
-        with zipfile.ZipFile(payload, "r") as zf:
-            members = zf.namelist()
-            pb["maximum"] = max(1, len(members))
-            for i, m in enumerate(members, 1):
-                rel = m.split("/", 1)[1] if "/" in m else m
-                if not rel or rel == "portable.flag":
-                    continue
-                target = dst / rel
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_bytes(zf.read(m))
-                if i % 15 == 0 or i == len(members):
-                    pb["value"] = i
-                    root.update()
-
-        exe = dst / "SPARTA_3D_Model_Studio_PRO.exe"
-        uninst = dst / "Uninstall_SPARTA_Studio.bat"
-        uninst.write_text(f'@echo off\\necho Removing {{APP_NAME}}...\\ntimeout /t 2 >nul\\nrmdir /s /q "{{dst}}"\\n', encoding="utf-8")
-
-        if v_desk.get():
-            desk = Path(os.environ.get("USERPROFILE", str(Path.home()))) / "Desktop" / f"{{APP_NAME}}.lnk"
-            create_shortcut(exe, desk, dst, exe)
-        if v_start.get():
-            sm = Path(os.environ.get("APPDATA", "")) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / APP_NAME
-            sm.mkdir(parents=True, exist_ok=True)
-            create_shortcut(exe, sm / f"{{APP_NAME}}.lnk", dst, exe)
-
-        lbl.config(text="Установка успешно завершена!")
-        messagebox.showinfo("Готово", f"{{APP_NAME}} успешно установлен в:\\n{{dst}}")
-        if v_launch.get() and exe.is_file():
-            subprocess.Popen([str(exe)], cwd=str(dst))
-        root.destroy()
-
-    tk.Button(root, text="Установить SPARTA 3D Model Studio PRO", bg="#B52026", fg="#FFFFFF", font=("Segoe UI", 10, "bold"), padx=16, pady=6, command=do_install).pack(pady=10)
-    root.mainloop()
-
-if __name__ == "__main__":
-    main()
-''',
+        f'''"""Standalone Windows 7/8/8.1/10/11 GUI Installer for SPARTA 3D Model Studio PRO."""\nimport os, shutil, subprocess, sys, zipfile\nfrom pathlib import Path\nimport tkinter as tk\nfrom tkinter import filedialog, messagebox, ttk\n\nAPP_NAME = "SPARTA 3D Model Studio PRO"\n\ndef create_shortcut(target: Path, link_path: Path, work_dir: Path, icon: Path):\n    ps = (\n        f'$s = (New-Object -COM WScript.Shell).CreateShortcut("{{link_path}}");'\n        f'$s.TargetPath = "{{target}}";'\n        f'$s.WorkingDirectory = "{{work_dir}}";'\n        f'$s.IconLocation = "{{icon}},0";'\n        f'$s.Save()'\n    )\n    subprocess.run(["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps], creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))\n\ndef main():\n    root = tk.Tk()\n    root.title(f"安装 {{APP_NAME}} v'
+        f'{VERSION} (Win 7/8/8.1/10/11 x64)")\n    root.geometry("540x320")\n    root.resizable(False, False)\n    root.configure(bg="#15181F")\n\n    tk.Label(root, text=APP_NAME, fg="#F6C453", bg="#15181F", font=("Segoe UI", 15, "bold")).pack(pady=(18, 4))\n    tk.Label(root, text="CS-SPARTA.COM · CS 1.6 3D 模型编辑器 (Windows 7/8/8.1/10/11 x64)", fg="#A8B3C2", bg="#15181F", font=("Segoe UI", 9)).pack(pady=(0, 14))\n\n    frm = tk.Frame(root, bg="#15181F")\n    frm.pack(fill="x", padx=24)\n    tk.Label(frm, text="安装文件夹：", fg="#E8ECF2", bg="#15181F").pack(anchor="w")\n    row = tk.Frame(frm, bg="#15181F")\n    row.pack(fill="x", pady=4)\n    default_dir = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "Programs" / "SPARTA_3D_Model_Studio_PRO"\n    dir_var = tk.StringVar(value=str(default_dir))\n    tk.Entry(row, textvariable=dir_var, bg="#0E1014", fg="#FFFFFF", insertbackground="#FFFFFF").pack(side="left", fill="x", expand=True)\n    tk.Button(row, text="浏览...", command=lambda: dir_var.set(filedialog.askdirectory(initialdir=dir_var.get()) or dir_var.get())).pack(side="left", padx=(6, 0))\n\n    v_desk = tk.BooleanVar(value=True)\n    v_start = tk.BooleanVar(value=True)\n    v_launch = tk.BooleanVar(value=True)\n    tk.Checkbutton(frm, text="在桌面创建快捷方式", variable=v_desk, bg="#15181F", fg="#E8ECF2", selectcolor="#252B36").pack(anchor="w", pady=(8, 0))\n    tk.Checkbutton(frm, text="在开始菜单创建快捷方式", variable=v_start, bg="#15181F", fg="#E8ECF2", selectcolor="#252B36").pack(anchor="w")\n    tk.Checkbutton(frm, text="安装后启动程序", variable=v_launch, bg="#15181F", fg="#E8ECF2", selectcolor="#252B36").pack(anchor="w")\n\n    pb = ttk.Progressbar(root, mode="determinate", length=490)\n    pb.pack(pady=(14, 4))\n    lbl = tk.Label(root, text="准备安装。", fg="#A8B3C2", bg="#15181F")\n    lbl.pack()\n\n    def do_install():\n        dst = Path(dir_var.get().strip())\n        dst.mkdir(parents=True, exist_ok=True)\n        payload = Path(getattr(sys, "_MEIPASS", Path(__file__).parent)) / "payload.zip"\n        if not payload.is_file():\n            messagebox.showerror("错误", "未找到安装压缩包 payload.zip。")\n            return\n        lbl.config(text="正在解压文件...")\n        root.update()\n        with zipfile.ZipFile(payload, "r") as zf:\n            members = zf.namelist()\n            pb["maximum"] = max(1, len(members))\n            for i, m in enumerate(members, 1):\n                rel = m.split("/", 1)[1] if "/" in m else m\n                if not rel or rel == "portable.flag":\n                    continue\n                target = dst / rel\n                target.parent.mkdir(parents=True, exist_ok=True)\n                target.write_bytes(zf.read(m))\n                if i % 15 == 0 or i == len(members):\n                    pb["value"] = i\n                    root.update()\n\n        exe = dst / "SPARTA_3D_Model_Studio_PRO.exe"\n        uninst = dst / "Uninstall_SPARTA_Studio.bat"\n        uninst.write_text(f'@echo off\\necho Removing {{APP_NAME}}...\\ntimeout /t 2 >nul\\nrmdir /s /q "{{dst}}"\\n', encoding="utf-8")\n\n        if v_desk.get():\n            desk = Path(os.environ.get("USERPROFILE", str(Path.home()))) / "Desktop" / f"{{APP_NAME}}.lnk"\n            create_shortcut(exe, desk, dst, exe)\n        if v_start.get():\n            sm = Path(os.environ.get("APPDATA", "")) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / APP_NAME\n            sm.mkdir(parents=True, exist_ok=True)\n            create_shortcut(exe, sm / f"{{APP_NAME}}.lnk", dst, exe)\n\n        lbl.config(text="安装成功完成！")\n        messagebox.showinfo("完成", f"{{APP_NAME}} 已成功安装到：\\n{{dst}}")\n        if v_launch.get() and exe.is_file():\n            subprocess.Popen([str(exe)], cwd=str(dst))\n        root.destroy()\n\n    tk.Button(root, text="安装 SPARTA 3D Model Studio PRO", bg="#B52026", fg="#FFFFFF", font=("Segoe UI", 10, "bold"), padx=16, pady=6, command=do_install).pack(pady=10)\n    root.mainloop()\n\nif __name__ == "__main__":\n    main()\n''',
         encoding="utf-8",
     )
 
@@ -604,14 +509,14 @@ set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$DIR"
 
-# Ensure bundled native Linux mdldec binaries are executable
+# 确保随附的原生 Linux mdldec 二进制文件可执行
 chmod +x "$DIR/bin/mdldec/mdldec_linux-amd64" "$DIR/bin/mdldec/mdldec_linux-arm64" 2>/dev/null || true
 
 if [ ! -d "$DIR/.venv_linux" ]; then
-    echo "[SPARTA] Первая настройка Linux-окружения (.venv_linux)..."
+    echo "[SPARTA] 首次设置 Linux 环境 (.venv_linux)..."
     PY_BIN="$(command -v python3 || true)"
     if [ -z "$PY_BIN" ]; then
-        echo "Ошибка: не найден python3. Установите: sudo apt install python3 python3-venv python3-pip libgl1 libegl1 libxkbcommon-x11-0 libxcb-cursor0"
+        echo "错误：未找到 python3。请安装： sudo apt install python3 python3-venv python3-pip libgl1 libegl1 libxkbcommon-x11-0 libxcb-cursor0"
         exit 1
     fi
     "$PY_BIN" -m venv "$DIR/.venv_linux"
@@ -629,7 +534,7 @@ DEST="$HOME/.local/share/sparta-3d-model-studio-pro"
 BIN_DIR="$HOME/.local/bin"
 APP_DIR="$HOME/.local/share/applications"
 
-echo "[SPARTA] Установка SPARTA 3D Model Studio PRO в $DEST ..."
+echo "[SPARTA] 正在将 SPARTA 3D Model Studio PRO 安装到 $DEST ..."
 mkdir -p "$DEST" "$BIN_DIR" "$APP_DIR"
 cp -a "$SRC"/. "$DEST"/
 chmod +x "$DEST/run_sparta_studio.sh" "$DEST/build_linux_binary.sh"
@@ -650,8 +555,8 @@ StartupWMClass=SPARTA 3D Model Studio PRO
 EOF
 
 update-desktop-database "$APP_DIR" 2>/dev/null || true
-echo "[SPARTA] Готово! Запускайте из меню приложений или командой: sparta-3d-studio"
-echo "[SPARTA] Совет: для компиляции .qc -> .mdl установите Wine (sudo apt install wine) или нативный studiomdl."
+echo "[SPARTA] 完成！从应用菜单启动，或使用命令：sparta-3d-studio"
+echo "[SPARTA] 提示：要编译 .qc -> .mdl，请安装 Wine (sudo apt install wine) 或原生 studiomdl。"
 """
 
     build_elf_sh = """#!/usr/bin/env bash
@@ -679,50 +584,11 @@ fi
     --add-data "$DIR/bin/studiomdl.exe:bin" \\
     "$DIR/sparta_studio/main.py"
 
-echo "Готовый нативный Linux ELF бинарник: $DIR/dist/SPARTA_3D_Model_Studio_PRO_Linux_x64"
+echo "已生成的原生 Linux ELF 二进制文件： $DIR/dist/SPARTA_3D_Model_Studio_PRO_Linux_x64"
 """
 
-    readme_linux = f"""# SPARTA 3D Model Studio PRO v{VERSION} — Linux Edition
-
-Полноценная кроссплатформенная версия **SPARTA 3D Model Studio PRO** для **Ubuntu / Debian / Linux Mint / Arch / Fedora (x86_64 и ARM64)**.
-
-## Быстрый запуск (1 команда)
-```bash
-tar -xzf SPARTA_3D_Model_Studio_PRO_v{VERSION}_Linux.tar.gz
-cd SPARTA_3D_Model_Studio_PRO_v{VERSION}_Linux
-./run_sparta_studio.sh
-```
-
-## Установка в меню приложений Linux (.desktop + команда `sparta-3d-studio`)
-```bash
-./install_linux.sh
-```
-
-## Системные пакеты (если не установлены)
-- **Ubuntu / Debian / Mint:**
-  ```bash
-  sudo apt update
-  sudo apt install -y python3 python3-venv python3-pip libgl1 libegl1 libxkbcommon-x11-0 libxcb-cursor0 wine
-  ```
-- **Arch Linux:**
-  ```bash
-  sudo pacman -S python python-pip mesa libxkbcommon-x11 xcb-util-cursor wine
-  ```
-- **Fedora:**
-  ```bash
-  sudo dnf install python3 python3-pip mesa-libGL libxkbcommon-x11 xcb-util-cursor wine
-  ```
-
-## Декомпиляция и компиляция GoldSrc MDL на Linux
-- **Декомпиляция (`.mdl` → `.qc` + `.smd` + `.bmp`)**: работает **нативно на Linux** без Wine — в комплект вшиты `bin/mdldec/mdldec_linux-amd64` и `bin/mdldec/mdldec_linux-arm64`.
-- **Компиляция (`.qc` → `.mdl`)**: автоматически использует встроенный `bin/studiomdl.exe` через `wine` (или нативный Linux `studiomdl`, если он есть в `PATH` / переменной `SPARTA_STUDIOMDL`).
-
-## Сборка одного автономного Linux ELF-файла (по желанию)
-```bash
-./build_linux_binary.sh
-```
-Готовый бинарник появится в `dist/SPARTA_3D_Model_Studio_PRO_Linux_x64`.
-"""
+    readme_linux = f"""# SPARTA 3D Model Studio PRO v{VERSION} — Linux Edition\n\n面向 **Ubuntu / Debian / Linux Mint / Arch / Fedora (x86_64 和 ARM64)** 的 **SPARTA 3D Model Studio PRO** 完整跨平台版本。\n\n## 快速启动（1 条命令）\n```bash\ntar -xzf SPARTA_3D_Model_Studio_PRO_v{VERSION}_Linux.tar.gz
+cd SPARTA_3D_Model_Studio_PRO_v{VERSION}_Linux\n./run_sparta_studio.sh\n```\n\n## 在 Linux 应用菜单中安装（.desktop + 命令 `sparta-3d-studio`）\n```bash\n./install_linux.sh\n```\n\n## 系统软件包（如未安装）\n- **Ubuntu / Debian / Mint:**\n  ```bash\n  sudo apt update\n  sudo apt install -y python3 python3-venv python3-pip libgl1 libegl1 libxkbcommon-x11-0 libxcb-cursor0 wine\n  ```\n- **Arch Linux:**\n  ```bash\n  sudo pacman -S python python-pip mesa libxkbcommon-x11 xcb-util-cursor wine\n  ```\n- **Fedora:**\n  ```bash\n  sudo dnf install python3 python3-pip mesa-libGL libxkbcommon-x11 xcb-util-cursor wine\n  ```\n\n## 在 Linux 上反编译和编译 GoldSrc MDL\n- **反编译（`.mdl` → `.qc` + `.smd` + `.bmp`）**：在 Linux 上**原生运行**，无需 Wine——已内置 `bin/mdldec/mdldec_linux-amd64` 和 `bin/mdldec/mdldec_linux-arm64`。\n- **编译（`.qc` → `.mdl`）**：自动通过 `wine` 使用内置的 `bin/studiomdl.exe`（或使用原生 Linux `studiomdl`，如它在 `PATH` / 环境变量 `SPARTA_STUDIOMDL` 中）。\n\n## 构建单个独立 Linux ELF 文件（可选）\n```bash\n./build_linux_binary.sh\n```\n生成的二进制文件位于 `dist/SPARTA_3D_Model_Studio_PRO_Linux_x64`。\n"""
 
     def _add_bytes(tf: tarfile.TarFile, arcname: str, data: bytes, mode: int = 0o644) -> None:
         ti = tarfile.TarInfo(name=f"{prefix}/{arcname}")

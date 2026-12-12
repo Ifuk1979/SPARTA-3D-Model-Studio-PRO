@@ -175,8 +175,8 @@ from sparta_studio.ui.worker import StudioWorker
 
 def _run_dialog_async(dlg: QDialog, title: str, fn, on_ok, err_title: str, *args, **kwargs) -> None:
     """
-    v1.6.0 Feature 1: Run any heavy compile/decompile/port operation in a background StudioWorker thread
-    so the Qt dialog NEVER freezes ('Не отвечает') on large 10k-54k CS 1.6 models!
+    v1.6.0 功能 1：在后台 StudioWorker 线程中运行任何耗时的编译/反编译/移植操作
+    这样 Qt 对话框在处理大型 10k-54k CS 1.6 模型时绝不会卡死（'未响应'）！
     """
     if getattr(dlg, "_async_busy", False):
         return
@@ -224,7 +224,7 @@ class ServerOptimizerDialog(QDialog):
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Оптимизация сервера CS 1.6 — Анализ папки models/")
+        self.setWindowTitle('CS 1.6 服务器优化 — 分析 models/ 文件夹')
         self.resize(1020, 680)
         self._report: dict[str, Any] | None = None
         self._worker: StudioWorker | None = None
@@ -233,21 +233,21 @@ class ServerOptimizerDialog(QDialog):
 
         top = QHBoxLayout()
         self.edFolder = QLineEdit()
-        self.edFolder.setPlaceholderText("Выберите папку cstrike/models сервера CS 1.6...")
+        self.edFolder.setPlaceholderText('选择 CS 1.6 服务器的 cstrike/models 文件夹...')
         cs_m = discover_tools().get("cs16_models")
         if cs_m:
             self.edFolder.setText(cs_m)
-        btnBrowse = QPushButton("Обзор...")
+        btnBrowse = QPushButton('浏览...')
         btnBrowse.clicked.connect(self._browse)
         self.cbProfile = QComboBox()
         for k, v in COMPATIBILITY_PROFILES.items():
             self.cbProfile.addItem(v["name_ru"], k)
-        self.btnScan = QPushButton("Анализировать коллекцию")
+        self.btnScan = QPushButton('分析收藏')
         self.btnScan.setProperty("accent", "sparta")
         self.btnScan.clicked.connect(self._scan)
-        self.btnPrecache = QPushButton("Лимит 512 Precache")
+        self.btnPrecache = QPushButton('512 Precache 上限')
         self.btnPrecache.setProperty("accent", "ok")
-        self.btnPrecache.setToolTip("Посчитать слоты precache (.mdl + .spr + .wav) и найти группы скинов для слияния")
+        self.btnPrecache.setToolTip('统计 precache 槽位（.mdl + .spr + .wav）并查找可合并的皮肤组')
         self.btnPrecache.clicked.connect(self._analyze_precache_512)
         top.addWidget(self.edFolder, 1)
         top.addWidget(btnBrowse)
@@ -260,12 +260,12 @@ class ServerOptimizerDialog(QDialog):
         self.progress.setVisible(False)
         lay.addWidget(self.progress)
 
-        self.lblSummary = QLabel("Выберите папку models/ и нажмите «Анализировать коллекцию».")
+        self.lblSummary = QLabel('选择 models/ 文件夹，然后点击「分析收藏」。')
         self.lblSummary.setWordWrap(True)
         lay.addWidget(self.lblSummary)
 
         self.table = QTableWidget(0, 8)
-        self.table.setHorizontalHeaderLabels(["Файл", "Тип", "Размер (КБ)", "Tris", "Макс. верш.", "Текстур", "Статус", "Путь"])
+        self.table.setHorizontalHeaderLabels(['文件', '类型', '尺寸 (KB)', "Tris", '最大顶点数', '贴图', '状态', '路径'])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         self.table.horizontalHeader().setSectionResizeMode(7, QHeaderView.ResizeMode.Stretch)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
@@ -278,14 +278,14 @@ class ServerOptimizerDialog(QDialog):
         lay.addWidget(self.txtPlan)
 
         bot = QHBoxLayout()
-        self.btnOptHighPoly = QPushButton("Пакетно оптимизировать тяжёлые модели (с бэкапом)")
+        self.btnOptHighPoly = QPushButton('批量优化过重的模型（带备份）')
         self.btnOptHighPoly.setProperty("accent", "ok")
         self.btnOptHighPoly.setEnabled(False)
         self.btnOptHighPoly.clicked.connect(self._batch_opt)
-        self.btnExportSrv = QPushButton("Экспорт структуры FastDL + AMXX")
+        self.btnExportSrv = QPushButton('导出 FastDL + AMXX 结构')
         self.btnExportSrv.setEnabled(False)
         self.btnExportSrv.clicked.connect(self._export_srv)
-        btnClose = QPushButton("Закрыть")
+        btnClose = QPushButton('关闭')
         btnClose.clicked.connect(self.accept)
         bot.addWidget(self.btnOptHighPoly)
         bot.addWidget(self.btnExportSrv)
@@ -294,14 +294,14 @@ class ServerOptimizerDialog(QDialog):
         lay.addLayout(bot)
 
     def _browse(self) -> None:
-        d = QFileDialog.getExistingDirectory(self, "Выберите папку models/", self.edFolder.text())
+        d = QFileDialog.getExistingDirectory(self, '选择 models/ 文件夹', self.edFolder.text())
         if d:
             self.edFolder.setText(d)
 
     def _scan(self) -> None:
         folder = self.edFolder.text().strip()
         if not folder or not Path(folder).is_dir():
-            QMessageBox.warning(self, "Ошибка", "Укажите существующую папку models/.")
+            QMessageBox.warning(self, '错误', '请指定现有的 models/ 文件夹。')
             return
         self.btnScan.setEnabled(False)
         self.progress.setVisible(True)
@@ -320,7 +320,7 @@ class ServerOptimizerDialog(QDialog):
     def _on_prog(self, cur: int, tot: int, name: str) -> None:
         self.progress.setMaximum(max(1, tot))
         self.progress.setValue(cur)
-        self.lblSummary.setText(f"Сканирование {cur}/{tot}: {name}")
+        self.lblSummary.setText(f"扫描 {cur}/{tot}: {name}")
 
     def _on_done(self, rep: dict[str, Any]) -> None:
         self._report = rep
@@ -330,9 +330,9 @@ class ServerOptimizerDialog(QDialog):
         self.btnExportSrv.setEnabled(bool(rep["items"]))
 
         self.lblSummary.setText(
-            f"Найдено моделей: {rep['total_files']} | Объём FastDL: {rep['total_download_mb']} МБ | "
-            f"Память текстур: {rep['total_tex_mem_mb']} МБ | Высокополиг. (≥2500 tris): {len(rep['high_poly'])} | "
-            f"Дубликатов моделей: {len(rep['duplicate_models'])} | Повреждённых: {len(rep['corrupt'])}"
+            f"找到模型： {rep['total_files']} | FastDL 体积：{rep['total_download_mb']} MB | 贴图内存： "
+            f"{rep['total_tex_mem_mb']} MB | 高多边形 (≥2500 tris)： {len(rep['high_poly'])} | 重复模型数："
+            f"{len(rep['duplicate_models'])} | 损坏： {len(rep['corrupt'])}"
         )
 
         items = rep["items"]
@@ -351,46 +351,46 @@ class ServerOptimizerDialog(QDialog):
             for c, v in enumerate(vals):
                 self.table.setItem(r, c, QTableWidgetItem(v))
 
-        plan_txt = "ПЛАН ОПТИМИЗАЦИИ:\n" + ("\n".join(f"• {p}" for p in rep["plan"]) if rep["plan"] else "• Критических проблем не обнаружено.")
-        plan_txt += f"\n\nПримечание: {rep['honest_note']}"
+        plan_txt = '优化计划：\n' + ("\n".join(f"• {p}" for p in rep["plan"]) if rep["plan"] else '• 未发现严重问题。')
+        plan_txt += f"\n\n备注：{rep['honest_note']}"
         self.txtPlan.setPlainText(plan_txt)
 
     def _on_err(self, msg: str) -> None:
         self.btnScan.setEnabled(True)
         self.progress.setVisible(False)
-        QMessageBox.critical(self, "Ошибка анализа", msg[:1000])
+        QMessageBox.critical(self, '分析错误', msg[:1000])
 
     def _analyze_precache_512(self) -> None:
         folder = self.edFolder.text().strip()
         if not folder or not Path(folder).is_dir():
-            QMessageBox.warning(self, "Лимит 512 Precache", "Укажите существующую папку cstrike/ или cstrike/models/.")
+            QMessageBox.warning(self, '512 Precache 上限', '指定现有的 cstrike/ 或 cstrike/models/ 文件夹。')
             return
         try:
             rep = analyze_server_precache_512(folder)
         except Exception as exc:
-            QMessageBox.critical(self, "Ошибка анализа Precache", str(exc))
+            QMessageBox.critical(self, 'Precache 分析错误', str(exc))
             return
         lines = [
-            f"=== АНАЛИЗ ЛИМИТА 512 PRECACHE CS 1.6 ({rep['risk']}) ===",
-            f"Статус: {rep['risk_ru']}",
-            f"Модели (.mdl): {rep['main_mdl_count']} основных ({rep['models_mb']} МБ) + {rep['aux_t_mdl_count']} *T.mdl + {rep['aux_seq_mdl_count']} IDSQ",
-            f"Спрайты (.spr): {rep['spr_count']} ({rep['sprites_mb']} МБ) | Звуки (.wav): {rep['wav_count']}/{rep['max_sound_slots']} ({rep['sounds_mb']} МБ)",
-            f"Оценка слотов MAX_MODELS (модели + спрайты): ~{rep['estimated_model_slots']} / {rep['max_model_slots']}",
-            f"Потенциал экономии через «Слияние»: -{rep['total_savable_slots']} слотов precache!",
+            f"=== CS 1.6 512 PRECACHE 上限分析 ({rep['risk']}) ===",
+            f"状态： {rep['risk_ru']}",
+            f"模型 (.mdl)： {rep['main_mdl_count']} 个主要（{rep['models_mb']} MB) + {rep['aux_t_mdl_count']} *T.mdl + {rep['aux_seq_mdl_count']} IDSQ",
+            f"精灵图 (.spr)： {rep['spr_count']} ({rep['sprites_mb']} MB) | 声音 (.wav)：{rep['wav_count']}/{rep['max_sound_slots']} ({rep['sounds_mb']} MB)",
+            f"MAX_MODELS 槽位估算（模型 + 精灵图）：~{rep['estimated_model_slots']} / {rep['max_model_slots']}",
+            f"通过「合并」可节省的潜力：-{rep['total_savable_slots']} 个 precache 槽位！",
             "",
-            "РЕКОМЕНДУЕМЫЕ ГРУППЫ ДЛЯ СЛИЯНИЯ В 1 .MDL (Bodygroups / SkinFamilies):",
+            '建议合并为 1 个 .MDL 的分组 (Bodygroups / SkinFamilies)：',
         ]
         if rep["merge_recommendations"]:
             for g in rep["merge_recommendations"][:12]:
                 lines.append(
-                    f"• {g['group']}: {g['count']} файлов ({g['total_mb']} МБ) → слить в {g['target_packs']} пак(ов) — экономия -{g['saved_slots']} слотов"
+                    f"• {g['group']}: {g['count']} 个文件（{g['total_mb']} MB) → 合并到 {g['target_packs']} 个包 — 节省 -{g['saved_slots']} 个槽位"
                 )
         else:
-            lines.append("• Явных дублирующихся групп оружия/игроков не найдено.")
+            lines.append('• 未发现明显的武器/玩家重复组。')
         txt = "\n".join(lines)
         self.lblSummary.setText(
-            f"[Precache 512] {rep['risk_ru']} | Модели+Спрайты: ~{rep['estimated_model_slots']}/512 | "
-            f"Звуки: {rep['wav_count']}/512 | Можно сэкономить слиянием: -{rep['total_savable_slots']} слотов"
+            f"[Precache 512] {rep['risk_ru']} | 模型+精灵图：~{rep['estimated_model_slots']}/512 | 声音："
+            f"{rep['wav_count']}/512 | 合并可节省：-{rep['total_savable_slots']} 个槽位"
         )
         self.txtPlan.setPlainText(txt)
 
@@ -402,7 +402,7 @@ class ServerOptimizerDialog(QDialog):
     def _batch_opt(self) -> None:
         if not self._report or not self._report["high_poly"]:
             return
-        out_dir = QFileDialog.getExistingDirectory(self, "Папка для сохранения оптимизированных моделей (исходники не трогаются)")
+        out_dir = QFileDialog.getExistingDirectory(self, '保存优化后模型的文件夹（不改动源文件）')
         if not out_dir:
             return
         files = [it["path"] for it in self._report["high_poly"]]
@@ -424,20 +424,20 @@ class ServerOptimizerDialog(QDialog):
         saved_kb = res["saved_bytes"] / 1024.0
         QMessageBox.information(
             self,
-            "Оптимизация завершена",
-            f"Успешно: {res['succeeded']}/{res['total']} (ошибок: {res['failed']})\n"
-            f"Время: {res['elapsed_sec']} с | Экономия размера: {saved_kb:.1f} КБ\nПапка: {out_dir}",
+            '优化完成',
+            f"成功： {res['succeeded']}/{res['total']} （错误： {res['failed']})\n时间： "
+            f"{res['elapsed_sec']} 秒 | 大小节省： {saved_kb:.1f} KB\n文件夹： {out_dir}",
         )
 
     def _export_srv(self) -> None:
         if not self._report:
             return
-        out_dir = QFileDialog.getExistingDirectory(self, "Выберите папку для экспорта структуры сервера + FastDL")
+        out_dir = QFileDialog.getExistingDirectory(self, '选择用于导出服务器结构 + FastDL 的文件夹')
         if not out_dir:
             return
         paths = [it["path"] for it in self._report["items"] if it.get("valid") and it.get("kind") == "goldsrc_mdl"][:100]
         res = export_server_directory_structure(paths, out_dir)
-        QMessageBox.information(self, "Готово", f"Экспортировано {res['files_count']} файлов в:\n{res['out_root']}")
+        QMessageBox.information(self, '完成', f"已导出 {res['files_count']} 个文件到：\n{res['out_root']}")
 
 
 # ---------------------------------------------------------------------------
@@ -447,7 +447,7 @@ class ServerOptimizerDialog(QDialog):
 class BatchProcessorDialog(QDialog):
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Пакетная обработка моделей (Очередь 100+ моделей)")
+        self.setWindowTitle('模型批量处理（100+ 模型队列）')
         self.resize(940, 640)
         self._files: list[str] = []
         self._worker: StudioWorker | None = None
@@ -456,15 +456,15 @@ class BatchProcessorDialog(QDialog):
         lay = QVBoxLayout(self)
 
         row1 = QHBoxLayout()
-        btnAddFiles = QPushButton("+ Добавить .mdl файлы")
+        btnAddFiles = QPushButton('+ 添加 .mdl 文件')
         btnAddFiles.clicked.connect(self._add_files)
-        btnAddDir = QPushButton("+ Добавить папку")
+        btnAddDir = QPushButton('+ 添加文件夹')
         btnAddDir.clicked.connect(self._add_dir)
-        btnClear = QPushButton("Очистить")
+        btnClear = QPushButton('清除')
         btnClear.clicked.connect(self._clear)
-        btnSaveScen = QPushButton("Сохранить сценарий")
+        btnSaveScen = QPushButton('保存场景')
         btnSaveScen.clicked.connect(self._save_scenario)
-        btnLoadScen = QPushButton("Загрузить сценарий")
+        btnLoadScen = QPushButton('加载场景')
         btnLoadScen.clicked.connect(self._load_scenario)
         row1.addWidget(btnAddFiles); row1.addWidget(btnAddDir); row1.addWidget(btnClear)
         row1.addStretch(1); row1.addWidget(btnSaveScen); row1.addWidget(btnLoadScen)
@@ -477,46 +477,46 @@ class BatchProcessorDialog(QDialog):
         form = QFormLayout()
         self.cbOp = QComboBox()
         for code, lbl in [
-            ("validate", "Проверка валидатором CS 1.6 (Validate)"),
-            ("optimize_poly", "Оптимизация Poly (QEM Balanced)"),
-            ("optimize_textures", "Оптимизация и дедупликация текстур"),
-            ("create_t_ct_dual", "Пакетное создание T (Красный) + CT (Синий) — 2 файла"),
-            ("create_t_ct_single", "Пакетное создание T + CT в 1 MDL (SkinFamilies)"),
-            ("recolor", "Перекрасить коллекцию (выбранный пресет)"),
-            ("brand_sparta", "Брендировать надписью CS-SPARTA.COM"),
-            ("replace_hands", "Массовая замена рук/перчаток (выбрать донор)"),
-            ("convert_obj", "Конвертация в OBJ"),
-            ("convert_glb", "Конвертация в GLB (glTF 2.0)"),
-            ("decompile", "Массовая декомпиляция (QC + SMD + BMP)"),
-            ("rename_prefix", "Переименование с префиксом"),
+            ("validate", '使用 CS 1.6 验证器检查（Validate）'),
+            ("optimize_poly", 'Poly 优化（QEM Balanced）'),
+            ("optimize_textures", '贴图优化与去重'),
+            ("create_t_ct_dual", '批量创建 T（红）+ CT（蓝）——2 个文件'),
+            ("create_t_ct_single", '批量创建 T + CT 于 1 个 MDL (SkinFamilies)'),
+            ("recolor", '重新着色收藏（所选预设）'),
+            ("brand_sparta", '印上 CS-SPARTA.COM 字样'),
+            ("replace_hands", '批量替换手臂/手套（选择供体）'),
+            ("convert_obj", '转换为 OBJ'),
+            ("convert_glb", '转换为 GLB (glTF 2.0)'),
+            ("decompile", '批量反编译（QC + SMD + BMP）'),
+            ("rename_prefix", '带前缀重命名'),
         ]:
             self.cbOp.addItem(lbl, code)
-        form.addRow("Операция:", self.cbOp)
+        form.addRow('操作：', self.cbOp)
 
         self.cbPreset = QComboBox()
         for pk, pv in TEAM_PRESETS.items():
             self.cbPreset.addItem(pv["name"], pk)
-        form.addRow("Пресет цвета (для покраски):", self.cbPreset)
+        form.addRow('颜色预设（用于涂装）：', self.cbPreset)
 
         h_donor = QHBoxLayout()
         self.edDonor = QLineEdit()
-        self.edDonor.setPlaceholderText("Донорская модель рук/перчаток (для замены рук) или текст/префикс...")
+        self.edDonor.setPlaceholderText('供体手臂/手套模型（用于替换手臂）或文字/前缀...')
         btnDonor = QPushButton("...")
         btnDonor.clicked.connect(self._pick_donor)
         h_donor.addWidget(self.edDonor, 1); h_donor.addWidget(btnDonor)
-        form.addRow("Донор / Параметр:", h_donor)
+        form.addRow('供体/参数：', h_donor)
 
         h_out = QHBoxLayout()
         self.edOut = QLineEdit(str(sessions_dir() / "batch_output"))
-        btnOut = QPushButton("Папка...")
+        btnOut = QPushButton('文件夹...')
         btnOut.clicked.connect(self._pick_out)
         h_out.addWidget(self.edOut, 1); h_out.addWidget(btnOut)
-        form.addRow("Папка результата:", h_out)
+        form.addRow('结果文件夹：', h_out)
 
         self.spThreads = QSpinBox()
         self.spThreads.setRange(1, 12)
         self.spThreads.setValue(4)
-        form.addRow("Потоков:", self.spThreads)
+        form.addRow('线程：', self.spThreads)
         lay.addLayout(form)
 
         self.progress = QProgressBar()
@@ -527,26 +527,26 @@ class BatchProcessorDialog(QDialog):
         lay.addWidget(self.logBox, 1)
 
         bot = QHBoxLayout()
-        self.btnStart = QPushButton("Запустить очередь")
+        self.btnStart = QPushButton('启动队列')
         self.btnStart.setProperty("accent", "sparta")
         self.btnStart.clicked.connect(self._run)
-        self.btnCancel = QPushButton("Отменить")
+        self.btnCancel = QPushButton('撤销')
         self.btnCancel.setEnabled(False)
         self.btnCancel.clicked.connect(self._cancel)
-        btnClose = QPushButton("Закрыть")
+        btnClose = QPushButton('关闭')
         btnClose.clicked.connect(self.accept)
         bot.addWidget(self.btnStart); bot.addWidget(self.btnCancel); bot.addStretch(1); bot.addWidget(btnClose)
         lay.addLayout(bot)
 
     def _add_files(self) -> None:
-        fs, _ = QFileDialog.getOpenFileNames(self, "Выберите .mdl модели", "", "CS 1.6 MDL (*.mdl);;All (*.*)")
+        fs, _ = QFileDialog.getOpenFileNames(self, '选择模型 .mdl', "", "CS 1.6 MDL (*.mdl);;All (*.*)")
         for f in fs:
             if f not in self._files:
                 self._files.append(f)
                 self.listFiles.addItem(f)
 
     def _add_dir(self) -> None:
-        d = QFileDialog.getExistingDirectory(self, "Выберите папку с .mdl моделями")
+        d = QFileDialog.getExistingDirectory(self, '选择含 .mdl 模型的文件夹')
         if not d:
             return
         for p in sorted(Path(d).rglob("*.mdl")):
@@ -560,17 +560,17 @@ class BatchProcessorDialog(QDialog):
         self.listFiles.clear()
 
     def _pick_donor(self) -> None:
-        f, _ = QFileDialog.getOpenFileName(self, "Выберите донорскую модель рук", "", "CS 1.6 MDL (*.mdl)")
+        f, _ = QFileDialog.getOpenFileName(self, '选择供体手臂模型', "", "CS 1.6 MDL (*.mdl)")
         if f:
             self.edDonor.setText(f)
 
     def _pick_out(self) -> None:
-        d = QFileDialog.getExistingDirectory(self, "Папка вывода", self.edOut.text())
+        d = QFileDialog.getExistingDirectory(self, '输出文件夹', self.edOut.text())
         if d:
             self.edOut.setText(d)
 
     def _save_scenario(self) -> None:
-        p, _ = QFileDialog.getSaveFileName(self, "Сохранить сценарий", "batch_scenario.json", "JSON (*.json)")
+        p, _ = QFileDialog.getSaveFileName(self, '保存场景', "batch_scenario.json", "JSON (*.json)")
         if not p:
             return
         data = {
@@ -583,7 +583,7 @@ class BatchProcessorDialog(QDialog):
         Path(p).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def _load_scenario(self) -> None:
-        p, _ = QFileDialog.getOpenFileName(self, "Загрузить сценарий", "", "JSON (*.json)")
+        p, _ = QFileDialog.getOpenFileName(self, '加载场景', "", "JSON (*.json)")
         if not p:
             return
         data = json.loads(Path(p).read_text(encoding="utf-8"))
@@ -597,7 +597,7 @@ class BatchProcessorDialog(QDialog):
 
     def _run(self) -> None:
         if not self._files:
-            QMessageBox.warning(self, "Очередь пуста", "Добавьте хотя бы одну модель.")
+            QMessageBox.warning(self, '队列为空', '请至少添加一个模型。')
             return
         self._cancel_ev.clear()
         self.btnStart.setEnabled(False)
@@ -633,7 +633,7 @@ class BatchProcessorDialog(QDialog):
 
     def _cancel(self) -> None:
         self._cancel_ev.set()
-        self.logBox.appendPlainText("Запрошена отмена очереди...")
+        self.logBox.appendPlainText('已请求取消队列...')
 
     def _on_prog(self, cur: int, tot: int, info: str) -> None:
         self.progress.setMaximum(max(1, tot))
@@ -644,14 +644,14 @@ class BatchProcessorDialog(QDialog):
         self.btnStart.setEnabled(True)
         self.btnCancel.setEnabled(False)
         self.logBox.appendPlainText(
-            f"\n=== ГОТОВО === Обработано: {res['processed']}/{res['total']} | "
-            f"Успешно: {res['succeeded']} | Ошибок: {res['failed']} | Время: {res['elapsed_sec']} с"
+            f"\n=== 完成 === 已处理： {res['processed']}/{res['total']} | 成功： "
+            f"{res['succeeded']} | 错误： {res['failed']} | 时间： {res['elapsed_sec']} 秒"
         )
 
     def _on_err(self, msg: str) -> None:
         self.btnStart.setEnabled(True)
         self.btnCancel.setEnabled(False)
-        QMessageBox.critical(self, "Ошибка пакетной обработки", msg[:1000])
+        QMessageBox.critical(self, '批量处理错误', msg[:1000])
 
 
 # ---------------------------------------------------------------------------
@@ -664,37 +664,37 @@ class LibraryDialog(QDialog):
     def __init__(self, library: ModelLibraryIndex, parent=None) -> None:
         super().__init__(parent)
         self.lib = library
-        self.setWindowTitle("Менеджер коллекций моделей SPARTA")
+        self.setWindowTitle('SPARTA 模型收藏管理器')
         self.resize(960, 620)
         lay = QVBoxLayout(self)
 
         top = QHBoxLayout()
         self.edSearch = QLineEdit()
-        self.edSearch.setPlaceholderText("Поиск по имени, тегу, категории...")
+        self.edSearch.setPlaceholderText('按名称、标签、类别搜索...')
         self.edSearch.textChanged.connect(self._refresh)
         self.cbCat = QComboBox()
-        self.cbCat.addItem("Все")
+        self.cbCat.addItem('全部')
         for c in LIBRARY_CATEGORIES:
             self.cbCat.addItem(c)
         self.cbCat.currentTextChanged.connect(self._refresh)
-        self.chkFav = QCheckBox("★ Избранное")
+        self.chkFav = QCheckBox('★ 收藏')
         self.chkFav.toggled.connect(self._refresh)
         self.cbSort = QComboBox()
-        self.cbSort.addItem("По имени", "name")
-        self.cbSort.addItem("По размеру", "size")
-        self.cbSort.addItem("По полигонам", "triangles")
+        self.cbSort.addItem('按名称', "name")
+        self.cbSort.addItem('按尺寸', "size")
+        self.cbSort.addItem('按多边形', "triangles")
         self.cbSort.currentIndexChanged.connect(self._refresh)
-        btnScan = QPushButton("+ Сканировать папку")
+        btnScan = QPushButton('+ 扫描文件夹')
         btnScan.setProperty("accent", "sparta")
         btnScan.clicked.connect(self._scan)
-        btnDup = QPushButton("Найти дубликаты")
+        btnDup = QPushButton('查找重复项')
         btnDup.clicked.connect(self._show_dups)
         top.addWidget(self.edSearch, 1); top.addWidget(self.cbCat); top.addWidget(self.chkFav)
         top.addWidget(self.cbSort); top.addWidget(btnScan); top.addWidget(btnDup)
         lay.addLayout(top)
 
         self.table = QTableWidget(0, 7)
-        self.table.setHorizontalHeaderLabels(["★", "Файл", "Категория", "Tris", "Размер (КБ)", "Аним.", "Путь"])
+        self.table.setHorizontalHeaderLabels(["★", '文件', '类别', "Tris", '尺寸 (KB)', '动画', '路径'])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         self.table.horizontalHeader().setSectionResizeMode(6, QHeaderView.ResizeMode.Stretch)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
@@ -702,24 +702,24 @@ class LibraryDialog(QDialog):
         lay.addWidget(self.table, 1)
 
         bot = QHBoxLayout()
-        btnFav = QPushButton("★ В избранное")
+        btnFav = QPushButton('★ 加入收藏')
         btnFav.clicked.connect(self._toggle_fav)
-        btnOpen = QPushButton("Открыть в 3D")
+        btnOpen = QPushButton('在 3D 中打开')
         btnOpen.setProperty("accent", "sparta")
         btnOpen.clicked.connect(self._open_cur)
-        btnClose = QPushButton("Закрыть")
+        btnClose = QPushButton('关闭')
         btnClose.clicked.connect(self.accept)
         bot.addWidget(btnFav); bot.addWidget(btnOpen); bot.addStretch(1); bot.addWidget(btnClose)
         lay.addLayout(bot)
         self._refresh()
 
     def _scan(self) -> None:
-        d = QFileDialog.getExistingDirectory(self, "Выберите папку с моделями CS 1.6")
+        d = QFileDialog.getExistingDirectory(self, '选择含 CS 1.6 模型的文件夹')
         if not d:
             return
         added = self.lib.scan_folder(d)
         self._refresh()
-        QMessageBox.information(self, "Библиотека обновлена", f"Добавлено новых моделей: {added}")
+        QMessageBox.information(self, '资料库已更新', f"已添加新模型：{added}")
 
     def _refresh(self) -> None:
         items = self.lib.search(self.edSearch.text(), self.cbCat.currentText(), self.chkFav.isChecked(), self.cbSort.currentData())
@@ -754,10 +754,10 @@ class LibraryDialog(QDialog):
     def _show_dups(self) -> None:
         dups = self.lib.find_duplicates()
         if not dups:
-            QMessageBox.information(self, "Дубликаты", "Дубликатов в библиотеке не найдено.")
+            QMessageBox.information(self, '重复项', '库中未找到重复项。')
         else:
             txt = "\n\n".join(" = ".join(x["name"] for x in g) for g in dups[:20])
-            QMessageBox.information(self, f"Найдено групп дубликатов: {len(dups)}", txt)
+            QMessageBox.information(self, f"发现重复组：{len(dups)}", txt)
 
 
 # ---------------------------------------------------------------------------
@@ -768,7 +768,7 @@ class RenderStudioDialog(QDialog):
     def __init__(self, viewport, parent=None) -> None:
         super().__init__(parent)
         self.vp = viewport
-        self.setWindowTitle("Render Studio — Превью скинов для CS-SPARTA.COM и GameCMS")
+        self.setWindowTitle('Render Studio — 为 CS-SPARTA.COM 和 GameCMS 预览皮肤')
         self.resize(520, 520)
         lay = QVBoxLayout(self)
         form = QFormLayout()
@@ -776,64 +776,64 @@ class RenderStudioDialog(QDialog):
         self.cbRes = QComboBox()
         for w, h in ((800, 600), (1024, 768), (640, 420), (512, 512), (1280, 720)):
             self.cbRes.addItem(f"{w} × {h}", (w, h))
-        form.addRow("Разрешение:", self.cbRes)
+        form.addRow('分辨率：', self.cbRes)
 
         self.cbBg = QComboBox()
-        self.cbBg.addItem("Прозрачный фон (PNG / WebP)", "transparent")
-        self.cbBg.addItem("SPARTA Градиент (Графит + Красный)", "sparta_gradient")
-        self.cbBg.addItem("Сплошной цвет", "solid")
-        form.addRow("Фон:", self.cbBg)
+        self.cbBg.addItem('透明背景 (PNG / WebP)', "transparent")
+        self.cbBg.addItem('SPARTA 渐变（石墨 + 红色）', "sparta_gradient")
+        self.cbBg.addItem('纯色', "solid")
+        form.addRow('背景：', self.cbBg)
 
         self.edBgHex = QLineEdit("#141820")
-        form.addRow("Цвет фона (#HEX):", self.edBgHex)
+        form.addRow('背景颜色 (#HEX)：', self.edBgHex)
 
         self.edWatermark = QLineEdit("CS-SPARTA.COM")
-        form.addRow("Водяной знак / Бренд:", self.edWatermark)
+        form.addRow('水印 / 品牌：', self.edWatermark)
 
         self.spGifFrames = QSpinBox()
         self.spGifFrames.setRange(8, 60)
         self.spGifFrames.setValue(24)
-        form.addRow("Кадров в 360° GIF:", self.spGifFrames)
+        form.addRow('360° GIF 帧数：', self.spGifFrames)
         lay.addLayout(form)
 
-        btnPng = QPushButton("Сохранить рендер (PNG / JPEG / WebP)")
+        btnPng = QPushButton('保存渲染图（PNG / JPEG / WebP）')
         btnPng.setProperty("accent", "sparta")
         btnPng.clicked.connect(self._render_still)
-        btnGif = QPushButton("Создать вращающийся 360° GIF-превью")
+        btnGif = QPushButton('创建旋转的 360° GIF 预览')
         btnGif.setProperty("accent", "ok")
         btnGif.clicked.connect(self._render_gif)
 
         # v1.3.0 Feature 6: Batch Render ALL pev_body / pev_skin submodels for GameCMS & Telegram!
-        gb_sub = QGroupBox("Пакетный рендер всех суб-моделей (pev_body / pev_skin) для GameCMS / Telegram")
+        gb_sub = QGroupBox('批量渲染全部子模型 (pev_body / pev_skin)，用于 GameCMS / Telegram')
         sl = QVBoxLayout(gb_sub)
         sf = QFormLayout()
         self.cbSubMode = QComboBox()
-        self.cbSubMode.addItem("Все суб-модели (pev_body)", "body")
-        self.cbSubMode.addItem("Все скины (pev_skin / SkinFamilies)", "skin")
-        self.cbSubMode.addItem("Все комбинации (pev_body × pev_skin)", "both")
-        sf.addRow("Режим перебора:", self.cbSubMode)
+        self.cbSubMode.addItem('所有子模型 (pev_body)', "body")
+        self.cbSubMode.addItem('全部皮肤（pev_skin / SkinFamilies）', "skin")
+        self.cbSubMode.addItem('所有组合（pev_body × pev_skin）', "both")
+        sf.addRow('遍历模式：', self.cbSubMode)
         self.cbSubFmt = QComboBox()
         self.cbSubFmt.addItem("PNG", ".png")
-        self.cbSubFmt.addItem("WebP (для GameCMS)", ".webp")
-        sf.addRow("Формат карточек:", self.cbSubFmt)
-        self.chkSubCollage = QCheckBox("Собрать общий лист-коллаж (catalog_sheet.png) для Telegram")
+        self.cbSubFmt.addItem('WebP（用于 GameCMS）', ".webp")
+        sf.addRow('卡片格式：', self.cbSubFmt)
+        self.chkSubCollage = QCheckBox('生成总拼贴图 (catalog_sheet.png)，用于 Telegram')
         self.chkSubCollage.setChecked(True)
         sl.addLayout(sf)
         sl.addWidget(self.chkSubCollage)
-        btnSubBatch = QPushButton("Отрeндерить все суб-модели / скины в папку...")
+        btnSubBatch = QPushButton('将所有子模型 / 皮肤渲染到文件夹...')
         btnSubBatch.setProperty("accent", "sparta")
         btnSubBatch.clicked.connect(self._batch_render_submodels)
         sl.addWidget(btnSubBatch)
 
-        btnBatch = QPushButton("Пакетный рендер папки отдельных .mdl (PNG)")
+        btnBatch = QPushButton('批量渲染独立 .mdl 文件夹 (PNG)')
         btnBatch.clicked.connect(self._batch_render)
         lay.addWidget(btnPng); lay.addWidget(btnGif); lay.addWidget(gb_sub); lay.addWidget(btnBatch); lay.addStretch(1)
 
     def _batch_render_submodels(self) -> None:
         if self.vp.primary is None:
-            QMessageBox.warning(self, "Render Studio", "Сначала откройте 3D-модель .mdl.")
+            QMessageBox.warning(self, "Render Studio", '请先打开 3D 模型 .mdl。')
             return
-        out_d = QFileDialog.getExistingDirectory(self, "Выберите папку для карточек превью суб-моделей")
+        out_d = QFileDialog.getExistingDirectory(self, '选择子模型预览卡片的文件夹')
         if not out_d:
             return
         w, h = self.cbRes.currentData()
@@ -848,16 +848,16 @@ class RenderStudioDialog(QDialog):
                 brand_text=self.edWatermark.text().strip() or "CS-SPARTA.COM",
                 make_collage=self.chkSubCollage.isChecked(),
             )
-            extra = f"\nОбщий коллаж: {res['collage_path']}" if res["collage_path"] else ""
+            extra = f"\n整体拼图： {res['collage_path']}" if res["collage_path"] else ""
             QMessageBox.information(
-                self, "Карточки готовы!",
-                f"Отрендерено карточек суб-моделей/скинов: {res['count']}\nПапка: {res['out_dir']}{extra}",
+                self, '卡片就绪！',
+                f"已渲染子模型/皮肤卡片数： {res['count']}\n文件夹： {res['out_dir']}{extra}",
             )
         except Exception as exc:
-            QMessageBox.critical(self, "Ошибка рендера суб-моделей", str(exc))
+            QMessageBox.critical(self, '子模型渲染错误', str(exc))
 
     def _render_still(self) -> None:
-        p, _ = QFileDialog.getSaveFileName(self, "Сохранить рендер", "skin_preview.png", "PNG (*.png);;WebP (*.webp);;JPEG (*.jpg)")
+        p, _ = QFileDialog.getSaveFileName(self, '保存渲染', "skin_preview.png", "PNG (*.png);;WebP (*.webp);;JPEG (*.jpg)")
         if not p:
             return
         w, h = self.cbRes.currentData()
@@ -865,10 +865,10 @@ class RenderStudioDialog(QDialog):
         raw = self.vp.capture_rgba_pil(transparent_bg=(bg != "solid"), hide_grid=True)
         comp = compose_studio_render(raw, (w, h), bg, self.edBgHex.text(), self.edWatermark.text())
         save_studio_render(comp, p)
-        QMessageBox.information(self, "Готово", f"Рендер сохранён:\n{p}")
+        QMessageBox.information(self, '完成', f"渲染已保存：\n{p}")
 
     def _render_gif(self) -> None:
-        p, _ = QFileDialog.getSaveFileName(self, "Сохранить 360° GIF", "skin_turntable.gif", "Animated GIF (*.gif)")
+        p, _ = QFileDialog.getSaveFileName(self, '保存 360° GIF', "skin_turntable.gif", "Animated GIF (*.gif)")
         if not p:
             return
         w, h = self.cbRes.currentData()
@@ -878,13 +878,13 @@ class RenderStudioDialog(QDialog):
             out_size=(gif_w, gif_h), fps=15.0,
             bg_mode=self.cbBg.currentData(), watermark_text=self.edWatermark.text(),
         )
-        QMessageBox.information(self, "Готово", f"360° GIF сохранён:\n{p}")
+        QMessageBox.information(self, '完成', f"360° GIF 已保存：\n{p}")
 
     def _batch_render(self) -> None:
-        src_d = QFileDialog.getExistingDirectory(self, "Папка с .mdl для пакетного рендера")
+        src_d = QFileDialog.getExistingDirectory(self, '用于批量渲染的 .mdl 文件夹')
         if not src_d:
             return
-        out_d = QFileDialog.getExistingDirectory(self, "Папка для сохранения PNG превью")
+        out_d = QFileDialog.getExistingDirectory(self, '保存 PNG 预览的文件夹')
         if not out_d:
             return
         w, h = self.cbRes.currentData()
@@ -905,7 +905,7 @@ class RenderStudioDialog(QDialog):
                 continue
         if old_mdl is not None:
             self.vp.set_primary_model(old_mdl, preserve_camera=False)
-        QMessageBox.information(self, "Пакетный рендер завершён", f"Создано превью: {cnt} в {out_d}")
+        QMessageBox.information(self, '批量渲染完成', f"已创建预览：{cnt} 在 {out_d}")
 
 
 # ---------------------------------------------------------------------------
@@ -915,7 +915,7 @@ class RenderStudioDialog(QDialog):
 class VpwWizardDialog(QDialog):
     def __init__(self, current_mdl_path: str = "", parent=None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Мастер автоматической генерации v_ / p_ / w_ комплекта CS 1.6")
+        self.setWindowTitle('CS 1.6 v_ / p_ / w_ 套件自动生成向导')
         self.resize(540, 340)
         lay = QVBoxLayout(self)
         form = QFormLayout()
@@ -924,44 +924,44 @@ class VpwWizardDialog(QDialog):
         self.edSrc = QLineEdit(current_mdl_path)
         b1 = QPushButton("..."); b1.clicked.connect(lambda: self._pick(self.edSrc))
         h1.addWidget(self.edSrc, 1); h1.addWidget(b1)
-        form.addRow("Исходная модель (v_):", h1)
+        form.addRow('原始模型 (v_)：', h1)
 
         _stem = Path(current_mdl_path).stem if current_mdl_path else "sparta_weapon"
         if _stem.startswith("v_"):
             _stem = _stem[2:]
         self.edName = QLineEdit(_stem)
-        form.addRow("Базовое имя оружия:", self.edName)
+        form.addRow('武器基础名称：', self.edName)
 
         h2 = QHBoxLayout()
         self.edTpl = QLineEdit()
-        self.edTpl.setPlaceholderText("Авто (эталонный p_*.mdl из Steam CS 1.6)")
+        self.edTpl.setPlaceholderText('自动（Steam CS 1.6 参考 p_*.mdl）')
         b2 = QPushButton("..."); b2.clicked.connect(lambda: self._pick(self.edTpl))
         h2.addWidget(self.edTpl, 1); h2.addWidget(b2)
-        form.addRow("Шаблон скелета p_:", h2)
+        form.addRow('p_ 骨骼模板：', h2)
 
         self.spScale = QDoubleSpinBox(); self.spScale.setRange(0.1, 4.0); self.spScale.setValue(0.85); self.spScale.setSingleStep(0.05)
-        form.addRow("Масштаб p_ / w_:", self.spScale)
+        form.addRow('p_ / w_ 缩放：', self.spScale)
 
         self.spPRed = QSpinBox(); self.spPRed.setRange(0, 80); self.spPRed.setValue(40); self.spPRed.setSuffix("%")
-        form.addRow("Оптимизация poly p_:", self.spPRed)
+        form.addRow('优化 poly p_：', self.spPRed)
 
         self.spWRed = QSpinBox(); self.spWRed.setRange(0, 80); self.spWRed.setValue(50); self.spWRed.setSuffix("%")
-        form.addRow("Оптимизация poly w_:", self.spWRed)
+        form.addRow('优化 poly w_：', self.spWRed)
         lay.addLayout(form)
 
-        btnRun = QPushButton("Сгенерировать комплект v_ + p_ + w_")
+        btnRun = QPushButton('生成 v_ + p_ + w_ 套装')
         btnRun.setProperty("accent", "sparta")
         btnRun.clicked.connect(self._run)
         lay.addWidget(btnRun)
 
     def _pick(self, ed: QLineEdit) -> None:
-        f, _ = QFileDialog.getOpenFileName(self, "Выберите .mdl", ed.text(), "CS 1.6 MDL (*.mdl)")
+        f, _ = QFileDialog.getOpenFileName(self, '选择 .mdl', ed.text(), "CS 1.6 MDL (*.mdl)")
         if f: ed.setText(f)
 
     def _run(self) -> None:
         if not self.edSrc.text().strip():
             return
-        out_d = QFileDialog.getExistingDirectory(self, "Папка для сохранения v_, p_, w_ моделей")
+        out_d = QFileDialog.getExistingDirectory(self, '保存 v_、p_、w_ 模型的文件夹')
         if not out_d:
             return
         try:
@@ -978,14 +978,14 @@ class VpwWizardDialog(QDialog):
             )
             notes = "\n".join(res["notes"])
             QMessageBox.information(
-                self, "Комплект v_/p_/w_ готов!",
-                f"v_: {res['v_mdl']} ({res['v_size']//1024} КБ)\n"
-                f"p_: {res['p_mdl']} ({res['p_size']//1024} КБ, valid={res['p_valid']})\n"
-                f"w_: {res['w_mdl']} ({res['w_size']//1024} КБ, valid={res['w_valid']})\n\n{notes}",
+                self, 'v_/p_/w_ 套件完成！',
+                f"v_: {res['v_mdl']} ({res['v_size']//1024} KB)\np_："
+                f"{res['p_mdl']} ({res['p_size']//1024} KB，valid={res['p_valid']})\n"
+                f"w_: {res['w_mdl']} ({res['w_size']//1024} KB，valid={res['w_valid']})\n\n{notes}",
             )
             self.accept()
         except Exception as exc:
-            QMessageBox.critical(self, "Ошибка генерации", str(exc))
+            QMessageBox.critical(self, '生成错误', str(exc))
 
 
 # ---------------------------------------------------------------------------
@@ -1012,16 +1012,16 @@ class PaletteConverterDialog(QDialog):
         self.src_pil = None
         self.last_quant: dict[str, Any] | None = None
 
-        self.setWindowTitle("Пайплайн текстур — Конвертер палитр GoldSrc (256 цв.) и *T.mdl")
+        self.setWindowTitle('贴图流水线 — GoldSrc 调色板转换器（256 色）和 *T.mdl')
         self.resize(940, 660)
         root_lay = QVBoxLayout(self)
 
         # Top source bar
         top = QHBoxLayout()
-        btnLoadImg = QPushButton("Открыть изображение (PNG / BMP / TGA / JPG)...")
+        btnLoadImg = QPushButton('打开图片（PNG / BMP / TGA / JPG）...')
         btnLoadImg.setProperty("accent", "sparta")
         btnLoadImg.clicked.connect(self._load_file)
-        btnFromMdl = QPushButton("Взять текстуру из открытой 3D-модели")
+        btnFromMdl = QPushButton('从已打开的 3D 模型获取贴图')
         btnFromMdl.clicked.connect(self._load_from_active_mdl)
         self.cbMdlSlot = QComboBox()
         if active_mdl and active_mdl.textures:
@@ -1039,19 +1039,19 @@ class PaletteConverterDialog(QDialog):
         mid = QHBoxLayout()
 
         # Left controls
-        ctrl_gb = QGroupBox("Параметры квантования GoldSrc")
+        ctrl_gb = QGroupBox('GoldSrc 量化参数')
         cf = QFormLayout(ctrl_gb)
         self.cbMethod = QComboBox()
-        self.cbMethod.addItem("Median Cut (точный баланс)", "mediancut")
-        self.cbMethod.addItem("Fast Octree (резкие детали)", "octree")
-        self.cbMethod.addItem("Max Coverage (насыщенные цвета)", "maxcoverage")
+        self.cbMethod.addItem('Median Cut（精确平衡）', "mediancut")
+        self.cbMethod.addItem('Fast Octree（锐利细节）', "octree")
+        self.cbMethod.addItem('Max Coverage（饱和色彩）', "maxcoverage")
         self.cbMethod.currentIndexChanged.connect(self._recompute)
-        cf.addRow("Алгоритм палитры:", self.cbMethod)
+        cf.addRow('调色板算法：', self.cbMethod)
 
         self.cbDither = QComboBox()
-        self.cbDither.addItem("Без дизеринга (чистые цвета)", "none")
-        self.cbDither.addItem("Floyd-Steinberg (мягкие градиенты)", "floyd")
-        self.cbDither.addItem("Ordered Bayer 4×4 (ретро GoldSrc)", "bayer4")
+        self.cbDither.addItem('无抖动（纯净颜色）', "none")
+        self.cbDither.addItem('Floyd-Steinberg（柔和渐变）', "floyd")
+        self.cbDither.addItem('Ordered Bayer 4×4（复古 GoldSrc）', "bayer4")
         self.cbDither.currentIndexChanged.connect(self._recompute)
         cf.addRow("Dithering:", self.cbDither)
 
@@ -1059,29 +1059,29 @@ class PaletteConverterDialog(QDialog):
         for d in (512, 384, 256, 128):
             self.cbMaxDim.addItem(f"≤ {d}×{d} px", d)
         self.cbMaxDim.currentIndexChanged.connect(self._recompute)
-        cf.addRow("Макс. размер:", self.cbMaxDim)
+        cf.addRow('最大尺寸：', self.cbMaxDim)
 
         self.spBright = QDoubleSpinBox(); self.spBright.setRange(0.4, 1.8); self.spBright.setSingleStep(0.05); self.spBright.setValue(1.0)
         self.spBright.valueChanged.connect(self._recompute)
         self.spContr = QDoubleSpinBox(); self.spContr.setRange(0.4, 2.0); self.spContr.setSingleStep(0.05); self.spContr.setValue(1.0)
         self.spContr.valueChanged.connect(self._recompute)
-        cf.addRow("Яркость:", self.spBright); cf.addRow("Контраст:", self.spContr)
+        cf.addRow('亮度：', self.spBright); cf.addRow('对比度：', self.spContr)
 
-        self.chkAlign8 = QCheckBox("Выровнять размер кратно 8 px"); self.chkAlign8.setChecked(True)
+        self.chkAlign8 = QCheckBox('将尺寸对齐为 8 px 的倍数'); self.chkAlign8.setChecked(True)
         self.chkAlign8.toggled.connect(self._recompute)
-        self.chkMasked = QCheckBox("Прозрачность MASKED ({ — индекс 255 синий)")
+        self.chkMasked = QCheckBox('MASKED 透明度（{ — 索引 255 蓝色）')
         self.chkMasked.toggled.connect(self._recompute)
         cf.addRow(self.chkAlign8); cf.addRow(self.chkMasked)
 
-        self.lblMetrics = QLabel("Загрузите изображение или выберите текстуру модели.")
+        self.lblMetrics = QLabel('加载图片或选择模型贴图。')
         self.lblMetrics.setWordWrap(True)
         self.lblMetrics.setStyleSheet("color: #F6C453; font-weight: 600;")
         cf.addRow(self.lblMetrics)
 
-        btnSaveBmp = QPushButton("Сохранить 8-bit GoldSrc BMP...")
+        btnSaveBmp = QPushButton('保存 8-bit GoldSrc BMP...')
         btnSaveBmp.setProperty("accent", "ok")
         btnSaveBmp.clicked.connect(self._save_bmp)
-        btnApplyMdl = QPushButton("Применить в выбранный слот 3D-модели")
+        btnApplyMdl = QPushButton('应用到所选 3D 模型槽位')
         btnApplyMdl.setProperty("accent", "sparta")
         btnApplyMdl.clicked.connect(self._apply_to_mdl)
         if not active_mdl or not active_mdl.textures:
@@ -1090,19 +1090,19 @@ class PaletteConverterDialog(QDialog):
         mid.addWidget(ctrl_gb, 0)
 
         # Right preview grid (Before / After / Palette 16x16 / Gradient ramp)
-        prev_gb = QGroupBox("Предпросмотр До / После, палитра 256 цветов и градиенты")
+        prev_gb = QGroupBox('之前/之后预览、256 色调色板和渐变')
         pv = QVBoxLayout(prev_gb)
         row_ba = QHBoxLayout()
-        self.lblBefore = QLabel("Оригинал"); self.lblBefore.setAlignment(Qt.AlignmentFlag.AlignCenter); self.lblBefore.setMinimumSize(210, 210); self.lblBefore.setStyleSheet("border:1px solid #2A303C; background:#0D1014;")
-        self.lblAfter = QLabel("GoldSrc 256 цв."); self.lblAfter.setAlignment(Qt.AlignmentFlag.AlignCenter); self.lblAfter.setMinimumSize(210, 210); self.lblAfter.setStyleSheet("border:1px solid #2A303C; background:#0D1014;")
+        self.lblBefore = QLabel('原始'); self.lblBefore.setAlignment(Qt.AlignmentFlag.AlignCenter); self.lblBefore.setMinimumSize(210, 210); self.lblBefore.setStyleSheet("border:1px solid #2A303C; background:#0D1014;")
+        self.lblAfter = QLabel('GoldSrc 256 色'); self.lblAfter.setAlignment(Qt.AlignmentFlag.AlignCenter); self.lblAfter.setMinimumSize(210, 210); self.lblAfter.setStyleSheet("border:1px solid #2A303C; background:#0D1014;")
         row_ba.addWidget(self.lblBefore, 1); row_ba.addWidget(self.lblAfter, 1)
         pv.addLayout(row_ba)
 
         row_pg = QHBoxLayout()
-        self.lblPalette = QLabel("Палитра 16×16"); self.lblPalette.setAlignment(Qt.AlignmentFlag.AlignCenter); self.lblPalette.setFixedSize(196, 196); self.lblPalette.setStyleSheet("border:1px solid #2A303C; background:#0D1014;")
+        self.lblPalette = QLabel('调色板 16×16'); self.lblPalette.setAlignment(Qt.AlignmentFlag.AlignCenter); self.lblPalette.setFixedSize(196, 196); self.lblPalette.setStyleSheet("border:1px solid #2A303C; background:#0D1014;")
         grad_col = QVBoxLayout()
-        grad_col.addWidget(QLabel("Тест градиентов через 256-цветную палитру (проверка бандинга / dithering):"))
-        self.lblGradient = QLabel("Градиент"); self.lblGradient.setAlignment(Qt.AlignmentFlag.AlignCenter); self.lblGradient.setMinimumSize(260, 64); self.lblGradient.setStyleSheet("border:1px solid #2A303C; background:#0D1014;")
+        grad_col.addWidget(QLabel('通过 256 色调色板测试渐变（检查色带 / dithering）：'))
+        self.lblGradient = QLabel('渐变'); self.lblGradient.setAlignment(Qt.AlignmentFlag.AlignCenter); self.lblGradient.setMinimumSize(260, 64); self.lblGradient.setStyleSheet("border:1px solid #2A303C; background:#0D1014;")
         grad_col.addWidget(self.lblGradient)
         grad_col.addStretch(1)
         row_pg.addWidget(self.lblPalette); row_pg.addLayout(grad_col, 1)
@@ -1111,15 +1111,15 @@ class PaletteConverterDialog(QDialog):
         root_lay.addLayout(mid, 1)
 
         # Bottom block: *T.mdl Repair / Split / Embed
-        t_gb = QGroupBox("Сохранение и починка *T.mdl (внешние текстуры GoldSrc / WAD-пайплайн)")
+        t_gb = QGroupBox('保存并修复 *T.mdl（GoldSrc 外部贴图 / WAD 流程）')
         tv = QVBoxLayout(t_gb)
-        self.lblTStatus = QLabel("Откройте .mdl в главном окне или выберите файл для диагностики *T.mdl.")
+        self.lblTStatus = QLabel('在主窗口打开 .mdl，或选择文件诊断 *T.mdl。')
         self.lblTStatus.setWordWrap(True)
         tv.addWidget(self.lblTStatus)
         tb = QHBoxLayout()
-        btnCheckT = QPushButton("Проверить *T.mdl..."); btnCheckT.clicked.connect(self._check_t_mdl)
-        btnEmbedT = QPushButton("Починить: вшить *T.mdl внутрь основного .mdl"); btnEmbedT.setProperty("accent", "ok"); btnEmbedT.clicked.connect(self._embed_t_mdl)
-        btnSplitT = QPushButton("Разделить: вынести текстуры в внешний *T.mdl"); btnSplitT.clicked.connect(self._split_t_mdl)
+        btnCheckT = QPushButton('检查 *T.mdl...'); btnCheckT.clicked.connect(self._check_t_mdl)
+        btnEmbedT = QPushButton('修复：将 *T.mdl 嵌入主 .mdl 内部'); btnEmbedT.setProperty("accent", "ok"); btnEmbedT.clicked.connect(self._embed_t_mdl)
+        btnSplitT = QPushButton('拆分：将贴图移至外部 *T.mdl'); btnSplitT.clicked.connect(self._split_t_mdl)
         tb.addWidget(btnCheckT); tb.addWidget(btnEmbedT); tb.addWidget(btnSplitT)
         tv.addLayout(tb)
         root_lay.addWidget(t_gb)
@@ -1132,7 +1132,7 @@ class PaletteConverterDialog(QDialog):
 
     def _load_file(self) -> None:
         from PIL import Image
-        f, _ = QFileDialog.getOpenFileName(self, "Выберите изображение", "", "Изображения (*.png *.bmp *.tga *.jpg *.jpeg *.webp)")
+        f, _ = QFileDialog.getOpenFileName(self, '选择图像', "", '图像 (*.png *.bmp *.tga *.jpg *.jpeg *.webp)')
         if not f:
             return
         with Image.open(f) as im:
@@ -1171,18 +1171,18 @@ class PaletteConverterDialog(QDialog):
         self.lblPalette.setPixmap(_pil_to_qpixmap(q["pil_palette"], 192, 192))
         self.lblGradient.setPixmap(_pil_to_qpixmap(q["pil_gradient"], 360, 62))
         self.lblMetrics.setText(
-            f"Размер: {q['width']}×{q['height']} px | Уникальных цветов: {q['unique_colors']}/256\n"
-            f"Качество: PSNR = {q['psnr_db']} дБ | MAE = {q['mae']} (меньше — точнее)"
+            f"大小：{q['width']}×{q['height']} px | 唯一颜色数：{q['unique_colors']}/256\n质量：PSNR = "
+            f"{q['psnr_db']} dB | MAE = {q['mae']} （越小越精确）"
         )
 
     def _save_bmp(self) -> None:
         if not self.last_quant:
             return
-        p, _ = QFileDialog.getSaveFileName(self, "Сохранить 8-bit GoldSrc BMP", "texture_goldsrc.bmp", "8-bit GoldSrc BMP (*.bmp)")
+        p, _ = QFileDialog.getSaveFileName(self, '保存 8-bit GoldSrc BMP', "texture_goldsrc.bmp", "8-bit GoldSrc BMP (*.bmp)")
         if not p:
             return
         save_goldsrc_8bit_bmp(self.last_quant, p)
-        QMessageBox.information(self, "Сохранено", f"8-битная GoldSrc текстура сохранена:\n{p}")
+        QMessageBox.information(self, '已保存', f"8 位 GoldSrc 贴图已保存：\n{p}")
 
     def _apply_to_mdl(self) -> None:
         if not self.active_mdl or self.src_pil is None:
@@ -1204,10 +1204,10 @@ class PaletteConverterDialog(QDialog):
         new_fl = (tex.flags | STUDIO_NF_MASKED) if self.chkMasked.isChecked() else (tex.flags & ~STUDIO_NF_MASKED)
         patch_mdl_binary(self.active_mdl, out, {idx: {"indices": q["indices"], "palette": q["palette"], "flags": new_fl}}, create_backup=False)
         self.mdlUpdated.emit(str(out))
-        QMessageBox.information(self, "Применено", f"Текстура #{idx} ({tex.name}) обновлена в 3D-модели (PSNR={q['psnr_db']} дБ).")
+        QMessageBox.information(self, '已应用', f"贴图 #{idx} ({tex.name}) 已在 3D 模型中更新（PSNR={q['psnr_db']} dB）。")
 
     def _check_t_mdl(self) -> None:
-        f, _ = QFileDialog.getOpenFileName(self, "Выберите .mdl для проверки *T.mdl", str(self.active_mdl.path.parent) if self.active_mdl else "", "CS 1.6 MDL (*.mdl)")
+        f, _ = QFileDialog.getOpenFileName(self, '选择要检查 *T.mdl 的 .mdl', str(self.active_mdl.path.parent) if self.active_mdl else "", "CS 1.6 MDL (*.mdl)")
         if not f:
             return
         st = inspect_t_mdl_status(f)
@@ -1216,41 +1216,41 @@ class PaletteConverterDialog(QDialog):
     def _embed_t_mdl(self) -> None:
         src = str(self.active_mdl.path) if self.active_mdl else ""
         if not src:
-            src, _ = QFileDialog.getOpenFileName(self, "Выберите основной .mdl (с внешним *T.mdl)", "", "CS 1.6 MDL (*.mdl)")
+            src, _ = QFileDialog.getOpenFileName(self, '选择主 .mdl（带外部 *T.mdl）', "", "CS 1.6 MDL (*.mdl)")
         if not src:
             return
         t_expl = None
         st = inspect_t_mdl_status(src)
         if st.get("mode") == "broken_missing_t":
-            t_expl, _ = QFileDialog.getOpenFileName(self, "Укажите файл *T.mdl вручную", str(Path(src).parent), "CS 1.6 Texture MDL (*T.mdl *.mdl)")
+            t_expl, _ = QFileDialog.getOpenFileName(self, '手动指定 *T.mdl 文件', str(Path(src).parent), "CS 1.6 Texture MDL (*T.mdl *.mdl)")
             if not t_expl:
                 return
-        out, _ = QFileDialog.getSaveFileName(self, "Сохранить починенный единый .mdl", f"{Path(src).stem}_fixed.mdl", "CS 1.6 MDL (*.mdl)")
+        out, _ = QFileDialog.getSaveFileName(self, '保存修复后的单一 .mdl', f"{Path(src).stem}_fixed.mdl", "CS 1.6 MDL (*.mdl)")
         if not out:
             return
         try:
             res = embed_t_mdl_into_main(src, out, explicit_t_mdl=t_expl)
             self.lblTStatus.setText(res["note"])
             self.mdlUpdated.emit(res["mdl_path"])
-            QMessageBox.information(self, "Готово", f"{res['note']}\nФайл: {res['mdl_path']}")
+            QMessageBox.information(self, '完成', f"{res['note']}\n文件： {res['mdl_path']}")
         except Exception as exc:
-            QMessageBox.critical(self, "Ошибка *T.mdl", str(exc))
+            QMessageBox.critical(self, '*T.mdl 错误', str(exc))
 
     def _split_t_mdl(self) -> None:
         src = str(self.active_mdl.path) if self.active_mdl else ""
         if not src:
-            src, _ = QFileDialog.getOpenFileName(self, "Выберите .mdl для разделения на .mdl + *T.mdl", "", "CS 1.6 MDL (*.mdl)")
+            src, _ = QFileDialog.getOpenFileName(self, '选择要拆分为 .mdl + *T.mdl 的 .mdl', "", "CS 1.6 MDL (*.mdl)")
         if not src:
             return
-        out, _ = QFileDialog.getSaveFileName(self, "Сохранить основной .mdl (рядом создастся *T.mdl)", f"{Path(src).stem}_split.mdl", "CS 1.6 MDL (*.mdl)")
+        out, _ = QFileDialog.getSaveFileName(self, '保存主 .mdl（旁边将生成 *T.mdl）', f"{Path(src).stem}_split.mdl", "CS 1.6 MDL (*.mdl)")
         if not out:
             return
         try:
             res = split_mdl_to_t_mdl(src, out)
-            self.lblTStatus.setText(f"Создана пара: {Path(res['main_mdl']).name} ({res['main_size']//1024} КБ) + {Path(res['t_mdl']).name} ({res['t_size']//1024} КБ)")
-            QMessageBox.information(self, "Готово", f"Основной файл: {res['main_mdl']}\nВнешние текстуры: {res['t_mdl']} ({res['textures']} шт.)")
+            self.lblTStatus.setText(f"已创建配对： {Path(res['main_mdl']).name} ({res['main_size']//1024} KB) + {Path(res['t_mdl']).name} ({res['t_size']//1024} KB)")
+            QMessageBox.information(self, '完成', f"主文件：{res['main_mdl']}\n外部贴图：{res['t_mdl']} ({res['textures']} 个）")
         except Exception as exc:
-            QMessageBox.critical(self, "Ошибка разделения *T.mdl", str(exc))
+            QMessageBox.critical(self, '*T.mdl 拆分错误', str(exc))
 
 
 # ---------------------------------------------------------------------------
@@ -1269,25 +1269,25 @@ class WadManagerDialog(QDialog):
         self.filtered_indices: list[int] = []
         self.current_wad_path: Path | None = None
 
-        self.setWindowTitle("WAD3-менеджер CS 1.6 / GoldSrc (Просмотр, Распаковка, Сборка, Привязка к MDL)")
+        self.setWindowTitle('CS 1.6 / GoldSrc WAD3 管理器（查看、解包、打包、绑定到 MDL）')
         self.resize(960, 640)
         lay = QVBoxLayout(self)
 
         # Top toolbar
         top = QHBoxLayout()
-        bOpen = QPushButton("Открыть .wad..."); bOpen.setProperty("accent", "sparta"); bOpen.clicked.connect(self._open_wad)
-        bNew = QPushButton("Новый WAD"); bNew.clicked.connect(self._new_wad)
-        bAddImg = QPushButton("+ Добавить PNG/BMP/TGA в WAD..."); bAddImg.clicked.connect(self._add_images)
-        bDel = QPushButton("Удалить выбранную"); bDel.clicked.connect(self._del_selected)
-        bSaveWad = QPushButton("Сохранить .wad..."); bSaveWad.setProperty("accent", "ok"); bSaveWad.clicked.connect(self._save_wad)
+        bOpen = QPushButton('打开 .wad...'); bOpen.setProperty("accent", "sparta"); bOpen.clicked.connect(self._open_wad)
+        bNew = QPushButton('新建 WAD'); bNew.clicked.connect(self._new_wad)
+        bAddImg = QPushButton('+ 向 WAD 添加 PNG/BMP/TGA...'); bAddImg.clicked.connect(self._add_images)
+        bDel = QPushButton('删除所选'); bDel.clicked.connect(self._del_selected)
+        bSaveWad = QPushButton('保存 .wad...'); bSaveWad.setProperty("accent", "ok"); bSaveWad.clicked.connect(self._save_wad)
         top.addWidget(bOpen); top.addWidget(bNew); top.addWidget(bAddImg); top.addWidget(bDel); top.addWidget(bSaveWad)
         lay.addLayout(top)
 
         # Search + info
         sr = QHBoxLayout()
-        self.edSearch = QLineEdit(); self.edSearch.setPlaceholderText("Поиск текстуры в WAD по имени...")
+        self.edSearch = QLineEdit(); self.edSearch.setPlaceholderText('按名称在 WAD 中搜索贴图...')
         self.edSearch.textChanged.connect(self._refresh_list)
-        self.lblWadInfo = QLabel("Откройте любой .wad (например cstrike.wad, halflife.wad) или создайте новый.")
+        self.lblWadInfo = QLabel('打开任意 .wad（例如 cstrike.wad、halflife.wad），或新建一个。')
         sr.addWidget(self.edSearch, 1); sr.addWidget(self.lblWadInfo, 1)
         lay.addLayout(sr)
 
@@ -1298,7 +1298,7 @@ class WadManagerDialog(QDialog):
         body.addWidget(self.listWad, 1)
 
         right = QVBoxLayout()
-        self.lblPreview = QLabel("Превью текстуры")
+        self.lblPreview = QLabel('贴图预览')
         self.lblPreview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lblPreview.setMinimumSize(300, 260)
         self.lblPreview.setStyleSheet("border:1px solid #2A303C; background:#0D1014;")
@@ -1309,22 +1309,22 @@ class WadManagerDialog(QDialog):
         right.addWidget(self.lblTexDetail)
 
         # Extract group
-        gb_ex = QGroupBox("Распаковка текстур из WAD")
+        gb_ex = QGroupBox('从 WAD 解包贴图')
         ef = QFormLayout(gb_ex)
         self.cbExFmt = QComboBox()
         self.cbExFmt.addItem("8-bit GoldSrc BMP (.bmp)", "bmp")
         self.cbExFmt.addItem("PNG RGBA (.png)", "png")
         self.cbExFmt.addItem("TGA (.tga)", "tga")
-        ef.addRow("Формат:", self.cbExFmt)
+        ef.addRow('格式：', self.cbExFmt)
         eh = QHBoxLayout()
-        bExOne = QPushButton("Распаковать выбранную..."); bExOne.clicked.connect(lambda: self._extract(False))
-        bExAll = QPushButton("Распаковать ВСЕ..."); bExAll.clicked.connect(lambda: self._extract(True))
+        bExOne = QPushButton('解包所选...'); bExOne.clicked.connect(lambda: self._extract(False))
+        bExAll = QPushButton('解包全部...'); bExAll.clicked.connect(lambda: self._extract(True))
         eh.addWidget(bExOne); eh.addWidget(bExAll)
         ef.addRow(eh)
         right.addWidget(gb_ex)
 
         # Bind directly to open 3D model
-        gb_bind = QGroupBox("Привязать текстуру из WAD к открытой 3D-модели (.mdl)")
+        gb_bind = QGroupBox('将 WAD 中的贴图绑定到打开的 3D 模型（.mdl）')
         bf = QFormLayout(gb_bind)
         self.cbTargetSlot = QComboBox()
         if active_mdl and active_mdl.textures:
@@ -1333,12 +1333,12 @@ class WadManagerDialog(QDialog):
             if 0 <= selected_tex_idx < len(active_mdl.textures):
                 self.cbTargetSlot.setCurrentIndex(selected_tex_idx)
         self.cbBindDither = QComboBox()
-        self.cbBindDither.addItem("Без дизеринга", "none")
+        self.cbBindDither.addItem('无抖动', "none")
         self.cbBindDither.addItem("Floyd-Steinberg", "floyd")
         self.cbBindDither.addItem("Bayer 4×4", "bayer4")
-        bf.addRow("Слот модели:", self.cbTargetSlot)
+        bf.addRow('模型槽位：', self.cbTargetSlot)
         bf.addRow("Dithering:", self.cbBindDither)
-        bBind = QPushButton("Привязать выбранную WAD-текстуру к 3D-модели!")
+        bBind = QPushButton('将所选 WAD 贴图绑定到 3D 模型！')
         bBind.setProperty("accent", "sparta")
         bBind.clicked.connect(self._bind_to_mdl)
         if not active_mdl or not active_mdl.textures:
@@ -1366,7 +1366,7 @@ class WadManagerDialog(QDialog):
             cm = discover_tools().get("cs16_models")
             if cm:
                 start_dir = str(Path(cm).parent)
-        f, _ = QFileDialog.getOpenFileName(self, "Открыть GoldSrc WAD3", start_dir, "GoldSrc WAD3 (*.wad)")
+        f, _ = QFileDialog.getOpenFileName(self, '打开 GoldSrc WAD3', start_dir, "GoldSrc WAD3 (*.wad)")
         if f:
             self._load_wad_path(Path(f))
 
@@ -1374,15 +1374,15 @@ class WadManagerDialog(QDialog):
         try:
             self.entries = parse_wad3(p)
             self.current_wad_path = p
-            self.lblWadInfo.setText(f"{p.name}: {len(self.entries)} текстур ({p.stat().st_size / 1024:.1f} КБ)")
+            self.lblWadInfo.setText(f"{p.name}: {len(self.entries)} 张贴图（{p.stat().st_size / 1024:.1f} KB)")
             self._refresh_list()
         except Exception as exc:
-            QMessageBox.critical(self, "Ошибка открытия WAD", str(exc))
+            QMessageBox.critical(self, '打开 WAD 出错', str(exc))
 
     def _new_wad(self) -> None:
         self.entries = []
         self.current_wad_path = None
-        self.lblWadInfo.setText("Новый пустой WAD3 — добавьте изображения PNG/BMP/TGA.")
+        self.lblWadInfo.setText('新的空 WAD3 — 添加 PNG/BMP/TGA 图像。')
         self._refresh_list()
 
     def _refresh_list(self) -> None:
@@ -1414,7 +1414,7 @@ class WadManagerDialog(QDialog):
         self.lblTexDetail.setText(f"{e.name} | {e.width}×{e.height} px | {e.type_label} | Masked={e.is_masked}")
 
     def _add_images(self) -> None:
-        files, _ = QFileDialog.getOpenFileNames(self, "Добавить текстуры в WAD3", "", "Изображения (*.png *.bmp *.tga *.jpg *.jpeg)")
+        files, _ = QFileDialog.getOpenFileNames(self, '将贴图添加到 WAD3', "", '图片 (*.png *.bmp *.tga *.jpg *.jpeg)')
         if not files:
             return
         added = 0
@@ -1423,32 +1423,32 @@ class WadManagerDialog(QDialog):
                 self.entries.append(image_to_wad3_entry(f))
                 added += 1
             except Exception as exc:
-                QMessageBox.warning(self, "Пропущен файл", f"{Path(f).name}: {exc}")
-        self.lblWadInfo.setText(f"Текстур в WAD: {len(self.entries)} (+{added})")
+                QMessageBox.warning(self, '已跳过文件', f"{Path(f).name}: {exc}")
+        self.lblWadInfo.setText(f"WAD 中的贴图： {len(self.entries)} (+{added})")
         self._refresh_list()
 
     def _del_selected(self) -> None:
         row = self.listWad.currentRow()
         if 0 <= row < len(self.filtered_indices):
             self.entries.pop(self.filtered_indices[row])
-            self.lblWadInfo.setText(f"Текстур в WAD: {len(self.entries)}")
+            self.lblWadInfo.setText(f"WAD 中的贴图： {len(self.entries)}")
             self._refresh_list()
 
     def _save_wad(self) -> None:
         if not self.entries:
-            QMessageBox.warning(self, "Пустой WAD", "Добавьте хотя бы одну текстуру.")
+            QMessageBox.warning(self, '空 WAD', '至少添加一个贴图。')
             return
-        p, _ = QFileDialog.getSaveFileName(self, "Сохранить GoldSrc WAD3", "sparta_custom.wad", "GoldSrc WAD3 (*.wad)")
+        p, _ = QFileDialog.getSaveFileName(self, '保存 GoldSrc WAD3', "sparta_custom.wad", "GoldSrc WAD3 (*.wad)")
         if not p:
             return
         res = build_wad3(self.entries, p)
         self.current_wad_path = Path(p)
-        QMessageBox.information(self, "WAD3 собран", f"Сохранено текстур: {res['count']} (с 4 мип-уровнями)\nФайл: {res['wad_path']} ({res['size']//1024} КБ)")
+        QMessageBox.information(self, 'WAD3 已组装', f"已保存贴图：{res['count']}（带 4 个 mip 级别）\n文件：{res['wad_path']} ({res['size']//1024} KB)")
 
     def _extract(self, all_items: bool) -> None:
         if not self.entries:
             return
-        d = QFileDialog.getExistingDirectory(self, "Папка для распаковки текстур WAD")
+        d = QFileDialog.getExistingDirectory(self, 'WAD 贴图解包文件夹')
         if not d:
             return
         fmt = self.cbExFmt.currentData()
@@ -1464,7 +1464,7 @@ class WadManagerDialog(QDialog):
                 Image.fromarray(e.to_rgba_array(), mode="RGBA").save(out_f, format="TGA")
             else:
                 Image.fromarray(e.to_rgba_array(), mode="RGBA").save(out_f, format="PNG")
-        QMessageBox.information(self, "Распаковано", f"Экспортировано текстур: {len(items)} в\n{d}")
+        QMessageBox.information(self, '已解包', f"已导出贴图： {len(items)} 在\n{d}")
 
     def _bind_to_mdl(self) -> None:
         e = self._current_entry()
@@ -1477,8 +1477,8 @@ class WadManagerDialog(QDialog):
         res = apply_wad_entry_to_mdl(self.active_mdl.path, out, int(idx), e, dither=self.cbBindDither.currentData())
         self.mdlUpdated.emit(res["mdl_path"])
         QMessageBox.information(
-            self, "Текстура привязана!",
-            f"WAD-текстура «{res['wad_texture']}» применена к слоту #{res['tex_index']} ({res['tex_name']}, {res['size']}) в 3D-модели!",
+            self, '贴图已绑定！',
+            f"WAD 贴图「{res['wad_texture']}» 已应用到槽位 #{res['tex_index']} ({res['tex_name']}, {res['size']}) 在 3D 模型中！",
         )
 
 
@@ -1547,7 +1547,7 @@ class SprManagerDialog(QDialog):
         self._last_spr_name = "sparta_maps.spr"
         self.setAcceptDrops(True)
 
-        self.setWindowTitle("SPARTA Sprite Studio PRO — Простой редактор спрайтов CS 1.6 (.spr)")
+        self.setWindowTitle('SPARTA Sprite Studio PRO — CS 1.6 简洁精灵图编辑器 (.spr)')
         self.resize(1160, 735)
         lay = QVBoxLayout(self)
         lay.setSpacing(6)
@@ -1566,12 +1566,12 @@ class SprManagerDialog(QDialog):
             self._preset_btns[pkey] = bp
             preset_bar.addWidget(bp)
         b360Top = QPushButton("📸 3D → 360°")
-        b360Top.setToolTip("Снять открытую 3D-модель в вращающийся 360° спрайт CS 1.6 на прозрачном фоне!")
+        b360Top.setToolTip('将打开的 3D 模型拍成 CS 1.6 透明背景 360° 旋转精灵图！')
         b360Top.setMinimumHeight(32)
         b360Top.clicked.connect(self._capture_3d_turntable_sprite)
         preset_bar.addWidget(b360Top)
-        bHudGen = QPushButton("🔫 HUD из 3D")
-        bHudGen.setToolTip("Создать готовый HUD-спрайт 640hud_*.spr + weapon_*.txt из открытой 3D-модели оружия")
+        bHudGen = QPushButton('🔫 从 3D 生成 HUD')
+        bHudGen.setToolTip('从已打开的 3D 武器模型创建成品 HUD 精灵图 640hud_*.spr + weapon_*.txt')
         bHudGen.setMinimumHeight(32)
         bHudGen.clicked.connect(self._gen_hud_from_3d)
         preset_bar.addWidget(bHudGen)
@@ -1596,25 +1596,25 @@ class SprManagerDialog(QDialog):
         prev_ctl = QHBoxLayout()
         self.cbPrevBg = QComboBox()
         for bk, blbl in [
-            ("checker", "Фон: Шахматка"),
-            ("dust2", "Фон: Карта de_dust2"),
-            ("dark_tunnel", "Фон: Тёмный тоннель"),
-            ("cs_hud", "Фон: Экран CS 1.6"),
+            ("checker", '背景：棋盘格'),
+            ("dust2", '背景：地图 de_dust2'),
+            ("dark_tunnel", '背景：黑暗隧道'),
+            ("cs_hud", '背景：CS 1.6 画面'),
         ]:
             self.cbPrevBg.addItem(blbl, bk)
         self.cbPrevBg.currentIndexChanged.connect(lambda: self._render_preview())
 
         self.cbPrevZoom = QComboBox()
-        for zv, zlbl in [(0.0, "Масштаб: Авто"), (1.0, "1× (оригинал)"), (2.0, "2×"), (3.0, "3×")]:
+        for zv, zlbl in [(0.0, '缩放：自动'), (1.0, '1×（原版）'), (2.0, "2×"), (3.0, "3×")]:
             self.cbPrevZoom.addItem(zlbl, zv)
         self.cbPrevZoom.currentIndexChanged.connect(lambda: self._render_preview())
 
-        self.chkSim256 = QCheckBox("256 цв. CS 1.6")
-        self.chkSim256.setToolTip("Показать точную симуляцию 256-цветной палитры и прозрачности GoldSrc")
+        self.chkSim256 = QCheckBox('256 色 CS 1.6')
+        self.chkSim256.setToolTip('显示 GoldSrc 256 色调色板和透明度的精确模拟')
         self.chkSim256.toggled.connect(lambda: self._render_preview())
 
-        self.chkShowOrigin = QCheckBox("🎯 Привязка")
-        self.chkShowOrigin.setToolTip("Показать точку привязки (Origin) спрайта на превью (центр / низ над головой / верх)")
+        self.chkShowOrigin = QCheckBox('🎯 绑定')
+        self.chkShowOrigin.setToolTip('在预览上显示精灵图锚点 (Origin)（中心 / 头顶下方 / 顶部）')
         self.chkShowOrigin.toggled.connect(lambda: self._render_preview())
 
         prev_ctl.addWidget(self.cbPrevBg)
@@ -1625,8 +1625,7 @@ class SprManagerDialog(QDialog):
         left_col.addLayout(prev_ctl)
 
         self.lblSprPreview = _InteractiveSpriteLabel(
-            "Перетащите сюда фото карт (PNG/JPG/GIF), Sprite Sheet, видео MP4 или .spr\n"
-            "или нажмите «➕ Фото / GIF / .spr» / «📸 3D → 360°»!"
+            '将地图图片（PNG/JPG/GIF）、Sprite Sheet、MP4 视频或 .spr 拖到此处\n或点击「➕ 图片 / GIF / .spr」/「📸 3D → 360°」！'
         )
         self.lblSprPreview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lblSprPreview.setMinimumSize(460, 320)
@@ -1638,7 +1637,7 @@ class SprManagerDialog(QDialog):
 
         # Playback controls
         play_row = QHBoxLayout()
-        self.btnPlay = QPushButton("▶ Играть")
+        self.btnPlay = QPushButton('▶ 播放')
         self.btnPlay.clicked.connect(self._toggle_play)
         bPrev = QPushButton("◀")
         bPrev.setMaximumWidth(34)
@@ -1648,7 +1647,7 @@ class SprManagerDialog(QDialog):
         bNext.clicked.connect(lambda: self._step(1))
         self.spFps = QSpinBox(); self.spFps.setRange(1, 30); self.spFps.setValue(10); self.spFps.setSuffix(" FPS")
         self.spFps.valueChanged.connect(self._update_timer_fps)
-        self.lblSprInfo = QLabel("Кадров: 0")
+        self.lblSprInfo = QLabel('帧数：0')
         self.lblSprInfo.setStyleSheet("color: #F6C453; font-weight: 600;")
         play_row.addWidget(self.btnPlay)
         play_row.addWidget(bPrev)
@@ -1674,31 +1673,31 @@ class SprManagerDialog(QDialog):
 
         # Frame management bar
         f_bar = QHBoxLayout()
-        bAddFiles = QPushButton("➕ Фото / GIF / .spr")
+        bAddFiles = QPushButton('➕ 照片 / GIF / .spr')
         bAddFiles.setProperty("accent", "sparta")
-        bAddFiles.setToolTip("Добавить 1 или сразу 20+ фото карт, PNG-иконок, Sprite Sheet, GIF или кадры из .spr")
+        bAddFiles.setToolTip('添加 1 张或一次添加 20+ 张地图照片、PNG 图标、Sprite Sheet、GIF 或 .spr 帧')
         bAddFiles.clicked.connect(self._add_build_images)
-        bAddFolder = QPushButton("📂 Папка карт")
-        bAddFolder.setToolTip("Загрузить сразу всю папку со скриншотами карт (de_dust2.jpg, de_inferno.png, ...)")
+        bAddFolder = QPushButton('📂 地图文件夹')
+        bAddFolder.setToolTip('一次加载整个地图截图文件夹（de_dust2.jpg、de_inferno.png、...）')
         bAddFolder.clicked.connect(self._add_folder_images)
-        bImportVid = QPushButton("🎞 Видео → .spr")
-        bImportVid.setToolTip("Извлечь 8–24 кадра из короткого видео (MP4 / WMV / AVI / WebM / GIF) прямо в спрайт!")
+        bImportVid = QPushButton('🎞 视频 → .spr')
+        bImportVid.setToolTip('直接从短视频（MP4 / WMV / AVI / WebM / GIF）提取 8–24 帧做成精灵图！')
         bImportVid.clicked.connect(self._import_video_to_sprite)
-        bRepFrame = QPushButton("🔄 Заменить")
+        bRepFrame = QPushButton('🔄 替换')
         bRepFrame.clicked.connect(self._replace_current_frame)
         bMoveL = QPushButton("◀")
         bMoveL.setMaximumWidth(28)
-        bMoveL.setToolTip("Переместить кадр влево")
+        bMoveL.setToolTip('将帧左移')
         bMoveL.clicked.connect(lambda: self._move_frame(-1))
         bMoveR = QPushButton("▶")
         bMoveR.setMaximumWidth(28)
-        bMoveR.setToolTip("Переместить кадр вправо")
+        bMoveR.setToolTip('将帧向右移动')
         bMoveR.clicked.connect(lambda: self._move_frame(1))
         bDelFrame = QPushButton("🗑")
         bDelFrame.setMaximumWidth(32)
-        bDelFrame.setToolTip("Удалить выбранный кадр")
+        bDelFrame.setToolTip('删除选中的帧')
         bDelFrame.clicked.connect(self._delete_current_frame)
-        bClear = QPushButton("Очистить")
+        bClear = QPushButton('清除')
         bClear.clicked.connect(self._clear_build_images)
         for bw in (bAddFiles, bAddFolder, bImportVid, bRepFrame, bMoveL, bMoveR, bDelFrame, bClear):
             f_bar.addWidget(bw)
@@ -1716,82 +1715,82 @@ class SprManagerDialog(QDialog):
         tab_cards = QWidget()
         cl = QVBoxLayout(tab_cards)
 
-        gb_map = QGroupBox("🗺️ Оформление фото карт (Map Preview)")
+        gb_map = QGroupBox('🗺️ 地图照片美化 (Map Preview)')
         mf = QFormLayout(gb_map)
         self.cbCardStyle = QComboBox()
         for sk, scfg in MAP_CARD_STYLES.items():
             self.cbCardStyle.addItem(scfg["name_ru"], sk)
-        mf.addRow("Стиль рамки:", self.cbCardStyle)
+        mf.addRow('边框样式：', self.cbCardStyle)
 
         self.edFrameLabel = QLineEdit()
-        self.edFrameLabel.setPlaceholderText("DE_DUST2 (берётся из имени файла)")
+        self.edFrameLabel.setPlaceholderText('DE_DUST2（取自文件名）')
         self.edFrameLabel.editingFinished.connect(self._update_cur_frame_label)
-        mf.addRow("Подпись кадра:", self.edFrameLabel)
+        mf.addRow('帧说明：', self.edFrameLabel)
 
         self.edMapTag = QLineEdit("CS-SPARTA.COM")
-        self.edMapTag.setPlaceholderText("Необязательно: тег сервера в углу")
-        mf.addRow("Тег в углу:", self.edMapTag)
+        self.edMapTag.setPlaceholderText('可选：角落的服务器标签')
+        mf.addRow('角落标签：', self.edMapTag)
 
         row_mc = QHBoxLayout()
-        bStyleOne = QPushButton("Оформить этот кадр")
+        bStyleOne = QPushButton('装饰此帧')
         bStyleOne.clicked.connect(lambda: self._apply_map_card_style(apply_all=False))
-        bStyleAll = QPushButton("✨ Оформить ВСЕ кадры!")
+        bStyleAll = QPushButton('✨ 装饰所有帧！')
         bStyleAll.setProperty("accent", "sparta")
-        bStyleAll.setToolTip("Красиво подписать и оформить все добавленные фото карт в едином стиле за 1 клик!")
+        bStyleAll.setToolTip('一键为所有已添加的地图照片统一美观地添加标注和排版！')
         bStyleAll.clicked.connect(lambda: self._apply_map_card_style(apply_all=True))
         row_mc.addWidget(bStyleOne)
         row_mc.addWidget(bStyleAll)
         mf.addRow(row_mc)
         cl.addWidget(gb_map)
 
-        gb_txt = QGroupBox("✏️ Создать кадр с текстом с нуля (без Photoshop)")
+        gb_txt = QGroupBox('✏️ 从零创建带文字的帧（无需 Photoshop）')
         tf = QFormLayout(gb_txt)
         self.edNewText = QLineEdit("VIP • SPARTA")
-        self.edNewText.setPlaceholderText("Текст для спрайта (например VIP, ADMIN, HEADSHOT!)")
-        tf.addRow("Текст:", self.edNewText)
+        self.edNewText.setPlaceholderText('精灵图文字（例如 VIP、ADMIN、HEADSHOT!）')
+        tf.addRow('文字：', self.edNewText)
 
         self.cbNewTextStyle = QComboBox()
-        for k, lbl in [("metallic", "Металл / Золото"), ("glow", "Неон / Свечение"), ("relief", "Объёмный рельеф"), ("normal", "Чёткий + обводка")]:
+        for k, lbl in [("metallic", '金属 / 金色'), ("glow", '霓虹 / 发光'), ("relief", '立体浮雕'), ("normal", '清晰 + 描边')]:
             self.cbNewTextStyle.addItem(lbl, k)
-        tf.addRow("Стиль:", self.cbNewTextStyle)
+        tf.addRow('样式：', self.cbNewTextStyle)
 
         tc_row = QHBoxLayout()
         self.btnSprTextCol = QPushButton("#F5C542")
         self.btnSprTextCol.clicked.connect(self._pick_text_color)
-        self.chkSprTextBg = QCheckBox("Плашка-фон")
+        self.chkSprTextBg = QCheckBox('底衬牌')
         tc_row.addWidget(self.btnSprTextCol)
         tc_row.addWidget(self.chkSprTextBg)
-        tf.addRow("Цвет:", tc_row)
+        tf.addRow('颜色：', tc_row)
 
-        bAddTextFrame = QPushButton("➕ Создать и добавить текстовый кадр")
+        bAddTextFrame = QPushButton('➕ 创建并添加文字帧')
         bAddTextFrame.setProperty("accent", "ok")
         bAddTextFrame.clicked.connect(self._create_text_frame)
         tf.addRow(bAddTextFrame)
         cl.addWidget(gb_txt)
 
-        gb_ranks = QGroupBox("🏅 Генератор пака Званий / Killstreak (8–15 кадров за 1 клик!)")
+        gb_ranks = QGroupBox('🏅 军衔 / Killstreak 包生成器（1 次点击 8–15 帧！）')
         rf = QHBoxLayout(gb_ranks)
         self.cbRankTpl = QComboBox()
         for rk_k, rk_cfg in RANK_PACK_TEMPLATES.items():
             self.cbRankTpl.addItem(rk_cfg["name_ru"], rk_k)
-        bGenRanks = QPushButton("✨ Собрать пак!")
+        bGenRanks = QPushButton('✨ 组装皮肤包！')
         bGenRanks.setProperty("accent", "sparta")
         bGenRanks.clicked.connect(self._generate_rank_pack)
         rf.addWidget(self.cbRankTpl, 1); rf.addWidget(bGenRanks)
         cl.addWidget(gb_ranks)
         cl.addStretch(1)
-        self.sprTabs.addTab(tab_cards, "Карты / Текст")
+        self.sprTabs.addTab(tab_cards, '地图 / 文字')
 
         # --- Tab 1: Background Removal + Feature 1 (Sprite Sheet Slicer) + Auto-Crop ---
         tab_cut = QWidget()
         fl = QVBoxLayout(tab_cut)
 
-        gb_bg = QGroupBox("✂ Убрать фон в 1 клик (прозрачность без синей каймы)")
+        gb_bg = QGroupBox('✂ 一键去除背景（透明，无蓝色边缘）')
         bf_bg = QFormLayout(gb_bg)
         self.cbBgMode = QComboBox()
         for mk, mlbl in SPRITE_BG_MODES.items():
             self.cbBgMode.addItem(mlbl, mk)
-        bf_bg.addRow("Способ:", self.cbBgMode)
+        bf_bg.addRow('方法：', self.cbBgMode)
 
         tol_row = QHBoxLayout()
         self.slBgTol = QSlider(Qt.Orientation.Horizontal)
@@ -1801,16 +1800,16 @@ class SprManagerDialog(QDialog):
         self.slBgTol.valueChanged.connect(lambda v: self.lblBgTol.setText(str(v)))
         tol_row.addWidget(self.slBgTol, 1)
         tol_row.addWidget(self.lblBgTol)
-        bf_bg.addRow("Сила вырезки:", tol_row)
+        bf_bg.addRow('抠图强度：', tol_row)
 
         bg_btns = QHBoxLayout()
-        bRemBgOne = QPushButton("✂ Убрать фон (кадр)")
+        bRemBgOne = QPushButton('✂ 去除背景（帧）')
         bRemBgOne.setProperty("accent", "sparta")
         bRemBgOne.clicked.connect(lambda: self._run_remove_bg(apply_all=False))
-        bRemBgAll = QPushButton("Для ВСЕХ")
+        bRemBgAll = QPushButton('适用于全部')
         bRemBgAll.clicked.connect(lambda: self._run_remove_bg(apply_all=True))
-        bRevertOrig = QPushButton("↩ Оригинал")
-        bRevertOrig.setToolTip("Вернуть исходную нетронутую картинку этого кадра")
+        bRevertOrig = QPushButton('↩ 原始')
+        bRevertOrig.setToolTip('恢复此帧原始未修改的图片')
         bRevertOrig.clicked.connect(self._revert_current_frame)
         bg_btns.addWidget(bRemBgOne)
         bg_btns.addWidget(bRemBgAll)
@@ -1818,80 +1817,80 @@ class SprManagerDialog(QDialog):
         bf_bg.addRow(bg_btns)
         fl.addWidget(gb_bg)
 
-        gb_sheet = QGroupBox("⊞ Нарезка Sprite Sheet (Сетка → Кадры)")
+        gb_sheet = QGroupBox('⊞ 切分 Sprite Sheet（网格 → 帧）')
         sf_l = QFormLayout(gb_sheet)
         self.cbSheetPreset = QComboBox()
         for lbl_s, sc, sr in SPRITESHEET_PRESETS:
             self.cbSheetPreset.addItem(lbl_s, (sc, sr))
         self.cbSheetPreset.currentIndexChanged.connect(self._on_sheet_preset_changed)
-        sf_l.addRow("Шаблон сетки:", self.cbSheetPreset)
+        sf_l.addRow('分划模板：', self.cbSheetPreset)
 
         grid_rc = QHBoxLayout()
-        self.spGridCols = QSpinBox(); self.spGridCols.setRange(1, 32); self.spGridCols.setValue(4); self.spGridCols.setPrefix("Кол: ")
-        self.spGridRows = QSpinBox(); self.spGridRows.setRange(1, 32); self.spGridRows.setValue(4); self.spGridRows.setPrefix("Стр: ")
-        self.spGridPad = QSpinBox(); self.spGridPad.setRange(0, 16); self.spGridPad.setValue(0); self.spGridPad.setPrefix("Отст: ")
+        self.spGridCols = QSpinBox(); self.spGridCols.setRange(1, 32); self.spGridCols.setValue(4); self.spGridCols.setPrefix('数量： ')
+        self.spGridRows = QSpinBox(); self.spGridRows.setRange(1, 32); self.spGridRows.setValue(4); self.spGridRows.setPrefix('行： ')
+        self.spGridPad = QSpinBox(); self.spGridPad.setRange(0, 16); self.spGridPad.setValue(0); self.spGridPad.setPrefix('偏移： ')
         self.spGridCols.valueChanged.connect(lambda: self._render_preview())
         self.spGridRows.valueChanged.connect(lambda: self._render_preview())
         self.spGridPad.valueChanged.connect(lambda: self._render_preview())
         grid_rc.addWidget(self.spGridCols); grid_rc.addWidget(self.spGridRows); grid_rc.addWidget(self.spGridPad)
-        sf_l.addRow("Размеры:", grid_rc)
+        sf_l.addRow('尺寸：', grid_rc)
 
         grid_chk = QHBoxLayout()
-        self.chkShowGrid = QCheckBox("Показать сетку на превью")
-        self.chkShowGrid.setToolTip("Рисует линии разреза и номера кадров прямо поверх картинки")
+        self.chkShowGrid = QCheckBox('在预览上显示网格')
+        self.chkShowGrid.setToolTip('直接在图片上绘制切割线和帧编号')
         self.chkShowGrid.toggled.connect(lambda: self._render_preview())
-        self.chkSkipEmpty = QCheckBox("Пропустить пустые")
+        self.chkSkipEmpty = QCheckBox('跳过空项')
         self.chkSkipEmpty.setChecked(True)
         grid_chk.addWidget(self.chkShowGrid); grid_chk.addWidget(self.chkSkipEmpty)
         sf_l.addRow(grid_chk)
 
-        bSliceSheet = QPushButton("✂ Разрезать сетку в кадры анимации!")
+        bSliceSheet = QPushButton('✂ 将网格切割成动画帧！')
         bSliceSheet.setProperty("accent", "ok")
         bSliceSheet.setMinimumHeight(32)
         bSliceSheet.clicked.connect(self._slice_current_spritesheet)
         sf_l.addRow(bSliceSheet)
         fl.addWidget(gb_sheet)
 
-        bAutoCrop = QPushButton("📐 Авто-обрезка пустых полей всех кадров (Auto-Crop)")
-        bAutoCrop.setToolTip("Обрезает лишнюю пустую рамку вокруг иконки — спрайт становится чётче без потери плавности анимации!")
+        bAutoCrop = QPushButton('📐 自动裁剪所有帧的空白边距 (Auto-Crop)')
+        bAutoCrop.setToolTip('裁掉图标周围多余的空白边框——精灵图更清晰，且不损失动画流畅度！')
         bAutoCrop.clicked.connect(self._autocrop_all_frames)
         fl.addWidget(bAutoCrop)
 
-        gb_man = QGroupBox("✏ Ручная доводка мышкой на превью + Поворот")
+        gb_man = QGroupBox('✏ 在预览图上用鼠标手动微调 + 旋转')
         ml = QVBoxLayout(gb_man)
         mr1 = QHBoxLayout()
         self.cbTouchTool = QComboBox()
-        self.cbTouchTool.addItem("🔍 Обычный просмотр", "none")
-        self.cbTouchTool.addItem("✂ Волшебная палочка (клик по фону)", "wand")
-        self.cbTouchTool.addItem("🧽 Ластик (стирать лишнее мышкой)", "eraser")
+        self.cbTouchTool.addItem('🔍 普通查看', "none")
+        self.cbTouchTool.addItem('✂ 魔棒（点击背景）', "wand")
+        self.cbTouchTool.addItem('🧽 橡皮擦（用鼠标擦除多余部分）', "eraser")
         self.spEraserRad = QSpinBox(); self.spEraserRad.setRange(2, 32); self.spEraserRad.setValue(8); self.spEraserRad.setPrefix("R: "); self.spEraserRad.setSuffix("px")
         mr1.addWidget(self.cbTouchTool, 2); mr1.addWidget(self.spEraserRad, 1)
         ml.addLayout(mr1)
 
         mr2 = QHBoxLayout()
-        bRot90 = QPushButton("↻ Повернуть 90°")
+        bRot90 = QPushButton('↻ 旋转 90°')
         bRot90.clicked.connect(lambda: self._transform_cur_frame("rot90"))
-        bFlipH = QPushButton("⇄ Отразить")
+        bFlipH = QPushButton('⇄ 镜像')
         bFlipH.clicked.connect(lambda: self._transform_cur_frame("flip_h"))
-        bUndoTouch = QPushButton("↶ Отменить штрих")
+        bUndoTouch = QPushButton('↶ 撤销笔触')
         bUndoTouch.clicked.connect(self._undo_touchup)
         mr2.addWidget(bRot90); mr2.addWidget(bFlipH); mr2.addWidget(bUndoTouch)
         ml.addLayout(mr2)
         fl.addWidget(gb_man)
         fl.addStretch(1)
-        self.sprTabs.addTab(tab_cut, "Фон / Сетка")
+        self.sprTabs.addTab(tab_cut, '背景 / 网格')
 
         # --- Tab 2: Feature 3 (Recolor & Color Grading) + 6-Effect Animation Generator ---
         tab_fx = QWidget()
         fx_l = QVBoxLayout(tab_fx)
 
-        gb_col = QGroupBox("🎨 Перекраска готового спрайта (.spr) в 1 клик")
+        gb_col = QGroupBox('🎨 一键重新上色现成精灵图（.spr）')
         cf = QVBoxLayout(gb_col)
         col_grid = QGridLayout()
         col_grid.setSpacing(4)
         for p_idx, (rk, rcfg) in enumerate(SPRITE_RECOLOR_PRESETS.items()):
             bc = QPushButton(rcfg["name_ru"])
-            bc.setToolTip(f"Перекрасить все кадры спрайта в «{rcfg['name_ru']}» ({rcfg['hex']})")
+            bc.setToolTip(f"将精灵图所有帧重新涂装为«{rcfg['name_ru']}» ({rcfg['hex']})")
             bc.setStyleSheet(f"QPushButton {{ border-left: 4px solid {rcfg['hex']}; }}")
             bc.clicked.connect(lambda _=False, k=rk: self._apply_recolor_preset(k))
             col_grid.addWidget(bc, p_idx // 3, p_idx % 3)
@@ -1902,46 +1901,46 @@ class SprManagerDialog(QDialog):
         self.lblHue = QLabel("0°")
         self.slHue.valueChanged.connect(lambda v: (self.lblHue.setText(f"{v:+d}°"), self._render_preview()))
         r_h = QHBoxLayout(); r_h.addWidget(self.slHue, 1); r_h.addWidget(self.lblHue)
-        col_form.addRow("Оттенок (Hue):", r_h)
+        col_form.addRow('色调 (Hue)：', r_h)
 
         self.slSat = QSlider(Qt.Orientation.Horizontal); self.slSat.setRange(0, 220); self.slSat.setValue(100)
         self.lblSat = QLabel("100%")
         self.slSat.valueChanged.connect(lambda v: (self.lblSat.setText(f"{v}%"), self._render_preview()))
         r_s = QHBoxLayout(); r_s.addWidget(self.slSat, 1); r_s.addWidget(self.lblSat)
-        col_form.addRow("Насыщенность:", r_s)
+        col_form.addRow('饱和度：', r_s)
 
         self.slBri = QSlider(Qt.Orientation.Horizontal); self.slBri.setRange(40, 180); self.slBri.setValue(100)
         self.lblBri = QLabel("100%")
         self.slBri.valueChanged.connect(lambda v: (self.lblBri.setText(f"{v}%"), self._render_preview()))
         r_b = QHBoxLayout(); r_b.addWidget(self.slBri, 1); r_b.addWidget(self.lblBri)
-        col_form.addRow("Яркость:", r_b)
+        col_form.addRow('亮度：', r_b)
 
         self.slCon = QSlider(Qt.Orientation.Horizontal); self.slCon.setRange(50, 180); self.slCon.setValue(100)
         self.lblCon = QLabel("100%")
         self.slCon.valueChanged.connect(lambda v: (self.lblCon.setText(f"{v}%"), self._render_preview()))
         r_c = QHBoxLayout(); r_c.addWidget(self.slCon, 1); r_c.addWidget(self.lblCon)
-        col_form.addRow("Контраст:", r_c)
+        col_form.addRow('对比度：', r_c)
         cf.addLayout(col_form)
 
         col_btns = QHBoxLayout()
-        bColOne = QPushButton("Применить (кадр)")
+        bColOne = QPushButton('应用（帧）')
         bColOne.clicked.connect(lambda: self._commit_recolor(apply_all=False))
-        bColAll = QPushButton("✨ Ко ВСЕМ кадрам")
+        bColAll = QPushButton('✨ 应用到所有帧')
         bColAll.setProperty("accent", "sparta")
         bColAll.clicked.connect(lambda: self._commit_recolor(apply_all=True))
-        bColRst = QPushButton("↩ Сброс")
+        bColRst = QPushButton('↩ 重置')
         bColRst.clicked.connect(self._reset_recolor_controls)
         col_btns.addWidget(bColOne); col_btns.addWidget(bColAll); col_btns.addWidget(bColRst)
         cf.addLayout(col_btns)
         fx_l.addWidget(gb_col)
 
-        gb_anim = QGroupBox("🎬 Сделать анимированный спрайт из 1 картинки!")
+        gb_anim = QGroupBox('🎬 用 1 张图片制作动画精灵图！')
         af = QFormLayout(gb_anim)
         self.cbAnimFx = QComboBox()
         for ek, ecfg in SPRITE_ANIM_EFFECTS.items():
             self.cbAnimFx.addItem(ecfg["name_ru"], ek)
         self.cbAnimFx.currentIndexChanged.connect(self._update_anim_desc)
-        af.addRow("Эффект:", self.cbAnimFx)
+        af.addRow('特效：', self.cbAnimFx)
 
         self.lblAnimDesc = QLabel(SPRITE_ANIM_EFFECTS["pulse_glow"]["desc_ru"])
         self.lblAnimDesc.setWordWrap(True)
@@ -1951,17 +1950,17 @@ class SprManagerDialog(QDialog):
         self.spAnimFrames = QSpinBox()
         self.spAnimFrames.setRange(6, 24)
         self.spAnimFrames.setValue(12)
-        self.spAnimFrames.setSuffix(" кадров")
-        af.addRow("Плавность:", self.spAnimFrames)
+        self.spAnimFrames.setSuffix(' 帧')
+        af.addRow('平滑度：', self.spAnimFrames)
 
-        bGenAnim = QPushButton("✨ Сгенерировать анимацию из текущего кадра!")
+        bGenAnim = QPushButton('✨ 从当前帧生成动画！')
         bGenAnim.setProperty("accent", "ok")
         bGenAnim.setMinimumHeight(32)
         bGenAnim.clicked.connect(self._generate_animation_from_current)
         af.addRow(bGenAnim)
         fx_l.addWidget(gb_anim)
         fx_l.addStretch(1)
-        self.sprTabs.addTab(tab_fx, "Цвет / Аним.")
+        self.sprTabs.addTab(tab_fx, '颜色 / 动画')
 
         # --- Tab 3: Feature 2 (3D -> 360°), Feature 4 (Origin + 3D Head Preview) & Export ---
         tab_cfg_scroll = QtWidgets.QScrollArea()
@@ -1971,38 +1970,38 @@ class SprManagerDialog(QDialog):
         cfg_l = QVBoxLayout(tab_cfg)
         cfg_l.setSpacing(6)
 
-        gb_3d = QGroupBox("📸 3D-модель → вращающийся 360° спрайт")
+        gb_3d = QGroupBox('📸 3D 模型 → 旋转 360° 精灵图')
         f3d = QFormLayout(gb_3d)
         self.cb360Count = QComboBox()
         for cnt, lbl3 in [
-            (12, "12 кадров — 360° вращение (оптимум CS 1.6)"),
-            (16, "16 кадров — 360° супер-плавное"),
-            (8, "8 кадров — 360° минимальный вес"),
-            (1, "1 кадр — текущий ракурс из 3D-окна"),
+            (12, '12 帧 — 360° 旋转（CS 1.6 最佳）'),
+            (16, '16 帧 — 360° 超平滑'),
+            (8, '8 帧 — 360° 最小体积'),
+            (1, '1 帧 — 3D 窗口中的当前视角'),
         ]:
             self.cb360Count.addItem(lbl3, cnt)
-        f3d.addRow("Режим съёмки:", self.cb360Count)
+        f3d.addRow('拍摄模式：', self.cb360Count)
 
         p3d_row = QHBoxLayout()
         self.sp360Pitch = QSpinBox(); self.sp360Pitch.setRange(-45, 60); self.sp360Pitch.setValue(15); self.sp360Pitch.setSuffix("°")
-        self.chk360Crop = QCheckBox("Авто-обрезка полей"); self.chk360Crop.setChecked(True)
+        self.chk360Crop = QCheckBox('自动裁剪边距'); self.chk360Crop.setChecked(True)
         p3d_row.addWidget(self.sp360Pitch); p3d_row.addWidget(self.chk360Crop, 1)
-        f3d.addRow("Наклон камеры:", p3d_row)
+        f3d.addRow('相机倾斜：', p3d_row)
 
-        bCap360 = QPushButton("📸 Снять открытую 3D-модель в спрайт!")
+        bCap360 = QPushButton('📸 将打开的 3D 模型截取为精灵图！')
         bCap360.setProperty("accent", "sparta")
         bCap360.setMinimumHeight(32)
         bCap360.clicked.connect(self._capture_3d_turntable_sprite)
         f3d.addRow(bCap360)
         cfg_l.addWidget(gb_3d)
 
-        gb_org = QGroupBox("🎯 Точка привязки (Origin) и 3D-примерка над игроком")
+        gb_org = QGroupBox('🎯 锚点（Origin）与玩家上方 3D 试戴')
         fo = QFormLayout(gb_org)
         self.cbOriginMode = QComboBox()
         for ok_k, ok_lbl in SPRITE_ORIGIN_PRESETS.items():
             self.cbOriginMode.addItem(ok_lbl, ok_k)
         self.cbOriginMode.currentIndexChanged.connect(lambda: self._render_preview())
-        fo.addRow("Привязка:", self.cbOriginMode)
+        fo.addRow('绑定：', self.cbOriginMode)
 
         off_row = QHBoxLayout()
         self.spOrigX = QSpinBox(); self.spOrigX.setRange(-256, 256); self.spOrigX.setValue(0); self.spOrigX.setPrefix("X: ")
@@ -2010,40 +2009,40 @@ class SprManagerDialog(QDialog):
         self.spOrigX.valueChanged.connect(lambda: self._render_preview())
         self.spOrigY.valueChanged.connect(lambda: self._render_preview())
         off_row.addWidget(self.spOrigX); off_row.addWidget(self.spOrigY)
-        fo.addRow("Сдвиг (px):", off_row)
+        fo.addRow('偏移 (px)：', off_row)
 
         pv3d_row = QHBoxLayout()
-        self.sp3dHeight = QSpinBox(); self.sp3dHeight.setRange(-40, 80); self.sp3dHeight.setValue(8); self.sp3dHeight.setPrefix("Выс: "); self.sp3dHeight.setSuffix("u")
-        self.sp3dScale = QDoubleSpinBox(); self.sp3dScale.setRange(0.05, 1.50); self.sp3dScale.setSingleStep(0.05); self.sp3dScale.setValue(0.22); self.sp3dScale.setPrefix("Масш: ")
+        self.sp3dHeight = QSpinBox(); self.sp3dHeight.setRange(-40, 80); self.sp3dHeight.setValue(8); self.sp3dHeight.setPrefix('高： '); self.sp3dHeight.setSuffix("u")
+        self.sp3dScale = QDoubleSpinBox(); self.sp3dScale.setRange(0.05, 1.50); self.sp3dScale.setSingleStep(0.05); self.sp3dScale.setValue(0.22); self.sp3dScale.setPrefix('缩放： ')
         pv3d_row.addWidget(self.sp3dHeight); pv3d_row.addWidget(self.sp3dScale)
-        fo.addRow("В 3D-окне:", pv3d_row)
+        fo.addRow('在 3D 窗口中：', pv3d_row)
 
         pv3d_btns = QHBoxLayout()
-        bTry3d = QPushButton("👁 Примерить в 3D над игроком")
+        bTry3d = QPushButton('👁 在玩家上方 3D 试穿')
         bTry3d.setProperty("accent", "ok")
-        bTry3d.setToolTip("Показать текущий спрайт (с анимацией!) прямо над головой открытого игрока в 3D-окне!")
+        bTry3d.setToolTip('在 3D 窗口中已打开玩家的头顶正上方显示当前精灵图（带动画！）！')
         bTry3d.clicked.connect(self._preview_in_3d_viewport)
-        bHide3d = QPushButton("✖ Скрыть из 3D")
+        bHide3d = QPushButton('✖ 从 3D 中隐藏')
         bHide3d.clicked.connect(self._clear_3d_viewport_preview)
         pv3d_btns.addWidget(bTry3d, 2); pv3d_btns.addWidget(bHide3d, 1)
         fo.addRow(pv3d_btns)
         cfg_l.addWidget(gb_org)
 
-        gb_fmt = QGroupBox("⚙️ Параметры CS 1.6 (.spr) и экспорт")
+        gb_fmt = QGroupBox('⚙️ CS 1.6 参数（.spr）与导出')
         bf = QFormLayout(gb_fmt)
 
         self.cbQuickSize = QComboBox()
         for sw, sh, slbl in [
-            (256, 160, "256×160 (Фото карт 16:10)"),
-            (320, 192, "320×192 (HD фото карт)"),
-            (256, 128, "256×128 (Баннер / HUD)"),
-            (128, 128, "128×128 (Иконка VIP / Ранг / 360°)"),
-            (64, 64, "64×64 (Мини-иконка / Прицел)"),
-            (256, 256, "256×256 (Крупный квадрат)"),
+            (256, 160, '256×160（地图照片 16:10）'),
+            (320, 192, '320×192（HD 地图照片）'),
+            (256, 128, '256×128（横幅 / HUD）'),
+            (128, 128, '128×128（VIP 图标/军衔/360°）'),
+            (64, 64, '64×64（迷你图标 / 准星）'),
+            (256, 256, '256×256（大正方形）'),
         ]:
             self.cbQuickSize.addItem(slbl, (sw, sh))
         self.cbQuickSize.currentIndexChanged.connect(self._on_quick_size_changed)
-        bf.addRow("Размер:", self.cbQuickSize)
+        bf.addRow('尺寸：', self.cbQuickSize)
 
         dim_row = QHBoxLayout()
         self.spSprW = QSpinBox(); self.spSprW.setRange(16, 512); self.spSprW.setSingleStep(8); self.spSprW.setValue(256); self.spSprW.setSuffix(" px")
@@ -2051,69 +2050,69 @@ class SprManagerDialog(QDialog):
         self.spSprW.valueChanged.connect(self._on_settings_changed)
         self.spSprH.valueChanged.connect(self._on_settings_changed)
         dim_row.addWidget(self.spSprW); dim_row.addWidget(QLabel("×")); dim_row.addWidget(self.spSprH)
-        bf.addRow("Точный:", dim_row)
+        bf.addRow('精确：', dim_row)
 
         self.cbFitMode = QComboBox()
-        self.cbFitMode.addItem("Умная обрезка (без сплющивания)", "cover")
-        self.cbFitMode.addItem("Вписать целиком (с полями)", "contain")
-        self.cbFitMode.addItem("Растянуть точно", "stretch")
+        self.cbFitMode.addItem('智能裁剪（不压扁）', "cover")
+        self.cbFitMode.addItem('整体适配（带边距）', "contain")
+        self.cbFitMode.addItem('精确拉伸', "stretch")
         self.cbFitMode.currentIndexChanged.connect(self._on_settings_changed)
-        bf.addRow("Подгонка:", self.cbFitMode)
+        bf.addRow('适配：', self.cbFitMode)
 
         self.cbSprFmt = QComboBox()
         for k, v in SPR_FORMATS.items():
             self.cbSprFmt.addItem(v, k)
         self.cbSprFmt.currentIndexChanged.connect(self._on_settings_changed)
-        bf.addRow("Формат:", self.cbSprFmt)
+        bf.addRow('格式：', self.cbSprFmt)
 
         self.cbSprType = QComboBox()
         for k, v in SPR_TYPES.items():
             self.cbSprType.addItem(v, k)
         self.cbSprType.setCurrentIndex(2)
-        bf.addRow("Поворот:", self.cbSprType)
+        bf.addRow('旋转：', self.cbSprType)
 
-        self.chkSprDither = QCheckBox("Сглаживание градиентов (дитеринг)")
+        self.chkSprDither = QCheckBox('渐变平滑（抖动）')
         self.chkSprDither.setChecked(True)
         self.chkSprDither.toggled.connect(self._on_settings_changed)
         bf.addRow(self.chkSprDither)
 
         ex_r1 = QHBoxLayout()
-        bExpPng = QPushButton("PNG-кадры...")
+        bExpPng = QPushButton('PNG 帧...')
         bExpPng.clicked.connect(self._export_frames)
         bExpGif = QPushButton("GIF...")
         bExpGif.clicked.connect(self._export_gif)
         bCopyIni = QPushButton("📋 .ini / AMXX")
-        bCopyIni.setToolTip("Скопировать таблицу «0 = de_dust2, 1 = de_inferno, ...» для MapChooser / AMXX")
+        bCopyIni.setToolTip('复制「0 = de_dust2, 1 = de_inferno, ...」表，用于 MapChooser / AMXX')
         bCopyIni.clicked.connect(self._copy_server_manifest)
         ex_r1.addWidget(bExpPng); ex_r1.addWidget(bExpGif); ex_r1.addWidget(bCopyIni)
         bf.addRow(ex_r1)
         cfg_l.addWidget(gb_fmt)
 
-        self.lblHealth = QLabel("✅ Готов к сборке спрайта CS 1.6")
+        self.lblHealth = QLabel('✅ 已准备好构建 CS 1.6 精灵图')
         self.lblHealth.setWordWrap(True)
         self.lblHealth.setStyleSheet("color: #5CE69A; font-weight: 600;")
         cfg_l.addWidget(self.lblHealth)
         cfg_l.addStretch(1)
         tab_cfg_scroll.setWidget(tab_cfg)
-        self.sprTabs.addTab(tab_cfg_scroll, "3D / Экспорт")
+        self.sprTabs.addTab(tab_cfg_scroll, '3D / 导出')
 
         mid.addWidget(self.sprTabs, 2)
         lay.addLayout(mid, 1)
 
         # Always-visible bottom action bar
         bot = QHBoxLayout()
-        bOpen = QPushButton("📂 Открыть .spr")
+        bOpen = QPushButton('📂 打开 .spr')
         bOpen.clicked.connect(self._open_spr)
         bSteam = QPushButton("📁 Steam sprites/")
         bSteam.clicked.connect(self._open_steam_spr)
-        bSprAmxx = QPushButton("🔌 Плагин AMXX (.sma)")
-        bSprAmxx.setToolTip("Сгенерировать и скомпилировать готовый плагин AMXX 1.10 + ReAPI под этот спрайт!")
+        bSprAmxx = QPushButton('🔌 AMXX 插件 (.sma)')
+        bSprAmxx.setToolTip('为此精灵图生成并编译现成的 AMXX 1.10 + ReAPI 插件！')
         bSprAmxx.clicked.connect(self._open_sprite_amxx_dlg)
-        bSaveSpr = QPushButton("💾 Сохранить готовый .spr...")
+        bSaveSpr = QPushButton('💾 保存成品 .spr...')
         bSaveSpr.setMinimumHeight(38)
         bSaveSpr.setProperty("accent", "ok")
         bSaveSpr.clicked.connect(self._build_spr)
-        bClose = QPushButton("Закрыть")
+        bClose = QPushButton('关闭')
         bClose.setMinimumHeight(36)
         bClose.clicked.connect(self.accept)
         bot.addWidget(bOpen)
@@ -2197,13 +2196,13 @@ class SprManagerDialog(QDialog):
         est_kb = max(1, (n * w * h + 850) // 1024)
         if n == 0:
             self.lblHealth.setStyleSheet("color: #9BAAC0;")
-            self.lblHealth.setText(f"Размер: {w}×{h} px | Добавьте фото карт, PNG или GIF.")
+            self.lblHealth.setText(f"大小：{w}×{h} px | 添加地图照片、PNG 或 GIF。")
         elif w > 512 or h > 512 or est_kb > 4096:
             self.lblHealth.setStyleSheet("color: #FFB84D; font-weight: 600;")
-            self.lblHealth.setText(f"⚠️ Большой спрайт: {w}×{h} px × {n} кадров (~{est_kb} КБ). Рекомендуется ≤ 320 px.")
+            self.lblHealth.setText(f"⚠️ 大型精灵图：{w}×{h} px × {n} 帧（~{est_kb} KB)。建议 ≤ 320 px。")
         else:
             self.lblHealth.setStyleSheet("color: #5CE69A; font-weight: 600;")
-            self.lblHealth.setText(f"✅ Идеально для CS 1.6: {w}×{h} px | Кадров: {n} | Вес: ~{est_kb} КБ")
+            self.lblHealth.setText(f"✅ 非常适合 CS 1.6： {w}×{h} px | 帧数： {n} | 重量：~{est_kb} KB")
         self._render_preview()
 
     def _refresh_filmstrip(self, select_idx: int | None = None) -> None:
@@ -2214,7 +2213,7 @@ class SprManagerDialog(QDialog):
             lbl = fr.get("label") or f"#{idx}"
             short_lbl = f"#{idx} {lbl[:11]}"
             it = QListWidgetItem(QIcon(thumb), short_lbl)
-            it.setToolTip(f"Кадр #{idx}: {lbl} ({fr['image'].width}×{fr['image'].height})")
+            it.setToolTip(f"帧 #{idx}: {lbl} ({fr['image'].width}×{fr['image'].height})")
             self.listFrames.addItem(it)
         self.listFrames.blockSignals(False)
 
@@ -2228,7 +2227,7 @@ class SprManagerDialog(QDialog):
             self.cur_frame = 0
             self.edFrameLabel.setText("")
             self.lblSprPreview.clear()
-            self.lblSprPreview.setText("Добавьте фото карт, PNG/GIF или откройте .spr")
+            self.lblSprPreview.setText('添加地图图片、PNG/GIF 或打开 .spr')
         self._on_settings_changed()
 
     def _on_frame_selected(self, row: int) -> None:
@@ -2270,7 +2269,7 @@ class SprManagerDialog(QDialog):
 
     def _render_preview(self) -> None:
         if not self._frames:
-            self.lblSprInfo.setText("Кадров: 0")
+            self.lblSprInfo.setText('帧数：0')
             return
         idx = max(0, min(len(self._frames) - 1, self.cur_frame))
         fr = self._frames[idx]
@@ -2322,7 +2321,7 @@ class SprManagerDialog(QDialog):
         self.lblSprPreview.set_sprite_draw_rect((cw - dw) // 2, (ch - dh) // 2, dw, dh)
         self.lblSprPreview.setPixmap(_pil_to_qpixmap(comp, cw, ch))
         self.lblSprInfo.setText(
-            f"Кадр #{idx} из {len(self._frames)} | {fr.get('label', '')} | Цель: {w}×{h} px"
+            f"帧 #{idx} / {len(self._frames)} | {fr.get('label', '')} | 目标： {w}×{h} px"
         )
 
     def _ingest_paths(self, raw_paths: list[str], replace_existing: bool = False) -> None:
@@ -2362,7 +2361,7 @@ class SprManagerDialog(QDialog):
                         self._frames.append({"orig": rgba.copy(), "image": rgba, "label": f"{p.stem}_{fi}"})
                         added += 1
                 except Exception as exc:
-                    QMessageBox.warning(self, "Ошибка открытия SPR", f"{p.name}:\n{exc}")
+                    QMessageBox.warning(self, '打开 SPR 错误', f"{p.name}:\n{exc}")
             else:
                 imgs = load_images_for_sprite([p])
                 base_lbl = clean_map_label_from_filename(p.name)
@@ -2377,44 +2376,44 @@ class SprManagerDialog(QDialog):
     def _open_spr_path(self, f: str) -> None:
         self._playing = False
         self._timer.stop()
-        self.btnPlay.setText("▶ Играть")
+        self.btnPlay.setText('▶ 播放')
         self._ingest_paths([f], replace_existing=True)
         if len(self._frames) > 1:
             self._playing = True
-            self.btnPlay.setText("⏸ Пауза")
+            self.btnPlay.setText('⏸ 暂停')
             self._timer.start(max(30, int(1000 / self.spFps.value())))
 
     def _open_spr(self) -> None:
-        f, _ = QFileDialog.getOpenFileName(self, "Открыть GoldSrc Sprite (.spr) для правки", "", "GoldSrc Sprite (*.spr *.SPR);;All (*.*)")
+        f, _ = QFileDialog.getOpenFileName(self, '打开 GoldSrc Sprite (.spr) 进行编辑', "", "GoldSrc Sprite (*.spr *.SPR);;All (*.*)")
         if f:
             self._open_spr_path(f)
 
     def _open_steam_spr(self) -> None:
         cs_m = discover_tools().get("cs16_models")
         init_d = str(Path(cs_m).parent / "sprites") if cs_m else ""
-        f, _ = QFileDialog.getOpenFileName(self, "Выбрать спрайт CS 1.6", init_d, "GoldSrc Sprite (*.spr *.SPR)")
+        f, _ = QFileDialog.getOpenFileName(self, '选择 CS 1.6 精灵图', init_d, "GoldSrc Sprite (*.spr *.SPR)")
         if f:
             self._open_spr_path(f)
 
     def _add_build_images(self) -> None:
         fs, _ = QFileDialog.getOpenFileNames(
-            self, "Выберите фото карт, PNG/JPG/GIF или .spr", "",
+            self, '选择地图照片、PNG/JPG/GIF 或 .spr', "",
             "Images, GIF & SPR (*.png *.jpg *.jpeg *.bmp *.tga *.webp *.gif *.spr)",
         )
         if fs:
             self._ingest_paths(fs, replace_existing=False)
 
     def _add_folder_images(self) -> None:
-        d = QFileDialog.getExistingDirectory(self, "Выберите папку со скриншотами карт / иконками")
+        d = QFileDialog.getExistingDirectory(self, '选择包含地图截图 / 图标的文件夹')
         if d:
             self._ingest_paths([d], replace_existing=False)
 
     def _replace_current_frame(self) -> None:
         if not (0 <= self.cur_frame < len(self._frames)):
-            QMessageBox.information(self, "Замена кадра", "Сначала выберите кадр в ленте ниже.")
+            QMessageBox.information(self, '替换帧', '请先在下方胶片条中选择一帧。')
             return
         f, _ = QFileDialog.getOpenFileName(
-            self, "Выберите новую картинку вместо текущего кадра", "",
+            self, '选择新图片替换当前帧', "",
             "Images (*.png *.jpg *.jpeg *.bmp *.tga *.webp)",
         )
         if not f:
@@ -2443,14 +2442,14 @@ class SprManagerDialog(QDialog):
     def _clear_build_images(self) -> None:
         self._playing = False
         self._timer.stop()
-        self.btnPlay.setText("▶ Играть")
+        self.btnPlay.setText('▶ 播放')
         self._frames.clear()
         self._refresh_filmstrip()
 
     # --- Map Cards & From-Scratch Text ---
     def _apply_map_card_style(self, apply_all: bool = False) -> None:
         if not self._frames:
-            QMessageBox.information(self, "Оформление карт", "Сначала добавьте хотя бы одно фото карты (кнопка «➕ Фото» или «📂 Папка карт»).")
+            QMessageBox.information(self, '地图装饰', '请先至少添加一张地图照片（「➕ 照片」或「📂 地图文件夹」按钮）。')
             return
         self._update_cur_frame_label()
         style_k = str(self.cbCardStyle.currentData() or "sparta_gold")
@@ -2470,7 +2469,7 @@ class SprManagerDialog(QDialog):
         self._refresh_filmstrip(select_idx=self.cur_frame)
 
     def _pick_text_color(self) -> None:
-        c = QColorDialog.getColor(self._text_color, self, "Цвет текста спрайта")
+        c = QColorDialog.getColor(self._text_color, self, '精灵图文字颜色')
         if c.isValid():
             self._text_color = c
             self.btnSprTextCol.setText(c.name().upper())
@@ -2492,7 +2491,7 @@ class SprManagerDialog(QDialog):
     # --- Background Removal & Built-In 6-Effect Animation Generator ---
     def _run_remove_bg(self, apply_all: bool = False) -> None:
         if not self._frames:
-            QMessageBox.information(self, "Удаление фона", "Сначала добавьте изображение.")
+            QMessageBox.information(self, '移除背景', '请先添加图片。')
             return
         mode = str(self.cbBgMode.currentData() or "auto_corner")
         tol = int(self.slBgTol.value())
@@ -2519,7 +2518,7 @@ class SprManagerDialog(QDialog):
 
     def _generate_animation_from_current(self) -> None:
         if not self._frames:
-            QMessageBox.information(self, "Генератор анимации", "Сначала добавьте картинку/логотип или создайте текстовый кадр!")
+            QMessageBox.information(self, '动画生成器', '先添加图片/标志或创建文字帧！')
             return
         fr = self._frames[self.cur_frame]
         fx_k = str(self.cbAnimFx.currentData() or "pulse_glow")
@@ -2535,7 +2534,7 @@ class SprManagerDialog(QDialog):
         self._refresh_filmstrip(select_idx=0)
         # Immediately play animation so user sees the smooth loop live!
         self._playing = True
-        self.btnPlay.setText("⏸ Пауза")
+        self.btnPlay.setText('⏸ 暂停')
         self._timer.start(max(30, int(1000 / self.spFps.value())))
 
     # --- v2.0.0 Feature 1: Sprite Sheet Slicer & Auto-Crop ---
@@ -2548,7 +2547,7 @@ class SprManagerDialog(QDialog):
 
     def _slice_current_spritesheet(self) -> None:
         if not self._frames:
-            QMessageBox.information(self, "Нарезка сетки", "Сначала добавьте картинку-сетку (Sprite Sheet) PNG/JPG.")
+            QMessageBox.information(self, '网格切割', '请先添加网格图片（Sprite Sheet）PNG/JPG。')
             return
         fr = self._frames[self.cur_frame]
         cols = int(self.spGridCols.value())
@@ -2558,7 +2557,7 @@ class SprManagerDialog(QDialog):
         try:
             tiles = slice_spritesheet_to_frames(fr["image"], cols=cols, rows=rows, skip_empty=skip_e, pad_px=pad)
         except Exception as exc:
-            QMessageBox.warning(self, "Ошибка нарезки сетки", str(exc))
+            QMessageBox.warning(self, '网格切分出错', str(exc))
             return
         base_lbl = fr.get("label", "sheet")
         self._frames = [{"orig": im.copy(), "image": im, "label": f"{base_lbl}_{i:02d}"} for i, im in enumerate(tiles)]
@@ -2566,12 +2565,12 @@ class SprManagerDialog(QDialog):
         self._refresh_filmstrip(select_idx=0)
         if len(self._frames) > 1:
             self._playing = True
-            self.btnPlay.setText("⏸ Пауза")
+            self.btnPlay.setText('⏸ 暂停')
             self._timer.start(max(30, int(1000 / self.spFps.value())))
 
     def _autocrop_all_frames(self) -> None:
         if not self._frames:
-            QMessageBox.information(self, "Авто-обрезка", "Сначала добавьте кадры.")
+            QMessageBox.information(self, '自动裁剪', '先添加帧。')
             return
         is_add = (int(self.cbSprFmt.currentData() or 0) == 1)
         cropped = autocrop_sprite_frames(
@@ -2597,7 +2596,7 @@ class SprManagerDialog(QDialog):
 
     def _apply_recolor_preset(self, preset_key: str) -> None:
         if not self._frames:
-            QMessageBox.information(self, "Перекраска спрайта", "Сначала добавьте кадры или откройте .spr!")
+            QMessageBox.information(self, '精灵图重新着色', '请先添加帧或打开 .spr！')
             return
         cfg = SPRITE_RECOLOR_PRESETS.get(preset_key)
         if not cfg:
@@ -2615,7 +2614,7 @@ class SprManagerDialog(QDialog):
 
     def _commit_recolor(self, apply_all: bool = False) -> None:
         if not self._frames:
-            QMessageBox.information(self, "Цветокоррекция", "Сначала добавьте кадры.")
+            QMessageBox.information(self, '色彩校正', '先添加帧。')
             return
         indices = list(range(len(self._frames))) if apply_all else [self.cur_frame]
         for idx in indices:
@@ -2628,9 +2627,8 @@ class SprManagerDialog(QDialog):
         if self.vp is None or self.vp.primary is None:
             QMessageBox.information(
                 self,
-                "3D → 360° спрайт",
-                "Сначала откройте любую 3D-модель (.mdl, .glb, .fbx, .obj) в главном окне программы,\n"
-                "а затем нажмите «📸 3D → 360°» — студия сама снимет 360° вращение с прозрачным фоном!",
+                '3D → 360° 精灵图',
+                '首先在程序主窗口打开任意 3D 模型（.mdl、.glb、.fbx、.obj），\n然后点击「📸 3D → 360°」——工作室会自动拍摄透明背景的 360° 旋转！',
             )
             return
         cnt = int(self.cb360Count.currentData() or 12)
@@ -2652,7 +2650,7 @@ class SprManagerDialog(QDialog):
                 single_angle=(cnt <= 1),
             )
         except Exception as exc:
-            QMessageBox.critical(self, "Ошибка съёмки 3D → спрайт", str(exc))
+            QMessageBox.critical(self, '3D → 精灵图拍摄出错', str(exc))
             return
 
         stem = self.active_mdl.path.stem if self.active_mdl else "model3d"
@@ -2671,16 +2669,16 @@ class SprManagerDialog(QDialog):
         self._refresh_filmstrip(select_idx=0)
         if len(self._frames) > 1:
             self._playing = True
-            self.btnPlay.setText("⏸ Пауза")
+            self.btnPlay.setText('⏸ 暂停')
             self._timer.start(max(30, int(1000 / self.spFps.value())))
 
     # --- v2.0.0 Feature 4: Live 3D Billboard Preview Above Player ---
     def _preview_in_3d_viewport(self) -> None:
         if self.vp is None:
-            QMessageBox.information(self, "3D-примерка", "3D-вьюпорт недоступен в этом режиме.")
+            QMessageBox.information(self, '3D 试穿', '此模式下 3D 视口不可用。')
             return
         if not self._frames:
-            QMessageBox.information(self, "3D-примерка", "Сначала добавьте хотя бы 1 кадр спрайта.")
+            QMessageBox.information(self, '3D 试穿', '请先至少添加 1 帧精灵图。')
             return
         imgs = [self._apply_live_color_to_img(f["image"]) for f in self._frames]
         self.vp.set_sprite_overlay(
@@ -2693,7 +2691,7 @@ class SprManagerDialog(QDialog):
         )
         self.vp.repaint()
         self.lblHealth.setStyleSheet("color: #6CE5FF; font-weight: 600;")
-        self.lblHealth.setText("👁 Спрайт отображается в главном 3D-окне! Отодвиньте или закройте диалог, чтобы покрутить игрока.")
+        self.lblHealth.setText('👁 精灵图显示在主 3D 窗口中！移开或关闭对话框即可旋转玩家。')
 
     def _clear_3d_viewport_preview(self) -> None:
         if self.vp is not None:
@@ -2721,15 +2719,15 @@ class SprManagerDialog(QDialog):
 
     def _import_video_to_sprite(self) -> None:
         f, _ = QFileDialog.getOpenFileName(
-            self, "Выберите видео (MP4 / WMV / AVI / WebM / GIF) для спрайта", "",
-            "Видео и анимации (*.mp4 *.wmv *.avi *.mov *.webm *.gif *.webp);;Все файлы (*.*)",
+            self, '选择用于精灵图的视频 (MP4 / WMV / AVI / WebM / GIF)', "",
+            '视频和动画 (*.mp4 *.wmv *.avi *.mov *.webm *.gif *.webp);;所有文件 (*.*)',
         )
         if not f:
             return
-        n_f, ok = QInputDialog.getInt(self, "Видео → Анимированный спрайт", "Сколько кадров извлечь (6..24):", 12, 6, 24, 1)
+        n_f, ok = QInputDialog.getInt(self, '视频 → 动画精灵图', '提取多少帧 (6..24)：', 12, 6, 24, 1)
         if not ok:
             return
-        dur_s, ok2 = QInputDialog.getDouble(self, "Видео → Анимированный спрайт", "Длительность отрезка (сек от начала):", 3.0, 0.3, 30.0, 1)
+        dur_s, ok2 = QInputDialog.getDouble(self, '视频 → 动画精灵图', '片段时长（从开头起的秒数）：', 3.0, 0.3, 30.0, 1)
         if not ok2:
             return
         w, h = int(self.spSprW.value()), int(self.spSprH.value())
@@ -2742,12 +2740,12 @@ class SprManagerDialog(QDialog):
             self._refresh_filmstrip(select_idx=0)
             if len(self._frames) > 1:
                 self._playing = True
-                self.btnPlay.setText("⏸ Пауза")
+                self.btnPlay.setText('⏸ 暂停')
                 self._timer.start(max(30, int(1000 / self.spFps.value())))
 
         _run_dialog_async(
-            self, f"Извлечение {n_f} кадров из {Path(f).name}...",
-            extract_video_frames_for_sprite, _done, "Ошибка импорта видео",
+            self, f"提取 {n_f} 帧，共 {Path(f).name}...",
+            extract_video_frames_for_sprite, _done, '视频导入错误',
             f, start_sec=0.0, end_sec=float(dur_s), num_frames=int(n_f),
             target_w=w, target_h=h, fit_mode=fit_m,
         )
@@ -2798,10 +2796,10 @@ class SprManagerDialog(QDialog):
             return
         self._playing = not self._playing
         if self._playing:
-            self.btnPlay.setText("⏸ Пауза")
+            self.btnPlay.setText('⏸ 暂停')
             self._timer.start(max(30, int(1000 / self.spFps.value())))
         else:
-            self.btnPlay.setText("▶ Играть")
+            self.btnPlay.setText('▶ 播放')
             self._timer.stop()
 
     def _update_timer_fps(self) -> None:
@@ -2810,7 +2808,7 @@ class SprManagerDialog(QDialog):
 
     def _step(self, delta: int) -> None:
         self._playing = False
-        self.btnPlay.setText("▶ Играть")
+        self.btnPlay.setText('▶ 播放')
         self._timer.stop()
         if self._frames:
             nxt = (self.cur_frame + delta) % len(self._frames)
@@ -2828,9 +2826,9 @@ class SprManagerDialog(QDialog):
     # --- Save / Export ---
     def _build_spr(self) -> None:
         if not self._frames:
-            QMessageBox.warning(self, "Сборка SPR", "Сначала добавьте хотя бы 1 фото карты, логотип или текстовый кадр.")
+            QMessageBox.warning(self, 'SPR 构建', '请先至少添加 1 张地图照片、标志或文字帧。')
             return
-        out, _ = QFileDialog.getSaveFileName(self, "Сохранить GoldSrc спрайт (.spr)", self._last_spr_name, "GoldSrc Sprite (*.spr)")
+        out, _ = QFileDialog.getSaveFileName(self, '保存 GoldSrc 精灵图 (.spr)', self._last_spr_name, "GoldSrc Sprite (*.spr)")
         if not out:
             return
         self._last_spr_name = Path(out).name
@@ -2841,19 +2839,19 @@ class SprManagerDialog(QDialog):
             oxy = res.get("origin_xy", (0, 0))
             QMessageBox.information(
                 self,
-                "Спрайт .spr готов!",
-                f"Сохранено: {res['spr_path']}\n\n"
-                f"Размер: {res['width']}×{res['height']} px | Кадров: {res['num_frames']} | Вес: {res['spr_size'] // 1024} КБ\n"
-                f"Привязка Origin: ({oxy[0]}, {oxy[1]})\n"
-                f"Кидайте файл в папку cstrike/sprites/ на сервере CS 1.6!",
+                '.spr 精灵图已就绪！',
+                f"已保存： {res['spr_path']}\n\n尺寸： "
+                f"{res['width']}×{res['height']} px | 帧数： {res['num_frames']} | 重量： {res['spr_size'] // 1024} KB\nOrigin 绑定：("
+                f"{oxy[0]}, {oxy[1]})\n将文件放入 CS 1.6 服务器的 cstrike/sprites/ 文件夹！"
+                f"",
             )
 
         _run_dialog_async(
             self,
-            f"Сборка 256-цветного спрайта CS 1.6 ({len(imgs)} кадров)...",
+            f"构建 CS 1.6 256 色精灵图 ({len(imgs)} 帧）...",
             build_spr_studio_file,
             _done,
-            "Ошибка сборки SPR",
+            'SPR 构建错误',
             imgs,
             out,
             spr_type=int(self.cbSprType.currentData()),
@@ -2869,41 +2867,41 @@ class SprManagerDialog(QDialog):
 
     def _export_frames(self) -> None:
         if not self._frames:
-            QMessageBox.information(self, "Экспорт PNG", "Нет кадров для экспорта.")
+            QMessageBox.information(self, '导出 PNG', '没有可导出的帧。')
             return
-        d = QFileDialog.getExistingDirectory(self, "Папка для экспорта кадров PNG")
+        d = QFileDialog.getExistingDirectory(self, '导出 PNG 帧的文件夹')
         if not d:
             return
         for i, fr in enumerate(self._frames):
             safe = re.sub(r"[^a-zA-Z0-9_\-]", "_", fr.get("label", f"frame_{i}"))[:32] or f"frame_{i}"
             fr["image"].save(Path(d) / f"{i:02d}_{safe}.png")
-        QMessageBox.information(self, "Готово", f"Сохранено PNG-кадров: {len(self._frames)} в\n{d}")
+        QMessageBox.information(self, '完成', f"已保存 PNG 帧：{len(self._frames)} 在\n{d}")
 
     def _export_gif(self) -> None:
         if not self._frames:
-            QMessageBox.information(self, "Экспорт GIF", "Нет кадров для экспорта.")
+            QMessageBox.information(self, '导出 GIF', '没有可导出的帧。')
             return
-        out, _ = QFileDialog.getSaveFileName(self, "Сохранить анимацию в GIF", Path(self._last_spr_name).stem + ".gif", "GIF (*.gif)")
+        out, _ = QFileDialog.getSaveFileName(self, '将动画保存为 GIF', Path(self._last_spr_name).stem + ".gif", "GIF (*.gif)")
         if not out:
             return
         export_sprite_frames_gif([f["image"] for f in self._frames], out, fps=int(self.spFps.value()))
-        QMessageBox.information(self, "GIF готов!", f"Сохранено:\n{out}")
+        QMessageBox.information(self, 'GIF 已就绪！', f"已保存：\n{out}")
 
     def _copy_server_manifest(self) -> None:
         if not self._frames:
-            QMessageBox.information(self, "Список кадров", "Сначала добавьте кадры.")
+            QMessageBox.information(self, '帧列表', '先添加帧。')
             return
         txt = format_sprite_server_manifest(self._last_spr_name, [f.get("label", f"frame_{i}") for i, f in enumerate(self._frames)])
         cb = QtWidgets.QApplication.clipboard()
         if cb is not None:
             cb.setText(txt)
-        QMessageBox.information(self, "Скопировано!", f"Список всех {len(self._frames)} кадров скопирован в буфер:\n\n{txt[:600]}")
+        QMessageBox.information(self, '已复制！', f"全部列表 {len(self._frames)} 帧已复制到剪贴板：\n\n{txt[:600]}")
 
     def _gen_hud_from_3d(self) -> None:
         if self.vp is None or self.vp.primary is None:
-            QMessageBox.warning(self, "HUD-спрайт", "Сначала откройте 3D-модель оружия (.mdl) в главном окне.")
+            QMessageBox.warning(self, 'HUD 精灵图', '请先在主窗口打开武器 3D 模型（.mdl）。')
             return
-        out_d = QFileDialog.getExistingDirectory(self, "Выберите папку для сохранения 640hud_*.spr и weapon_*.txt")
+        out_d = QFileDialog.getExistingDirectory(self, '选择保存 640hud_*.spr 和 weapon_*.txt 的文件夹')
         if not out_d:
             return
         try:
@@ -2912,11 +2910,11 @@ class SprManagerDialog(QDialog):
             res = generate_weapon_hud_spr_and_txt(raw, wname, out_d)
             self._open_spr_path(res["spr_path"])
             QMessageBox.information(
-                self, "HUD-спрайт готов!",
-                f"Создан CS 1.6 HUD-комплект:\n• {res['spr_path']}\n• {res['txt_path']}\n• {res['preview_png']}",
+                self, 'HUD 精灵图已就绪！',
+                f"已创建 CS 1.6 HUD 套件：\n• {res['spr_path']}\n• {res['txt_path']}\n• {res['preview_png']}",
             )
         except Exception as exc:
-            QMessageBox.critical(self, "Ошибка генерации HUD SPR", str(exc))
+            QMessageBox.critical(self, '生成 HUD SPR 时出错', str(exc))
 
 
 # ---------------------------------------------------------------------------
@@ -2938,17 +2936,17 @@ class SequenceEventsDialog(QDialog):
             for ev in (self.seq.events if self.seq else [])
         ]
 
-        seq_title = f"[{self.seq_idx}] {self.seq.label} ({self.seq.numframes} кадров)" if self.seq else "нет анимаций"
-        self.setWindowTitle(f"События и звуки анимации — {seq_title}")
+        seq_title = f"[{self.seq_idx}] {self.seq.label} ({self.seq.numframes} 帧）" if self.seq else '无动画'
+        self.setWindowTitle(f"动画事件和声音 — {seq_title}")
         self.resize(780, 480)
         lay = QVBoxLayout(self)
 
-        self.lblHdr = QLabel(f"Модель: {mdl.path.name} | Анимация: {seq_title}")
+        self.lblHdr = QLabel(f"模型： {mdl.path.name} | 动画： {seq_title}")
         self.lblHdr.setStyleSheet("font-weight: 700; color: #F6C453;")
         lay.addWidget(self.lblHdr)
 
         self.table = QTableWidget(0, 4)
-        self.table.setHorizontalHeaderLabels(["Кадр", "ID события", "Параметр / Путь WAV", "WAV на диске"])
+        self.table.setHorizontalHeaderLabels(['帧', '事件 ID', 'WAV 参数 / 路径', '磁盘上的 WAV'])
         self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
         self.table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.table.currentCellChanged.connect(self._on_row_selected)
@@ -2958,39 +2956,39 @@ class SequenceEventsDialog(QDialog):
         frm = QHBoxLayout()
         self.spFrame = QSpinBox()
         self.spFrame.setRange(0, max(1, (self.seq.numframes - 1) if self.seq else 100))
-        self.spFrame.setPrefix("Кадр: ")
+        self.spFrame.setPrefix('帧：')
         self.cbEvId = QComboBox()
         self.cbEvId.setEditable(True)
         for ev_id, desc in COMMON_CS16_EVENTS:
             self.cbEvId.addItem(f"{ev_id} — {desc}", ev_id)
         self.edOpt = QLineEdit()
-        self.edOpt.setPlaceholderText("weapons/ak47_clipout.wav или параметр вспышки (11, 21...)")
+        self.edOpt.setPlaceholderText('weapons/ak47_clipout.wav 或枪口火光参数（11, 21...）')
         bPickWav = QPushButton("WAV...")
         bPickWav.clicked.connect(self._pick_wav)
         frm.addWidget(self.spFrame); frm.addWidget(self.cbEvId, 2); frm.addWidget(self.edOpt, 3); frm.addWidget(bPickWav)
         lay.addLayout(frm)
 
         row_btn = QHBoxLayout()
-        bAdd = QPushButton("+ Добавить событие")
+        bAdd = QPushButton('+ 添加事件')
         bAdd.setProperty("accent", "ok")
         bAdd.clicked.connect(self._add_ev)
-        bUpd = QPushButton("Обновить выбранное")
+        bUpd = QPushButton('更新所选')
         bUpd.clicked.connect(self._update_ev)
-        bDel = QPushButton("Удалить")
+        bDel = QPushButton('删除')
         bDel.clicked.connect(self._del_ev)
-        bPlay = QPushButton("▶ Прослушать WAV")
+        bPlay = QPushButton('▶ 试听 WAV')
         bPlay.clicked.connect(self._play_selected)
-        bStd = QPushButton("Заменить на стандарт. звуки CS 1.6 (FastDL)")
-        bStd.setToolTip("Автоматически заменяет кастомные пути .wav на встроенные звуки CS 1.6 для экономии FastDL")
+        bStd = QPushButton('替换为 CS 1.6 标准声音 (FastDL)')
+        bStd.setToolTip('自动将自定义 .wav 路径替换为 CS 1.6 内置声音，以节省 FastDL')
         bStd.clicked.connect(self._replace_standard)
         row_btn.addWidget(bAdd); row_btn.addWidget(bUpd); row_btn.addWidget(bDel); row_btn.addWidget(bPlay); row_btn.addWidget(bStd)
         lay.addLayout(row_btn)
 
         bot = QHBoxLayout()
-        bSave = QPushButton("Сохранить события в .mdl")
+        bSave = QPushButton('将事件保存到 .mdl')
         bSave.setProperty("accent", "sparta")
         bSave.clicked.connect(self._save_to_mdl)
-        bClose = QPushButton("Закрыть")
+        bClose = QPushButton('关闭')
         bClose.clicked.connect(self.reject)
         bot.addStretch(1); bot.addWidget(bSave); bot.addWidget(bClose)
         lay.addLayout(bot)
@@ -3011,7 +3009,7 @@ class SequenceEventsDialog(QDialog):
             found = "—"
             if int(ev["event"]) in (5004, 1004):
                 p = find_cs16_sound_file(ev["options"], self.mdl.path)
-                found = f"OK ({p.parent.name})" if p else "НЕ НАЙДЕН"
+                found = f"OK ({p.parent.name})" if p else '未找到'
             for c, val in enumerate([str(ev["frame"]), str(ev["event"]), ev["options"], found]):
                 self.table.setItem(r, c, QTableWidgetItem(val))
 
@@ -3025,7 +3023,7 @@ class SequenceEventsDialog(QDialog):
     def _pick_wav(self) -> None:
         cs_m = discover_tools().get("cs16_models")
         s_dir = str(Path(cs_m).parent / "sound" / "weapons") if cs_m else ""
-        f, _ = QFileDialog.getOpenFileName(self, "Выберите WAV звук CS 1.6", s_dir, "WAV Audio (*.wav *.WAV)")
+        f, _ = QFileDialog.getOpenFileName(self, '选择 CS 1.6 WAV 声音', s_dir, "WAV Audio (*.wav *.WAV)")
         if not f:
             return
         fp = Path(f).resolve()
@@ -3056,7 +3054,7 @@ class SequenceEventsDialog(QDialog):
             opt = self.events[self.table.currentRow()]["options"]
         p = find_cs16_sound_file(opt, self.mdl.path)
         if not p:
-            QMessageBox.warning(self, "Звук не найден", f"Файл '{opt}' не найден в cstrike/sound/.")
+            QMessageBox.warning(self, '未找到声音', f"文件 '{opt}' 在 cstrike/sound/ 中未找到。")
             return
         play_wav_async(p)
 
@@ -3069,7 +3067,7 @@ class SequenceEventsDialog(QDialog):
                     ev["options"] = nxt
                     changed += 1
         self._refresh_table()
-        QMessageBox.information(self, "Стандартные звуки CS 1.6", f"Заменено путей на стандартные CS 1.6: {changed}")
+        QMessageBox.information(self, 'CS 1.6 标准声音', f"已替换为 CS 1.6 标准路径：{changed}")
 
     def _save_to_mdl(self) -> None:
         try:
@@ -3077,10 +3075,10 @@ class SequenceEventsDialog(QDialog):
             out = work / self.mdl.path.name
             res = replace_sequence_events_in_mdl(self.mdl.path, work, out, self.seq_idx, self.events)
             self.mdlUpdated.emit(res["mdl_path"])
-            QMessageBox.information(self, "Сохранено", f"События анимации ({res['event_count']} шт.) сохранены в .mdl!")
+            QMessageBox.information(self, '已保存', f"动画事件 ({res['event_count']} 个）已保存到 .mdl！")
             self.accept()
         except Exception as exc:
-            QMessageBox.critical(self, "Ошибка сохранения событий", str(exc))
+            QMessageBox.critical(self, '保存事件错误', str(exc))
 
 
 # ---------------------------------------------------------------------------
@@ -3104,7 +3102,7 @@ class UvEditorDialog(QDialog):
         self.mdl = mdl
         self.skin_family = skin_family
         self.highlight_uv = highlight_uv
-        self.setWindowTitle(f"2D UV-редактор и шаблон развёртки — {mdl.path.name}")
+        self.setWindowTitle(f"2D UV 编辑器与展开模板 — {mdl.path.name}")
         self.resize(860, 620)
         lay = QVBoxLayout(self)
 
@@ -3115,46 +3113,46 @@ class UvEditorDialog(QDialog):
         if 0 <= tex_idx < self.cbTex.count():
             self.cbTex.setCurrentIndex(tex_idx)
         self.cbTex.currentIndexChanged.connect(self._refresh_preview)
-        self.chkShowTex = QCheckBox("Показать текстуру под UV-сеткой")
+        self.chkShowTex = QCheckBox('显示 UV 网格下的贴图')
         self.chkShowTex.setChecked(True)
         self.chkShowTex.toggled.connect(self._refresh_preview)
-        top.addWidget(QLabel("Текстура:")); top.addWidget(self.cbTex, 1); top.addWidget(self.chkShowTex)
+        top.addWidget(QLabel('贴图：')); top.addWidget(self.cbTex, 1); top.addWidget(self.chkShowTex)
         lay.addLayout(top)
 
         mid = QHBoxLayout()
-        self.lblUvCanvas = QLabel("UV-развёртка")
+        self.lblUvCanvas = QLabel('UV 展开')
         self.lblUvCanvas.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lblUvCanvas.setMinimumSize(460, 440)
         self.lblUvCanvas.setStyleSheet("background: #0D1016; border: 1px solid #2A3140;")
         mid.addWidget(self.lblUvCanvas, 3)
 
         right = QVBoxLayout()
-        gb_exp = QGroupBox("Шаблон UV для Photoshop / GIMP")
+        gb_exp = QGroupBox('Photoshop / GIMP 的 UV 模板')
         vl_e = QVBoxLayout(gb_exp)
-        bExpOv = QPushButton("Экспорт UV поверх текстуры (PNG)...")
+        bExpOv = QPushButton('在贴图上导出 UV (PNG)...')
         bExpOv.setProperty("accent", "sparta")
         bExpOv.clicked.connect(lambda: self._export_uv(True))
-        bExpTr = QPushButton("Экспорт прозрачной UV-сетки (PNG)...")
+        bExpTr = QPushButton('导出透明 UV 网格 (PNG)...')
         bExpTr.clicked.connect(lambda: self._export_uv(False))
-        bImpPng = QPushButton("Загрузить отредактированную PNG обратно в MDL...")
+        bImpPng = QPushButton('将编辑好的 PNG 加载回 MDL...')
         bImpPng.setProperty("accent", "ok")
         bImpPng.clicked.connect(self._import_edited_png)
         vl_e.addWidget(bExpOv); vl_e.addWidget(bExpTr); vl_e.addWidget(bImpPng)
         right.addWidget(gb_exp)
 
-        gb_tr = QGroupBox("Трансформация UV материала")
+        gb_tr = QGroupBox('材质 UV 变换')
         tf = QFormLayout(gb_tr)
         self.spDu = QDoubleSpinBox(); self.spDu.setRange(-2.0, 2.0); self.spDu.setSingleStep(0.05)
         self.spDv = QDoubleSpinBox(); self.spDv.setRange(-2.0, 2.0); self.spDv.setSingleStep(0.05)
         self.spSu = QDoubleSpinBox(); self.spSu.setRange(0.1, 4.0); self.spSu.setValue(1.0); self.spSu.setSingleStep(0.1)
         self.spSv = QDoubleSpinBox(); self.spSv.setRange(0.1, 4.0); self.spSv.setValue(1.0); self.spSv.setSingleStep(0.1)
-        self.chkFlipU = QCheckBox("Отразить U (горизонтально)")
-        self.chkFlipV = QCheckBox("Отразить V (вертикально)")
-        self.chkRot90 = QCheckBox("Повернуть UV на 90°")
-        tf.addRow("Сдвиг U:", self.spDu); tf.addRow("Сдвиг V:", self.spDv)
-        tf.addRow("Масштаб U:", self.spSu); tf.addRow("Масштаб V:", self.spSv)
+        self.chkFlipU = QCheckBox('镜像 U（水平）')
+        self.chkFlipV = QCheckBox('翻转 V（垂直）')
+        self.chkRot90 = QCheckBox('将 UV 旋转 90°')
+        tf.addRow('U 偏移：', self.spDu); tf.addRow('偏移 V：', self.spDv)
+        tf.addRow('U 缩放：', self.spSu); tf.addRow('缩放 V：', self.spSv)
         tf.addRow("", self.chkFlipU); tf.addRow("", self.chkFlipV); tf.addRow("", self.chkRot90)
-        bApplyUv = QPushButton("Применить UV-правки в .mdl")
+        bApplyUv = QPushButton('将 UV 修改应用到 .mdl')
         bApplyUv.setProperty("accent", "sparta")
         bApplyUv.clicked.connect(self._apply_uv_transform)
         tf.addRow(bApplyUv)
@@ -3179,17 +3177,17 @@ class UvEditorDialog(QDialog):
         tidx = int(self.cbTex.currentData() or 0)
         tex = self.mdl.textures[tidx]
         suf = "_uv_tex.png" if with_tex else "_uv_wire.png"
-        p, _ = QFileDialog.getSaveFileName(self, "Сохранить UV-шаблон PNG", f"{Path(tex.name).stem}{suf}", "PNG (*.png)")
+        p, _ = QFileDialog.getSaveFileName(self, '保存 UV 模板 PNG', f"{Path(tex.name).stem}{suf}", "PNG (*.png)")
         if not p:
             return
         im = render_uv_wireframe_png(self.mdl, tidx, skin_family=self.skin_family, include_texture=with_tex, scale=2)
         im.save(p, format="PNG")
-        QMessageBox.information(self, "UV-шаблон сохранён", f"Файл готов для Photoshop/GIMP ({im.width}×{im.height}):\n{p}")
+        QMessageBox.information(self, 'UV 模板已保存', f"文件已准备好供 Photoshop/GIMP 使用 ({im.width}×{im.height}):\n{p}")
 
     def _import_edited_png(self) -> None:
         tidx = int(self.cbTex.currentData() or 0)
         tex = self.mdl.textures[tidx]
-        f, _ = QFileDialog.getOpenFileName(self, f"Загрузить новую текстуру для {tex.name}", "", "Images (*.png *.bmp *.tga *.jpg *.jpeg *.webp)")
+        f, _ = QFileDialog.getOpenFileName(self, f"为以下项加载新贴图 {tex.name}", "", "Images (*.png *.bmp *.tga *.jpg *.jpeg *.webp)")
         if not f:
             return
         from PIL import Image
@@ -3201,7 +3199,7 @@ class UvEditorDialog(QDialog):
         out = sessions_dir() / f"uv_imp_{uuid.uuid4().hex[:6]}_{self.mdl.path.name}"
         patch_mdl_binary(self.mdl, out, {tidx: {"indices": ib, "palette": pb}}, create_backup=False)
         self.mdlUpdated.emit(str(out))
-        QMessageBox.information(self, "Текстура обновлена", f"Новая текстура применена к слоту #{tidx} ({tex.name})!")
+        QMessageBox.information(self, '贴图已更新', f"新贴图已应用到槽位 #{tidx} ({tex.name})!")
         self.accept()
 
     def _apply_uv_transform(self) -> None:
@@ -3218,10 +3216,10 @@ class UvEditorDialog(QDialog):
                 rotate_90=self.chkRot90.isChecked(),
             )
             self.mdlUpdated.emit(res["mdl_path"])
-            QMessageBox.information(self, "UV обновлены", f"Трансформация UV применена ({res['modified_tris']} треугольников).")
+            QMessageBox.information(self, 'UV 已更新', f"UV 变换已应用（{res['modified_tris']} 个三角形）。")
             self.accept()
         except Exception as exc:
-            QMessageBox.critical(self, "Ошибка UV-трансформации", str(exc))
+            QMessageBox.critical(self, 'UV 变换错误', str(exc))
 
 
 # ---------------------------------------------------------------------------
@@ -3233,7 +3231,7 @@ class MdlDoctorDialog(QDialog):
 
     def __init__(self, active_mdl: MdlModel | None = None, parent=None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Доктор MDL — Лечение $bbox, Anti-Decompile, >2048 вершин и *T.mdl")
+        self.setWindowTitle('MDL 医生——修复 $bbox、Anti-Decompile、>2048 顶点和 *T.mdl')
         self.resize(820, 560)
         self._report: dict[str, Any] | None = None
 
@@ -3241,19 +3239,19 @@ class MdlDoctorDialog(QDialog):
 
         top = QHBoxLayout()
         self.edPath = QLineEdit(str(active_mdl.path) if active_mdl else "")
-        self.edPath.setPlaceholderText("Выберите файл .mdl CS 1.6 для диагностики и лечения...")
-        bPick = QPushButton("Обзор...")
+        self.edPath.setPlaceholderText('选择 CS 1.6 .mdl 文件进行诊断和修复...')
+        bPick = QPushButton('浏览...')
         bPick.clicked.connect(self._pick_mdl)
-        bDiag = QPushButton("Диагностировать")
+        bDiag = QPushButton('诊断')
         bDiag.setProperty("accent", "sparta")
         bDiag.clicked.connect(self._run_diag)
-        top.addWidget(QLabel("Файл MDL:"))
+        top.addWidget(QLabel('MDL 文件：'))
         top.addWidget(self.edPath, 1)
         top.addWidget(bPick)
         top.addWidget(bDiag)
         lay.addLayout(top)
 
-        self.lblSummary = QLabel("Нажмите «Диагностировать» для проверки заголовка, $bbox, anti-decompile ловушек и лимитов GoldSrc.")
+        self.lblSummary = QLabel('点击「诊断」检查文件头、$bbox、anti-decompile 陷阱和 GoldSrc 上限。')
         self.lblSummary.setWordWrap(True)
         self.lblSummary.setStyleSheet("color: #E8C067; font-weight: 600;")
         lay.addWidget(self.lblSummary)
@@ -3261,25 +3259,25 @@ class MdlDoctorDialog(QDialog):
         self.listIssues = QListWidget()
         lay.addWidget(self.listIssues, 1)
 
-        gbOpt = QGroupBox("Операции лечения")
+        gbOpt = QGroupBox('修复操作')
         fl = QVBoxLayout(gbOpt)
-        self.chkFixBbox = QCheckBox("Пересчитать точные $bbox / $cbox и $eyeposition (убирает пропадание модели на краю экрана)")
+        self.chkFixBbox = QCheckBox('重新计算精确的 $bbox / $cbox 和 $eyeposition（消除模型在屏幕边缘消失的问题）')
         self.chkFixBbox.setChecked(True)
-        self.chkStripTraps = QCheckBox("Снять anti-decompile ловушки (битые имена костей, текстур, анимаций, bodygroups, циклы костей)")
+        self.chkStripTraps = QCheckBox('去除 anti-decompile 陷阱（损坏的骨骼名、贴图名、动画名、bodygroups、骨骼循环）')
         self.chkStripTraps.setChecked(True)
-        self.chkSplit2048 = QCheckBox("Авто-разбить сабмодели >2048 вершин на безопасные чанки (<=1850 вершин)")
+        self.chkSplit2048 = QCheckBox('自动将 >2048 个顶点的子模型拆分为安全块（<=1850 个顶点）')
         self.chkSplit2048.setChecked(True)
-        self.chkEmbedT = QCheckBox("Вшить внешние текстуры *T.mdl внутрь основного .mdl")
+        self.chkEmbedT = QCheckBox('将外部贴图 *T.mdl 内嵌进主 .mdl')
         self.chkEmbedT.setChecked(True)
         for chk in (self.chkFixBbox, self.chkStripTraps, self.chkSplit2048, self.chkEmbedT):
             fl.addWidget(chk)
         lay.addWidget(gbOpt)
 
         bot = QHBoxLayout()
-        bFix = QPushButton("Вылечить модель и открыть в 3D")
+        bFix = QPushButton('修复模型并在 3D 中打开')
         bFix.setProperty("accent", "ok")
         bFix.clicked.connect(self._run_repair)
-        bClose = QPushButton("Закрыть")
+        bClose = QPushButton('关闭')
         bClose.clicked.connect(self.reject)
         bot.addWidget(bFix, 1)
         bot.addWidget(bClose)
@@ -3289,7 +3287,7 @@ class MdlDoctorDialog(QDialog):
             self._run_diag()
 
     def _pick_mdl(self) -> None:
-        f, _ = QFileDialog.getOpenFileName(self, "Выберите файл .mdl CS 1.6", "", "CS 1.6 MDL (*.mdl *.MDL)")
+        f, _ = QFileDialog.getOpenFileName(self, '选择 CS 1.6 .mdl 文件', "", "CS 1.6 MDL (*.mdl *.MDL)")
         if f:
             self.edPath.setText(f)
             self._run_diag()
@@ -3297,19 +3295,19 @@ class MdlDoctorDialog(QDialog):
     def _run_diag(self) -> None:
         p_str = self.edPath.text().strip()
         if not p_str or not Path(p_str).is_file():
-            QMessageBox.information(self, "Доктор MDL", "Выберите существующий файл .mdl.")
+            QMessageBox.information(self, 'MDL 医生', '选择现有的 .mdl 文件。')
             return
         try:
             rep = diagnose_mdl_doctor(p_str)
             self._report = rep
             self.listIssues.clear()
-            status = "ЗДОРОВА (ошибок нет)" if rep["healthy"] else f"НУЖНО ЛЕЧЕНИЕ ({len(rep['issues'])} замечаний)"
+            status = '健康（无错误）' if rep["healthy"] else f"需要修复（{len(rep['issues'])} 条备注）"
             self.lblSummary.setText(
-                f"{rep['name']} — {status} | Полигонов: {rep['tris']} | Костей: {rep['bones']} | "
-                f"Текстур: {rep['textures']} | Анимаций: {rep['sequences']}"
+                f"{rep['name']} — {status} | 多边形：{rep['tris']} | 骨骼： {rep['bones']} | 贴图："
+                f"{rep['textures']} | 动画： {rep['sequences']}"
             )
             if not rep["issues"]:
-                it = QListWidgetItem("[OK] Критических дефектов, ловушек anti-decompile и ошибок $bbox не обнаружено.")
+                it = QListWidgetItem('[OK] 未发现严重缺陷、anti-decompile 陷阱和 $bbox 错误。')
                 it.setForeground(QColor("#5CE69A"))
                 self.listIssues.addItem(it)
             else:
@@ -3324,12 +3322,12 @@ class MdlDoctorDialog(QDialog):
                         it.setForeground(QColor("#78D2FF"))
                     self.listIssues.addItem(it)
         except Exception as exc:
-            QMessageBox.critical(self, "Ошибка диагностики MDL", str(exc))
+            QMessageBox.critical(self, 'MDL 诊断错误', str(exc))
 
     def _run_repair(self) -> None:
         p_str = self.edPath.text().strip()
         if not p_str or not Path(p_str).is_file():
-            QMessageBox.information(self, "Доктор MDL", "Сначала выберите файл .mdl.")
+            QMessageBox.information(self, 'MDL 医生', '请先选择 .mdl 文件。')
             return
         src = Path(p_str)
         work = sessions_dir() / f"doc_{uuid.uuid4().hex[:6]}_{src.stem}"
@@ -3342,17 +3340,17 @@ class MdlDoctorDialog(QDialog):
             fixes_txt = "\n• ".join(res["fixes"])
             QMessageBox.information(
                 self,
-                "Модель вылечена!",
-                f"Файл готов и открыт в 3D ({res['mdl_size'] // 1024} КБ):\n{res['mdl_path']}\n\n"
-                f"Выполненные исправления:\n• {fixes_txt}",
+                '模型已修复！',
+                f"文件就绪并已在 3D 中打开 ({res['mdl_size'] // 1024} KB)：\n{res['mdl_path']}\n\n已完成的修复：\n• "
+                f"{fixes_txt}",
             )
 
         _run_dialog_async(
             self,
-            f"Доктор MDL лечит {src.name}...",
+            f"MDL 医生正在修复 {src.name}...",
             repair_mdl_doctor,
             _done,
-            "Ошибка лечения MDL",
+            'MDL 修复错误',
             src,
             work,
             out_p,
@@ -3376,17 +3374,17 @@ class HitboxFairplayDialog(QDialog):
         self.mdl_path = active_mdl.path
         self.ref_path: Path | None = None
         self._report: dict[str, Any] | None = None
-        self.setWindowTitle(f"Контроль честности хитбоксов (CS 1.6 Fair-Play) — {active_mdl.path.name}")
+        self.setWindowTitle(f"命中盒公平性检查 (CS 1.6 Fair-Play) — {active_mdl.path.name}")
         self.resize(860, 600)
 
         lay = QVBoxLayout(self)
 
         top = QHBoxLayout()
-        self.lblScore = QLabel("Анализ модели...")
+        self.lblScore = QLabel('正在分析模型...')
         self.lblScore.setWordWrap(True)
         self.lblScore.setStyleSheet("font-size: 14px; font-weight: 700; color: #F6C453;")
-        bPickRef = QPushButton("Эталон...")
-        bPickRef.setToolTip("Выбрать свой эталонный .mdl игрока CS 1.6 (по умолчанию Steam sas.mdl)")
+        bPickRef = QPushButton('标准...')
+        bPickRef.setToolTip('选择自己的 CS 1.6 玩家参考 .mdl（默认 Steam sas.mdl）')
         bPickRef.clicked.connect(self._pick_ref)
         top.addWidget(self.lblScore, 1)
         top.addWidget(bPickRef)
@@ -3396,27 +3394,27 @@ class HitboxFairplayDialog(QDialog):
         self.lblMetrics.setWordWrap(True)
         lay.addWidget(self.lblMetrics)
 
-        self.chkOverlay3d = QCheckBox("Показать эталонные хитбоксы Steam CS 1.6 в 3D-окне поверх скина (Золотой = Голова, Голубой = Тело)")
+        self.chkOverlay3d = QCheckBox('在 3D 窗口中皮肤上方显示 Steam CS 1.6 标准命中盒（金色 = 头部，蓝色 = 身体）')
         self.chkOverlay3d.toggled.connect(self._toggle_overlay)
         lay.addWidget(self.chkOverlay3d)
 
         self.tbl = QTableWidget(0, 6)
-        self.tbl.setHorizontalHeaderLabels(["Hitgroup", "Зона тела", "Эталон", "Скин", "Сдвиг 3D (u)", "Статус"])
+        self.tbl.setHorizontalHeaderLabels(["Hitgroup", '身体区域', '参考', '皮肤', '3D 偏移 (u)', '状态'])
         self.tbl.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         lay.addWidget(self.tbl, 1)
 
         act_row = QHBoxLayout()
-        bAlign = QPushButton("Выровнять скин под честные хитбоксы CS 1.6 (Fair-Play)")
+        bAlign = QPushButton('将皮肤对齐 CS 1.6 的公平命中盒 (Fair-Play)')
         bAlign.setProperty("accent", "sparta")
-        bAlign.setToolTip("Масштабирует и ставит скин на пол по росту Steam CS 1.6 + ставит честные 21 хитбокс (сохраняя 111 анимаций)")
+        bAlign.setToolTip('按 Steam CS 1.6 的身高缩放皮肤并将其放到地面上 + 设置真实的 21 个命中盒（保留 111 个动画）')
         bAlign.clicked.connect(self._run_align_fairplay)
 
-        bAutofit = QPushButton("Подогнать хитбоксы по геометрии (<5 мс)")
+        bAutofit = QPushButton('按几何体适配命中盒（<5 毫秒）')
         bAutofit.setProperty("accent", "ok")
-        bAutofit.setToolTip("Мгновенный бинарный патч: строит точные хитбоксы по костям и вершинам текущей модели")
+        bAutofit.setToolTip('即时二进制补丁：根据当前模型的骨骼和顶点构建精确命中盒')
         bAutofit.clicked.connect(self._run_autofit)
 
-        bClose = QPushButton("Закрыть")
+        bClose = QPushButton('关闭')
         bClose.clicked.connect(self.accept)
 
         act_row.addWidget(bAlign, 2)
@@ -3427,7 +3425,7 @@ class HitboxFairplayDialog(QDialog):
         self._refresh_report()
 
     def _pick_ref(self) -> None:
-        f, _ = QFileDialog.getOpenFileName(self, "Выберите эталонную модель игрока CS 1.6 (.mdl)", "", "CS 1.6 MDL (*.mdl *.MDL)")
+        f, _ = QFileDialog.getOpenFileName(self, '选择 CS 1.6 玩家参考模型 (.mdl)', "", "CS 1.6 MDL (*.mdl *.MDL)")
         if f:
             self.ref_path = Path(f)
             self._refresh_report()
@@ -3447,11 +3445,11 @@ class HitboxFairplayDialog(QDialog):
             sc = rep["fairplay_score"]
             col = "#5CE69A" if sc >= 82 else ("#F6C453" if sc >= 55 else "#FF6B6B")
             self.lblScore.setStyleSheet(f"font-size: 14px; font-weight: 700; color: {col};")
-            self.lblScore.setText(f"Оценка честности: {sc} / 100 — {rep['verdict']}")
+            self.lblScore.setText(f"真实度评分： {sc} / 100 — {rep['verdict']}")
             self.lblMetrics.setText(
-                f"Эталон: {rep['ref_name']} | Рост модели: {rep['model_height']} u (эталон {rep['ref_height']} u, Δ={rep['height_delta']:+.2f} u) | "
-                f"Смещение головы vs эталон: {rep['head_mesh_vs_ref_dz']:+.2f} u | vs свой хитбокс: {rep['head_mesh_vs_own_dz']:+.2f} u | "
-                f"Ноги (пол Z): {rep['feet_z_delta']:+.2f} u"
+                f"参考： {rep['ref_name']} | 模型身高： {rep['model_height']} u（标准 {rep['ref_height']} u, Δ={rep['height_delta']:+.2f} u) | 头部相对参考的偏移： "
+                f"{rep['head_mesh_vs_ref_dz']:+.2f} u | vs 自己的命中盒： {rep['head_mesh_vs_own_dz']:+.2f} u | 腿部（地面 Z）： "
+                f"{rep['feet_z_delta']:+.2f} u"
             )
             rows = rep["rows"]
             self.tbl.setRowCount(len(rows))
@@ -3464,7 +3462,7 @@ class HitboxFairplayDialog(QDialog):
                 it_st = QTableWidgetItem(r["status"])
                 if r["status"] == "OK":
                     it_st.setForeground(QColor("#5CE69A"))
-                elif r["status"] == "СДВИГ":
+                elif r["status"] == '偏移':
                     it_st.setForeground(QColor("#F6C453"))
                 else:
                     it_st.setForeground(QColor("#FF6B6B"))
@@ -3472,7 +3470,7 @@ class HitboxFairplayDialog(QDialog):
             if self.chkOverlay3d.isChecked():
                 self._toggle_overlay(True)
         except Exception as exc:
-            self.lblScore.setText(f"Ошибка анализа: {exc}")
+            self.lblScore.setText(f"分析错误： {exc}")
 
     def _run_align_fairplay(self) -> None:
         work = sessions_dir() / f"fairplay_{uuid.uuid4().hex[:6]}_{self.mdl_path.stem}"
@@ -3484,18 +3482,18 @@ class HitboxFairplayDialog(QDialog):
             self._refresh_report()
             QMessageBox.information(
                 self,
-                "Скин выровнен (Fair-Play)!",
-                f"Оценка честности: {res['score_before']} → {res['score_after']} / 100\n"
-                f"Смещение головы dZ: {res['head_dz_before']:+.2f} u → {res['head_dz_after']:+.2f} u\n"
-                f"Масштаб: {res['scale_applied']}x | Сдвиг Z: {res['z_shift_applied']:+.2f} u | Хитбоксов синхронизировано: {res['hitboxes_matched']}",
+                '皮肤已对齐 (Fair-Play)！',
+                f"真实度评分： {res['score_before']} → {res['score_after']} / 100\n头部偏移 dZ："
+                f"{res['head_dz_before']:+.2f} u → {res['head_dz_after']:+.2f} u\n缩放："
+                f"{res['scale_applied']}x | Z 偏移： {res['z_shift_applied']:+.2f} u | 已同步命中盒： {res['hitboxes_matched']}",
             )
 
         _run_dialog_async(
             self,
-            f"Fair-Play выравнивание {self.mdl_path.name}...",
+            f"Fair-Play 对齐 {self.mdl_path.name}...",
             align_player_skin_to_fair_hitboxes,
             _done,
-            "Ошибка Fair-Play выравнивания",
+            'Fair-Play 对齐错误',
             self.mdl_path,
             work,
             out_p,
@@ -3511,11 +3509,11 @@ class HitboxFairplayDialog(QDialog):
             self._refresh_report()
             QMessageBox.information(
                 self,
-                "Хитбоксы подогнаны!",
-                f"Обновлено {res['updated_hitboxes']} из {res['total_hitboxes']} хитбоксов по реальной геометрии (бинарный патч без потери анимаций).",
+                '命中盒已适配！',
+                f"已更新 {res['updated_hitboxes']} / {res['total_hitboxes']} 个按真实几何生成的命中盒（二进制补丁，不丢失动画）。",
             )
         except Exception as exc:
-            QMessageBox.critical(self, "Ошибка авто-подгонки хитбоксов", str(exc))
+            QMessageBox.critical(self, '命中盒自动适配错误', str(exc))
 
 
 # ---------------------------------------------------------------------------
@@ -3527,7 +3525,7 @@ class ModernPortWizardDialog(QDialog):
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Мастер порта CS:GO / CS2 / Sketchfab → CS 1.6 (Запекание PBR → 256 цветов)")
+        self.setWindowTitle('CS:GO / CS2 / Sketchfab → CS 1.6 移植向导（PBR 烘焙 → 256 色）')
         self.resize(940, 680)
         self._pbr_edits: dict[str, QLineEdit] = {}
 
@@ -3535,16 +3533,16 @@ class ModernPortWizardDialog(QDialog):
 
         top = QHBoxLayout()
         self.edSrc = QLineEdit()
-        self.edSrc.setPlaceholderText("Выберите 3D-модель (GLB / GLTF / FBX / OBJ / DAE / STL / PLY)...")
-        bSrc = QPushButton("Выбрать 3D-файл...")
+        self.edSrc.setPlaceholderText('选择 3D 模型 (GLB / GLTF / FBX / OBJ / DAE / STL / PLY)...')
+        bSrc = QPushButton('选择 3D 文件...')
         bSrc.setProperty("accent", "sparta")
         bSrc.clicked.connect(self._pick_src)
-        top.addWidget(QLabel("Исходник 3D:"))
+        top.addWidget(QLabel('3D 源：'))
         top.addWidget(self.edSrc, 1)
         top.addWidget(bSrc)
         lay.addLayout(top)
 
-        self.lblInspect = QLabel("Поддерживаются встроенные PBR-текстуры GLB/GLTF и ручные карты BaseColor / Normal / AO / Roughness / Emissive.")
+        self.lblInspect = QLabel('支持 GLB/GLTF 内置 PBR 贴图和手动 BaseColor / Normal / AO / Roughness / Emissive 贴图。')
         self.lblInspect.setWordWrap(True)
         self.lblInspect.setStyleSheet("color: #E8C067;")
         lay.addWidget(self.lblInspect)
@@ -3553,15 +3551,15 @@ class ModernPortWizardDialog(QDialog):
 
         # Left column: CS 1.6 Role & Geometry settings + Optional PBR Overrides
         left_col = QVBoxLayout()
-        gbGeo = QGroupBox("1. Назначение и пропорции в CS 1.6")
+        gbGeo = QGroupBox('1. CS 1.6 中的用途与比例')
         fg = QFormLayout(gbGeo)
 
         self.cbRole = QComboBox()
         for r_key, r_lbl in PORT_ROLES:
             self.cbRole.addItem(r_lbl, r_key)
-        fg.addRow("Тип модели:", self.cbRole)
+        fg.addRow('模型类型：', self.cbRole)
 
-        self.chkYup = QCheckBox("Авто-поворот Y-up → Z-up (Sketchfab / Blender / FBX / GLB)")
+        self.chkYup = QCheckBox('自动旋转 Y-up → Z-up（Sketchfab / Blender / FBX / GLB）')
         self.chkYup.setChecked(True)
         fg.addRow(self.chkYup)
 
@@ -3569,35 +3567,35 @@ class ModernPortWizardDialog(QDialog):
         self.spYaw.setRange(-180.0, 180.0)
         self.spYaw.setSingleStep(90.0)
         self.spYaw.setValue(0.0)
-        fg.addRow("Доп. поворот Yaw °:", self.spYaw)
+        fg.addRow('额外 Yaw 旋转 °：', self.spYaw)
 
         self.spSize = QDoubleSpinBox()
         self.spSize.setRange(0.0, 200.0)
         self.spSize.setSingleStep(2.0)
         self.spSize.setValue(0.0)
-        self.spSize.setSpecialValueText("Авто по роли CS 1.6")
-        fg.addRow("Размер (юниты):", self.spSize)
+        self.spSize.setSpecialValueText('按 CS 1.6 角色自动')
+        fg.addRow('尺寸（单位）：', self.spSize)
 
         self.spMaxTris = QSpinBox()
         self.spMaxTris.setRange(200, 20000)
         self.spMaxTris.setSingleStep(500)
         self.spMaxTris.setValue(3500)
-        fg.addRow("Бюджет полигонов:", self.spMaxTris)
+        fg.addRow('多边形预算：', self.spMaxTris)
 
         self.cbTexSize = QComboBox()
         for ts in (128, 256, 512):
             self.cbTexSize.addItem(f"{ts} × {ts} (8-bit BMP)", ts)
         self.cbTexSize.setCurrentIndex(1)
-        fg.addRow("Размер текстуры:", self.cbTexSize)
+        fg.addRow('贴图大小：', self.cbTexSize)
         left_col.addWidget(gbGeo)
 
-        gbPbr = QGroupBox("2. PBR-карты (опционально — заменяют/дополняют встроенные из GLB)")
+        gbPbr = QGroupBox('2. PBR 贴图（可选——替换/补充 GLB 中内置的贴图）')
         fp = QFormLayout(gbPbr)
 
         def _add_pbr_picker(key: str, label: str) -> None:
             row = QHBoxLayout()
             ed = QLineEdit()
-            ed.setPlaceholderText("Авто из GLB или выберите PNG/JPG/TGA...")
+            ed.setPlaceholderText('自动从 GLB 获取，或选择 PNG/JPG/TGA...')
             b = QPushButton("...")
             b.clicked.connect(lambda _=False, e=ed, lbl=label: self._pick_img(e, lbl))
             row.addWidget(ed, 1)
@@ -3610,63 +3608,63 @@ class ModernPortWizardDialog(QDialog):
             ("normal", "Normal Map:"),
             ("ao", "Ambient Occlusion:"),
             ("roughness", "Roughness / MR:"),
-            ("emissive", "Emissive (свечение):"),
+            ("emissive", 'Emissive（发光）：'),
         ]:
             _add_pbr_picker(pk, pl)
 
         self.slNorm = QSlider(Qt.Orientation.Horizontal); self.slNorm.setRange(0, 150); self.slNorm.setValue(75)
         self.slAo = QSlider(Qt.Orientation.Horizontal); self.slAo.setRange(0, 100); self.slAo.setValue(75)
         self.slSpec = QSlider(Qt.Orientation.Horizontal); self.slSpec.setRange(0, 100); self.slSpec.setValue(35)
-        fp.addRow("Рельеф Normal:", self.slNorm)
-        fp.addRow("Тени AO:", self.slAo)
-        fp.addRow("Блики Specular:", self.slSpec)
+        fp.addRow('Normal 浮雕：', self.slNorm)
+        fp.addRow('AO 阴影：', self.slAo)
+        fp.addRow('Specular 高光：', self.slSpec)
         left_col.addWidget(gbPbr)
         mid.addLayout(left_col, 3)
 
         # Right column: Live PBR Before / After Preview
-        gbPrev = QGroupBox("3. Предпросмотр запекания PBR → GoldSrc (256 цв.)")
+        gbPrev = QGroupBox('3. PBR → GoldSrc 烘焙预览（256 色）')
         vp = QVBoxLayout(gbPrev)
-        self.lblBefore = QLabel("ДО (плоский Albedo)")
+        self.lblBefore = QLabel('之前（平面 Albedo）')
         self.lblBefore.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lblBefore.setMinimumSize(240, 210)
         self.lblBefore.setStyleSheet("background: #14171D; border: 1px solid #353B45;")
 
-        self.lblAfter = QLabel("ПОСЛЕ (запечённый объём PBR → 256 цв.)")
+        self.lblAfter = QLabel('之后（烘焙 PBR 体积 → 256 色）')
         self.lblAfter.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lblAfter.setMinimumSize(240, 210)
         self.lblAfter.setStyleSheet("background: #14171D; border: 1px solid #353B45;")
 
-        bPrev = QPushButton("Предпросмотр PBR → GoldSrc (256 цв.)")
+        bPrev = QPushButton('PBR → GoldSrc 预览（256 色）')
         bPrev.clicked.connect(self._preview_pbr)
-        vp.addWidget(QLabel("Оригинал BaseColor:"))
+        vp.addWidget(QLabel('BaseColor 原图：'))
         vp.addWidget(self.lblBefore, 1)
-        vp.addWidget(QLabel("Результат для CS 1.6 (Normal + AO + Блики + Emissive):"))
+        vp.addWidget(QLabel('CS 1.6 的结果（Normal + AO + 高光 + Emissive）：'))
         vp.addWidget(self.lblAfter, 1)
         vp.addWidget(bPrev)
         mid.addWidget(gbPrev, 2)
         lay.addLayout(mid, 1)
 
         bot = QHBoxLayout()
-        bPort = QPushButton("Портировать в CS 1.6 (.mdl) и открыть в 3D")
+        bPort = QPushButton('移植到 CS 1.6（.mdl）并在 3D 中打开')
         bPort.setProperty("accent", "ok")
         bPort.clicked.connect(self._run_port)
-        bClose = QPushButton("Закрыть")
+        bClose = QPushButton('关闭')
         bClose.clicked.connect(self.reject)
         bot.addWidget(bPort, 1)
         bot.addWidget(bClose)
         lay.addLayout(bot)
 
     def _pick_img(self, ed: QLineEdit, title: str) -> None:
-        f, _ = QFileDialog.getOpenFileName(self, f"Выбрать текстуру ({title})", "", "Images (*.png *.jpg *.jpeg *.tga *.bmp *.webp)")
+        f, _ = QFileDialog.getOpenFileName(self, f"选择贴图 ({title})", "", "Images (*.png *.jpg *.jpeg *.tga *.bmp *.webp)")
         if f:
             ed.setText(f)
 
     def _pick_src(self) -> None:
         f, _ = QFileDialog.getOpenFileName(
             self,
-            "Выберите 3D-модель (CS:GO / CS2 / Sketchfab)",
+            '选择 3D 模型（CS:GO / CS2 / Sketchfab）',
             "",
-            "3D Models (*.glb *.gltf *.fbx *.obj *.dae *.stl *.ply);;Все файлы (*.*)",
+            '3D Models (*.glb *.gltf *.fbx *.obj *.dae *.stl *.ply);;所有文件 (*.*)',
         )
         if not f:
             return
@@ -3675,12 +3673,12 @@ class ModernPortWizardDialog(QDialog):
             info = inspect_modern_3d_file(f)
             pbr_mats = sum(1 for m in info["materials"] if any((m["normal"], m["ao"], m["mr"], m["emissive"])))
             self.lblInspect.setText(
-                f"{info['name']} | Треугольников: {info['triangles']} | Материалов: {len(info['materials'])} "
-                f"(с встроенными PBR-картами: {pbr_mats}) | Габариты: {info['extents']}"
+                f"{info['name']} | 三角形：{info['triangles']} | 材质： {len(info['materials'])}（带内置 PBR 贴图："
+                f"{pbr_mats}) | 尺寸：{info['extents']}"
             )
             self._preview_pbr()
         except Exception as exc:
-            self.lblInspect.setText(f"Не удалось проанализировать 3D-файл: {exc}")
+            self.lblInspect.setText(f"无法分析 3D 文件： {exc}")
 
     def _collect_overrides(self) -> dict[str, str | None]:
         return {k: (ed.text().strip() or None) for k, ed in self._pbr_edits.items()}
@@ -3712,8 +3710,8 @@ class ModernPortWizardDialog(QDialog):
                 imgs[k] = Image.open(path_s)
 
         if imgs["base"] is None:
-            self.lblBefore.setText("Нет текстуры BaseColor")
-            self.lblAfter.setText("Выберите GLB с текстурой или BaseColor вручную")
+            self.lblBefore.setText('无 BaseColor 贴图')
+            self.lblAfter.setText('选择带贴图的 GLB 或手动选择 BaseColor')
             return
 
         baked = bake_pbr_to_goldsrc_diffuse(
@@ -3736,7 +3734,7 @@ class ModernPortWizardDialog(QDialog):
     def _run_port(self) -> None:
         src_s = self.edSrc.text().strip()
         if not src_s or not Path(src_s).is_file():
-            QMessageBox.information(self, "Мастер порта", "Сначала выберите исходную 3D-модель (GLB/FBX/OBJ/DAE/STL/PLY).")
+            QMessageBox.information(self, '移植制作工具', '请先选择源 3D 模型 (GLB/FBX/OBJ/DAE/STL/PLY)。')
             return
         src = Path(src_s)
         role = str(self.cbRole.currentData() or "v_weapon")
@@ -3749,19 +3747,19 @@ class ModernPortWizardDialog(QDialog):
             self.mdlUpdated.emit(res["mdl_path"])
             QMessageBox.information(
                 self,
-                "Порт в CS 1.6 завершён!",
-                f"Модель готова и открыта в 3D ({res['mdl_size'] // 1024} КБ):\n{res['mdl_path']}\n\n"
-                f"Роль: {res['role']} | Полигонов: {res['before_tris']} → {res['after_tris']} | "
-                f"Чанков: {res['chunks']} | Запечено PBR-материалов: {res['pbr_baked_materials']} / {res['materials']}",
+                '移植到 CS 1.6 完成！',
+                f"模型已就绪并在 3D 中打开（{res['mdl_size'] // 1024} KB)：\n{res['mdl_path']}\n\n角色： "
+                f"{res['role']} | 多边形：{res['before_tris']} → {res['after_tris']} | 数据块： "
+                f"{res['chunks']} | 已烘焙的 PBR 材质： {res['pbr_baked_materials']} / {res['materials']}",
             )
             self.accept()
 
         _run_dialog_async(
             self,
-            f"Портирование {src.name} в CS 1.6 ({role}) + запекание PBR...",
+            f"移植 {src.name} 在 CS 1.6 中（{role}) + PBR 烘焙...",
             port_modern_3d_to_cs16_mdl,
             _done,
-            "Ошибка порта в CS 1.6",
+            '移植到 CS 1.6 出错',
             src,
             work,
             out_p,
@@ -3789,7 +3787,7 @@ class InspectAnimDialog(QDialog):
         super().__init__(parent)
         self.mdl = active_mdl
         self.donor_mdl: MdlModel | None = None
-        self.setWindowTitle(f"Мастер осмотра оружия (Inspect) & Анимации — {active_mdl.path.name}")
+        self.setWindowTitle(f"武器检视（Inspect）与动画向导 — {active_mdl.path.name}")
         self.resize(860, 580)
 
         lay = QVBoxLayout(self)
@@ -3804,72 +3802,72 @@ class InspectAnimDialog(QDialog):
         for pk, pl in INSPECT_PRESETS:
             self.cbPreset.addItem(pl, pk)
         self.cbPreset.currentIndexChanged.connect(self._on_preset_changed)
-        fg.addRow("Стиль осмотра:", self.cbPreset)
+        fg.addRow('检视样式：', self.cbPreset)
 
         self.edSeqName = QLineEdit("inspect")
-        fg.addRow("Имя секвенции:", self.edSeqName)
+        fg.addRow('序列名称：', self.edSeqName)
 
         self.spFps = QDoubleSpinBox(); self.spFps.setRange(10.0, 90.0); self.spFps.setValue(30.0)
         fg.addRow("FPS:", self.spFps)
 
         self.spFrames = QSpinBox(); self.spFrames.setRange(20, 200); self.spFrames.setValue(90)
-        fg.addRow("Длина (кадров):", self.spFrames)
+        fg.addRow('长度（帧）：', self.spFrames)
 
         self.spIntensity = QDoubleSpinBox(); self.spIntensity.setRange(0.3, 1.8); self.spIntensity.setSingleStep(0.1); self.spIntensity.setValue(1.0)
-        fg.addRow("Амплитуда наклона:", self.spIntensity)
+        fg.addRow('倾斜幅度：', self.spIntensity)
 
-        self.chkReplace = QCheckBox("Заменить существующую секвенцию с таким же именем (не сдвигая индексы остальных)")
+        self.chkReplace = QCheckBox('替换同名的现有序列（不移动其他序列的索引）')
         self.chkReplace.setChecked(True)
         fg.addRow(self.chkReplace)
         lg.addLayout(fg)
 
-        bGen = QPushButton("Сгенерировать анимацию inspect и открыть в 3D")
+        bGen = QPushButton('生成 inspect 动画并在 3D 中打开')
         bGen.setProperty("accent", "sparta")
         bGen.clicked.connect(self._run_generate_inspect)
         lg.addWidget(bGen)
 
-        lg.addWidget(QLabel("Готовый фрагмент AMXX 1.10 + ReAPI (появится после генерации с точным индексом):"))
+        lg.addWidget(QLabel('成品 AMXX 1.10 + ReAPI 代码片段（生成后会出现，带准确索引）：'))
         self.edAmxx = QPlainTextEdit()
         self.edAmxx.setReadOnly(True)
         self.edAmxx.setMinimumHeight(110)
         lg.addWidget(self.edAmxx, 1)
-        tabs.addTab(t_gen, "1. Генератор Inspect")
+        tabs.addTab(t_gen, '1. Inspect 生成器')
 
         # --- Sub-tab 2: Donor Sequence Transfer ---
         t_don = QWidget()
         ld = QVBoxLayout(t_don)
         row_d = QHBoxLayout()
         self.edDonor = QLineEdit()
-        self.edDonor.setPlaceholderText("Выберите донорский .mdl с нужной анимацией (inspect / draw / reload)...")
-        bPickDon = QPushButton("Выбрать донора...")
+        self.edDonor.setPlaceholderText('选择带有所需动画的供体 .mdl (inspect / draw / reload)...')
+        bPickDon = QPushButton('选择供体...')
         bPickDon.clicked.connect(self._pick_donor)
-        row_d.addWidget(QLabel("Донор MDL:"))
+        row_d.addWidget(QLabel('供体 MDL：'))
         row_d.addWidget(self.edDonor, 1)
         row_d.addWidget(bPickDon)
         ld.addLayout(row_d)
 
-        self.lblDonCompat = QLabel("Выберите донорскую модель .mdl для проверки совместимости скелета.")
+        self.lblDonCompat = QLabel('选择供体 .mdl 模型以检查骨骼兼容性。')
         self.lblDonCompat.setWordWrap(True)
         self.lblDonCompat.setStyleSheet("color: #E8C067;")
         ld.addWidget(self.lblDonCompat)
 
         fd = QFormLayout()
         self.cbDonSeq = QComboBox()
-        fd.addRow("Секвенция донора:", self.cbDonSeq)
+        fd.addRow('供体序列：', self.cbDonSeq)
         self.edDonName = QLineEdit()
-        self.edDonName.setPlaceholderText("Оставьте пустым, чтобы сохранить имя донора...")
-        fd.addRow("Имя в целевой модели:", self.edDonName)
-        self.chkDonReplace = QCheckBox("Заменить, если секвенция с таким именем уже есть")
+        self.edDonName.setPlaceholderText('留空以保留供体名称...')
+        fd.addRow('目标模型中的名称：', self.edDonName)
+        self.chkDonReplace = QCheckBox('如果已有同名序列则替换')
         self.chkDonReplace.setChecked(True)
         fd.addRow(self.chkDonReplace)
         ld.addLayout(fd)
 
-        bTransfer = QPushButton("Перенести секвенцию + звуки (event 5004) в текущую модель")
+        bTransfer = QPushButton('将序列 + 声音（event 5004）转移到当前模型')
         bTransfer.setProperty("accent", "ok")
         bTransfer.clicked.connect(self._run_transfer)
         ld.addWidget(bTransfer)
         ld.addStretch(1)
-        tabs.addTab(t_don, "2. Перенос с донора")
+        tabs.addTab(t_don, '2. 从供体移植')
 
         # --- Sub-tab 3: Sequence Manager (Reverse / Rename / Delete) ---
         t_mgr = QWidget()
@@ -3879,28 +3877,28 @@ class InspectAnimDialog(QDialog):
 
         ren_row = QHBoxLayout()
         self.edRename = QLineEdit()
-        self.edRename.setPlaceholderText("Новое имя секвенции (латиница)...")
-        bRen = QPushButton("Переименовать")
+        self.edRename.setPlaceholderText('新序列名称（拉丁字母）...')
+        bRen = QPushButton('重命名')
         bRen.clicked.connect(lambda: self._run_seq_action("rename"))
         ren_row.addWidget(self.edRename, 1)
         ren_row.addWidget(bRen)
         lm.addLayout(ren_row)
 
         act_row = QHBoxLayout()
-        bRev = QPushButton("Реверс анимации (задом наперёд)")
+        bRev = QPushButton('动画反转（倒放）')
         bRev.clicked.connect(lambda: self._run_seq_action("reverse"))
-        bDel = QPushButton("Удалить секвенцию")
+        bDel = QPushButton('删除序列')
         bDel.clicked.connect(lambda: self._run_seq_action("delete"))
         act_row.addWidget(bRev)
         act_row.addWidget(bDel)
         lm.addLayout(act_row)
-        tabs.addTab(t_mgr, "3. Менеджер секвенций")
+        tabs.addTab(t_mgr, '3. 序列管理器')
 
         lay.addWidget(tabs, 1)
 
         bot = QHBoxLayout()
         bot.addStretch(1)
-        bClose = QPushButton("Закрыть")
+        bClose = QPushButton('关闭')
         bClose.clicked.connect(self.accept)
         bot.addWidget(bClose)
         lay.addLayout(bot)
@@ -3916,7 +3914,7 @@ class InspectAnimDialog(QDialog):
     def _refresh_seq_list(self) -> None:
         self.listSeqs.clear()
         for s in self.mdl.sequences:
-            self.listSeqs.addItem(f"#{s.index:02d}  {s.label}  ({s.numframes} кадр. @ {s.fps:.1f} FPS, событий: {len(s.events)})")
+            self.listSeqs.addItem(f"#{s.index:02d}  {s.label}  ({s.numframes} 帧 @ {s.fps:.1f} FPS，事件数： {len(s.events)})")
         if self.listSeqs.count() > 0:
             self.listSeqs.setCurrentRow(0)
 
@@ -3931,18 +3929,18 @@ class InspectAnimDialog(QDialog):
             self.mdlUpdated.emit(res["mdl_path"])
             QMessageBox.information(
                 self,
-                "Анимация осмотра готова!",
-                f"Секвенция '{res['seq_name']}' добавлена под индексом #{res['seq_index']} ({res['num_frames']} кадр. @ {res['fps']:.0f} FPS).\n"
-                f"Анимировано корневых костей синхронно: {res['root_bones_animated']} (руки и оружие жёстко связаны).\n"
-                f"Выберите её на нижнем таймлайне 3D-окна для просмотра!",
+                '检视动画已就绪！',
+                f"序列 '{res['seq_name']}' 已以索引 # 添加{res['seq_index']} ({res['num_frames']} 帧 @ {res['fps']:.0f} FPS)。\n已同步动画的根骨骼："
+                f"{res['root_bones_animated']} （手臂与武器刚性绑定）。\n在 3D 窗口底部的时间轴上选择它进行查看！"
+                f"",
             )
 
         _run_dialog_async(
             self,
-            f"Генерация анимации inspect для {self.mdl.path.name}...",
+            f"为以下对象生成 inspect 动画 {self.mdl.path.name}...",
             generate_inspect_animation_for_mdl,
             _done,
-            "Ошибка генерации inspect",
+            'inspect 生成错误',
             self.mdl.path,
             work,
             out_p,
@@ -3955,7 +3953,7 @@ class InspectAnimDialog(QDialog):
         )
 
     def _pick_donor(self) -> None:
-        f, _ = QFileDialog.getOpenFileName(self, "Выберите донорскую модель CS 1.6 (.mdl)", "", "CS 1.6 MDL (*.mdl *.MDL)")
+        f, _ = QFileDialog.getOpenFileName(self, '选择供体 CS 1.6 模型（.mdl）', "", "CS 1.6 MDL (*.mdl *.MDL)")
         if not f:
             return
         try:
@@ -3969,15 +3967,15 @@ class InspectAnimDialog(QDialog):
             d_names = {b.name.lower() for b in don.bones}
             matched = len(t_names & d_names)
             self.lblDonCompat.setText(
-                f"Донор: {don.path.name} | Совпадение костей: {matched} / {len(self.mdl.bones)} "
-                f"({'ОТЛИЧНАЯ совместимость' if matched >= len(self.mdl.bones) * 0.5 else 'частичная совместимость'})"
+                f"供体： {don.path.name} | 骨骼匹配： {matched} / {len(self.mdl.bones)} "
+                f"({'极佳兼容性' if matched >= len(self.mdl.bones) * 0.5 else '部分兼容'})"
             )
         except Exception as exc:
-            QMessageBox.critical(self, "Ошибка чтения донора", str(exc))
+            QMessageBox.critical(self, '读取供体错误', str(exc))
 
     def _run_transfer(self) -> None:
         if self.donor_mdl is None or self.cbDonSeq.currentData() is None:
-            QMessageBox.information(self, "Перенос анимации", "Сначала выберите донорскую модель .mdl и секвенцию.")
+            QMessageBox.information(self, '移植动画', '先选择供体 .mdl 模型和序列。')
             return
         work = sessions_dir() / f"trseq_{uuid.uuid4().hex[:6]}_{self.mdl.path.stem}"
         out_p = work / f"{self.mdl.path.stem}_seq.mdl"
@@ -3988,17 +3986,17 @@ class InspectAnimDialog(QDialog):
             self.mdlUpdated.emit(res["mdl_path"])
             QMessageBox.information(
                 self,
-                "Анимация перенесена!",
-                f"Секвенция '{res['seq_name']}' (#{res['seq_index']}, {res['frames']} кадр., событий скопировано: {res['events_copied']})\n"
-                f"Сопоставлено костей: {res['matched_bones']} / {res['total_target_bones']}.",
+                '动画已转移！',
+                f"序列 '{res['seq_name']}' (#{res['seq_index']}, {res['frames']} 帧，已复制事件：{res['events_copied']})\n已匹配骨骼： "
+                f"{res['matched_bones']} / {res['total_target_bones']}.",
             )
 
         _run_dialog_async(
             self,
-            f"Перенос секвенции из {self.donor_mdl.path.name}...",
+            f"从以下来源移植序列 {self.donor_mdl.path.name}...",
             transfer_sequence_between_mdls,
             _done,
-            "Ошибка переноса анимации",
+            '动画迁移错误',
             self.mdl.path,
             self.donor_mdl.path,
             int(self.cbDonSeq.currentData()),
@@ -4019,14 +4017,14 @@ class InspectAnimDialog(QDialog):
             self.mdl = parse_mdl(res["mdl_path"], decode_animations=True)
             self._refresh_seq_list()
             self.mdlUpdated.emit(res["mdl_path"])
-            QMessageBox.information(self, "Секвенции обновлены", f"Операция '{action}' выполнена (всего секвенций: {res['total_sequences']}).")
+            QMessageBox.information(self, '序列已更新', f"操作 '{action}' 已完成（序列总数： {res['total_sequences']}).")
 
         _run_dialog_async(
             self,
-            f"Обработка секвенции ({action})...",
+            f"正在处理序列（{action})...",
             manage_mdl_sequence_action,
             _done,
-            "Ошибка редактирования секвенции",
+            '序列编辑错误',
             self.mdl.path,
             idx,
             action,
@@ -4046,7 +4044,7 @@ class WeaponSkinGeneratorDialog(QDialog):
     def __init__(self, active_mdl: MdlModel, parent=None) -> None:
         super().__init__(parent)
         self.mdl = active_mdl
-        self.setWindowTitle(f"Генератор CS:GO-скинов оружия (+ мульти-скин pev_skin) — {active_mdl.path.name}")
+        self.setWindowTitle(f"CS:GO 武器皮肤生成器（+ 多皮肤 pev_skin）— {active_mdl.path.name}")
         self.resize(980, 660)
         self._pack_chks: dict[str, QCheckBox] = {}
 
@@ -4055,46 +4053,46 @@ class WeaponSkinGeneratorDialog(QDialog):
 
         # Left column: Skin parameters + Target texture checkboxes + Multi-skin pack picker
         left_col = QVBoxLayout()
-        gb1 = QGroupBox("1. Настройка скина и износа (Float / Wear)")
+        gb1 = QGroupBox('1. 皮肤与磨损设置（Float / Wear）')
         f1 = QFormLayout(gb1)
 
         self.cbFinish = QComboBox()
         for fk, fdata in SKIN_FINISH_PRESETS.items():
             self.cbFinish.addItem(fdata["name_ru"], fk)
         self.cbFinish.currentIndexChanged.connect(self._update_preview)
-        f1.addRow("Покрытие:", self.cbFinish)
+        f1.addRow('覆盖：', self.cbFinish)
 
         w_row = QHBoxLayout()
         self.slWear = QSlider(Qt.Orientation.Horizontal); self.slWear.setRange(0, 100); self.slWear.setValue(8)
         self.lblWear = QLabel("0.08 (Factory New)")
         self.slWear.valueChanged.connect(self._on_wear_changed)
         w_row.addWidget(self.slWear, 1); w_row.addWidget(self.lblWear)
-        f1.addRow("Износ (Float):", w_row)
+        f1.addRow('磨损 (Float)：', w_row)
 
         s_row = QHBoxLayout()
         self.spSeed = QSpinBox(); self.spSeed.setRange(1, 99999); self.spSeed.setValue(777)
         self.spSeed.valueChanged.connect(self._update_preview)
-        bRand = QPushButton("Случайный Seed")
+        bRand = QPushButton('随机 Seed')
         bRand.clicked.connect(self._randomize_seed)
         s_row.addWidget(self.spSeed, 1); s_row.addWidget(bRand)
         f1.addRow("Pattern Seed:", s_row)
 
         self.slDetail = QSlider(Qt.Orientation.Horizontal); self.slDetail.setRange(0, 100); self.slDetail.setValue(68)
         self.slDetail.valueChanged.connect(self._update_preview)
-        f1.addRow("Сохр. рельефа:", self.slDetail)
+        f1.addRow('浮雕保存：', self.slDetail)
 
         self.spAngle = QSpinBox(); self.spAngle.setRange(-180, 180); self.spAngle.setSingleStep(15); self.spAngle.setValue(22); self.spAngle.setSuffix("°")
         self.spAngle.valueChanged.connect(self._update_preview)
-        f1.addRow("Угол узора:", self.spAngle)
+        f1.addRow('图案角度：', self.spAngle)
         left_col.addWidget(gb1)
 
-        gb2 = QGroupBox("2. Текстуры модели (руки и перчатки защищены автоматически)")
+        gb2 = QGroupBox('2. 模型贴图（手臂和手套自动受保护）')
         v2 = QVBoxLayout(gb2)
         self.listTex = QListWidget()
         self.listTex.setMaximumHeight(150)
         for t in self.mdl.textures:
             is_h = is_hand_texture_name(t.name)
-            it = QListWidgetItem(f"{t.name} ({t.width}×{t.height})" + ("  [РУКИ — защищено]" if is_h else ""))
+            it = QListWidgetItem(f"{t.name} ({t.width}×{t.height})" + ('  [手臂 — 已保护]' if is_h else ""))
             it.setData(Qt.ItemDataRole.UserRole, t.index)
             it.setFlags(it.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             it.setCheckState(Qt.CheckState.Unchecked if is_h else Qt.CheckState.Checked)
@@ -4104,7 +4102,7 @@ class WeaponSkinGeneratorDialog(QDialog):
         v2.addWidget(self.listTex)
         left_col.addWidget(gb2)
 
-        gb3 = QGroupBox("3. Мульти-скин пак в 1 MDL ($texturegroup / pev_skin)")
+        gb3 = QGroupBox('3. 单个 MDL 中的多皮肤包 ($texturegroup / pev_skin)')
         v3 = QVBoxLayout(gb3)
         grid_p = QtWidgets.QGridLayout()
         default_pack = {"fade", "gold_arabesque", "sparta_carbon", "cyber_neon"}
@@ -4115,7 +4113,7 @@ class WeaponSkinGeneratorDialog(QDialog):
             self._pack_chks[fk] = chk
             grid_p.addWidget(chk, idx // 2, idx % 2)
         v3.addLayout(grid_p)
-        self.chkKeepStock = QCheckBox("Оставить Skin 0 = Оригинал Stock")
+        self.chkKeepStock = QCheckBox('保留 Skin 0 = 原版 Stock')
         self.chkKeepStock.setChecked(True)
         self.chkKeepStock.toggled.connect(self._refresh_budget_label)
         v3.addWidget(self.chkKeepStock)
@@ -4126,35 +4124,35 @@ class WeaponSkinGeneratorDialog(QDialog):
         mid.addLayout(left_col, 3)
 
         # Right column: Live Before / After 256-color GoldSrc Preview
-        gbPrev = QGroupBox("Предпросмотр текстуры (8-bit 256 цветов CS 1.6)")
+        gbPrev = QGroupBox('贴图预览（8-bit 256 色 CS 1.6）')
         vp = QVBoxLayout(gbPrev)
-        self.lblPrevTitle = QLabel("Текстура: —")
-        self.lblPrevBefore = QLabel("ДО")
+        self.lblPrevTitle = QLabel('贴图：—')
+        self.lblPrevBefore = QLabel('处理前')
         self.lblPrevBefore.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lblPrevBefore.setMinimumSize(280, 210)
         self.lblPrevBefore.setStyleSheet("background: #14171D; border: 1px solid #353B45;")
 
-        self.lblPrevAfter = QLabel("ПОСЛЕ (256 цв.)")
+        self.lblPrevAfter = QLabel('处理后（256 色）')
         self.lblPrevAfter.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lblPrevAfter.setMinimumSize(280, 210)
         self.lblPrevAfter.setStyleSheet("background: #14171D; border: 1px solid #353B45;")
 
         vp.addWidget(self.lblPrevTitle)
-        vp.addWidget(QLabel("Оригинал:"))
+        vp.addWidget(QLabel('原图：'))
         vp.addWidget(self.lblPrevBefore, 1)
-        vp.addWidget(QLabel("Сгенерированный скин (квантование 256 цв.):"))
+        vp.addWidget(QLabel('生成的皮肤（256 色量化）：'))
         vp.addWidget(self.lblPrevAfter, 1)
         mid.addWidget(gbPrev, 2)
         lay.addLayout(mid, 1)
 
         bot = QHBoxLayout()
-        bApplyOne = QPushButton("Применить 1 скин мгновенно (<50 мс)")
+        bApplyOne = QPushButton('立即应用 1 个皮肤 (<50 ms)')
         bApplyOne.setProperty("accent", "sparta")
         bApplyOne.clicked.connect(self._apply_single_skin)
-        bBuildPack = QPushButton("Собрать мульти-скин пак (pev_skin / $texturegroup)")
+        bBuildPack = QPushButton('组装多皮肤包 (pev_skin / $texturegroup)')
         bBuildPack.setProperty("accent", "ok")
         bBuildPack.clicked.connect(self._build_multiskin)
-        bClose = QPushButton("Закрыть")
+        bClose = QPushButton('关闭')
         bClose.clicked.connect(self.accept)
         bot.addWidget(bApplyOne, 2)
         bot.addWidget(bBuildPack, 2)
@@ -4204,7 +4202,7 @@ class WeaponSkinGeneratorDialog(QDialog):
         col = "#5CE69A" if est <= 64 else ("#F6C453" if est <= 95 else "#FF6B6B")
         self.lblBudget.setStyleSheet(f"color: {col}; font-weight: 600;")
         self.lblBudget.setText(
-            f"Текстур после упаковки: {est} / 98 | Скинов (pev_skin): {n_fin + (1 if self.chkKeepStock.isChecked() else 0)} в 1 слоте precache!"
+            f"打包后贴图数： {est} / 98 | 皮肤数 (pev_skin)： {n_fin + (1 if self.chkKeepStock.isChecked() else 0)} 于 1 个 precache 槽位！"
         )
 
     def _update_preview(self) -> None:
@@ -4214,7 +4212,7 @@ class WeaponSkinGeneratorDialog(QDialog):
         row = self.listTex.currentRow()
         tidx = int(self.listTex.item(row).data(Qt.ItemDataRole.UserRole)) if row >= 0 else 0
         tex = self.mdl.textures[min(max(0, tidx), len(self.mdl.textures) - 1)]
-        self.lblPrevTitle.setText(f"Текстура: {tex.name} ({tex.width}×{tex.height})")
+        self.lblPrevTitle.setText(f"贴图： {tex.name} ({tex.width}×{tex.height})")
 
         fk = str(self.cbFinish.currentData() or "fade")
         tex_rgba = tex.to_rgba_array()
@@ -4236,7 +4234,7 @@ class WeaponSkinGeneratorDialog(QDialog):
     def _apply_single_skin(self) -> None:
         sel = self._selected_tex_indices()
         if not sel:
-            QMessageBox.information(self, "Генератор скинов", "Отметьте хотя бы одну текстуру оружия.")
+            QMessageBox.information(self, '皮肤生成器', '勾选至少一个武器贴图。')
             return
         try:
             fk = str(self.cbFinish.currentData() or "fade")
@@ -4254,18 +4252,18 @@ class WeaponSkinGeneratorDialog(QDialog):
             )
             self.mdlUpdated.emit(res["mdl_path"])
             QMessageBox.information(
-                self, "Скин применён!",
-                f"Покрытие '{SKIN_FINISH_PRESETS[fk]['name_ru']}' (Float {res['wear_float']:.2f}) применено к {res['skinned_textures']} текстурам!",
+                self, '皮肤已应用！',
+                f"覆盖层 '{SKIN_FINISH_PRESETS[fk]['name_ru']}' (Float {res['wear_float']:.2f}) 已应用于 {res['skinned_textures']} 贴图！",
             )
             self.accept()
         except Exception as exc:
-            QMessageBox.critical(self, "Ошибка генерации скина", str(exc))
+            QMessageBox.critical(self, '生成皮肤错误', str(exc))
 
     def _build_multiskin(self) -> None:
         sel_fin = [fk for fk, c in self._pack_chks.items() if c.isChecked()]
         sel_idx = self._selected_tex_indices()
         if not sel_fin or not sel_idx:
-            QMessageBox.information(self, "Мульти-скин пак", "Отметьте хотя бы 1 покрытие и 1 текстуру оружия.")
+            QMessageBox.information(self, '多皮肤包', '请至少标记 1 个覆盖层和 1 张武器贴图。')
             return
         sel_names = [self.mdl.textures[i].name for i in sel_idx]
         work = sessions_dir() / f"mpack_{uuid.uuid4().hex[:6]}_{self.mdl.path.stem}"
@@ -4276,18 +4274,18 @@ class WeaponSkinGeneratorDialog(QDialog):
             labels_str = "\n".join(f"  pev_skin = {i}: {lbl}" for i, lbl in enumerate(res["skin_labels"]))
             QMessageBox.information(
                 self,
-                "Мульти-скин пак готов!",
-                f"Собрано {res['skinfamilies']} скинов в 1 файле .mdl ({res['mdl_size'] // 1024} КБ, {res['total_textures']} текстур):\n\n"
-                f"{labels_str}\n\nПереключайте их слева в списке «Скин (pev_skin)»!",
+                '多皮肤包已就绪！',
+                f"已组装 {res['skinfamilies']} 个皮肤在 1 个 .mdl 文件中（{res['mdl_size'] // 1024} KB， {res['total_textures']} 张贴图）：\n\n"
+                f"{labels_str}\n\n在左侧「皮肤 (pev_skin)」列表中切换它们！",
             )
             self.accept()
 
         _run_dialog_async(
             self,
-            f"Сборка мульти-скин пака ({len(sel_fin)} скинов) для {self.mdl.path.name}...",
+            f"构建多皮肤包 ({len(sel_fin)} 个皮肤）用于 {self.mdl.path.name}...",
             build_multiskin_pack_in_mdl,
             _done,
-            "Ошибка сборки мульти-скин пака",
+            '多皮肤包组装错误',
             self.mdl.path,
             work,
             out_p,
@@ -4311,7 +4309,7 @@ class MdlDiffInspectorDialog(QDialog):
 
     def __init__(self, active_mdl: MdlModel | None = None, parent=None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Глубокий Diff-инспектор двух .mdl (Оригинал A vs Мод B)")
+        self.setWindowTitle('两个 .mdl 的深度 Diff 检查器（原版 A vs 模组 B）')
         self.resize(960, 640)
         self._report: dict[str, Any] | None = None
 
@@ -4320,27 +4318,27 @@ class MdlDiffInspectorDialog(QDialog):
         fg = QFormLayout()
         row_a = QHBoxLayout()
         self.edA = QLineEdit(str(active_mdl.path) if active_mdl else "")
-        self.edA.setPlaceholderText("Модель A (Оригинал / Эталон Steam CS 1.6)...")
-        bPickA = QPushButton("Выбрать A...")
+        self.edA.setPlaceholderText('模型 A（原始 / Steam CS 1.6 标准）...')
+        bPickA = QPushButton('选择 A...')
         bPickA.clicked.connect(lambda: self._pick_file(self.edA))
         row_a.addWidget(self.edA, 1); row_a.addWidget(bPickA)
-        fg.addRow("Модель A:", row_a)
+        fg.addRow('模型 A：', row_a)
 
         row_b = QHBoxLayout()
         self.edB = QLineEdit()
-        self.edB.setPlaceholderText("Модель B (Мод / После оптимизации или правок)...")
-        bPickB = QPushButton("Выбрать B...")
+        self.edB.setPlaceholderText('模型 B（模组 / 优化或编辑后）...')
+        bPickB = QPushButton('选择 B...')
         bPickB.clicked.connect(lambda: self._pick_file(self.edB))
         row_b.addWidget(self.edB, 1); row_b.addWidget(bPickB)
-        fg.addRow("Модель B:", row_b)
+        fg.addRow('模型 B：', row_b)
         lay.addLayout(fg)
 
-        bRun = QPushButton("Выполнить глубокий Diff-аудит (Геометрия / Анимации / Events 5004 / Хитбоксы / Текстуры)")
+        bRun = QPushButton('执行深度 Diff 审计（几何 / 动画 / Events 5004 / 命中盒 / 贴图）')
         bRun.setProperty("accent", "sparta")
         bRun.clicked.connect(self._run_diff)
         lay.addWidget(bRun)
 
-        self.lblVerdict = QLabel("Выберите две модели .mdl и нажмите «Выполнить глубокий Diff-аудит».")
+        self.lblVerdict = QLabel('选择两个 .mdl 模型并点击「执行深度 Diff 审计」。')
         self.lblVerdict.setWordWrap(True)
         self.lblVerdict.setStyleSheet("font-size: 13px; font-weight: 700; color: #E8C067;")
         lay.addWidget(self.lblVerdict)
@@ -4350,17 +4348,17 @@ class MdlDiffInspectorDialog(QDialog):
         lay.addWidget(self.listAlerts)
 
         self.tbl = QTableWidget(0, 6)
-        self.tbl.setHorizontalHeaderLabels(["Категория", "Параметр", "Модель A", "Модель B", "Изменение", "Статус"])
+        self.tbl.setHorizontalHeaderLabels(['类别', '参数', '模型 A', '模型 B', '更改', '状态'])
         self.tbl.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
         lay.addWidget(self.tbl, 1)
 
         bot = QHBoxLayout()
-        bShow3d = QPushButton("Показать A и B рядом в 3D-окне")
+        bShow3d = QPushButton('在 3D 窗口中并排显示 A 和 B')
         bShow3d.setProperty("accent", "ok")
         bShow3d.clicked.connect(self._open_in_3d)
-        bExport = QPushButton("Экспорт отчёта (.md / .txt)...")
+        bExport = QPushButton('导出报告（.md / .txt）...')
         bExport.clicked.connect(self._export_report)
-        bClose = QPushButton("Закрыть")
+        bClose = QPushButton('关闭')
         bClose.clicked.connect(self.accept)
         bot.addWidget(bShow3d)
         bot.addWidget(bExport)
@@ -4369,14 +4367,14 @@ class MdlDiffInspectorDialog(QDialog):
         lay.addLayout(bot)
 
     def _pick_file(self, ed: QLineEdit) -> None:
-        f, _ = QFileDialog.getOpenFileName(self, "Выберите файл .mdl CS 1.6", "", "CS 1.6 MDL (*.mdl *.MDL)")
+        f, _ = QFileDialog.getOpenFileName(self, '选择 CS 1.6 .mdl 文件', "", "CS 1.6 MDL (*.mdl *.MDL)")
         if f:
             ed.setText(f)
 
     def _run_diff(self) -> None:
         pa, pb = self.edA.text().strip(), self.edB.text().strip()
         if not pa or not pb or not Path(pa).is_file() or not Path(pb).is_file():
-            QMessageBox.information(self, "Diff-инспектор", "Выберите оба существующих файла .mdl (Модель A и Модель B).")
+            QMessageBox.information(self, 'Diff 检查器', '选择两个现有的 .mdl 文件（模型 A 和模型 B）。')
             return
         try:
             rep = compare_mdl_deep(pa, pb)
@@ -4387,7 +4385,7 @@ class MdlDiffInspectorDialog(QDialog):
 
             self.listAlerts.clear()
             if not rep["alerts"]:
-                it = QListWidgetItem("[OK] Критических расхождений и сломанных индексов анимаций не обнаружено.")
+                it = QListWidgetItem('[OK] 未发现关键差异和损坏的动画索引。')
                 it.setForeground(QColor("#5CE69A"))
                 self.listAlerts.addItem(it)
             else:
@@ -4413,25 +4411,25 @@ class MdlDiffInspectorDialog(QDialog):
                     it_s.setForeground(QColor("#5CE69A"))
                 self.tbl.setItem(i, 5, it_s)
         except Exception as exc:
-            QMessageBox.critical(self, "Ошибка Diff-инспектора", str(exc))
+            QMessageBox.critical(self, 'Diff 检查器错误', str(exc))
 
     def _open_in_3d(self) -> None:
         pa, pb = self.edA.text().strip(), self.edB.text().strip()
         if not pa or not pb or not Path(pa).is_file() or not Path(pb).is_file():
-            QMessageBox.information(self, "3D Сравнение", "Сначала выберите оба файла .mdl.")
+            QMessageBox.information(self, '3D 对比', '请先选择两个 .mdl 文件。')
             return
         self.compare3dRequested.emit(pa, pb)
         self.accept()
 
     def _export_report(self) -> None:
         if not self._report:
-            QMessageBox.information(self, "Экспорт Diff", "Сначала выполните сравнение двух моделей.")
+            QMessageBox.information(self, '导出 Diff', '请先比较两个模型。')
             return
-        p, _ = QFileDialog.getSaveFileName(self, "Сохранить отчёт Diff", "mdl_diff_report.md", "Markdown (*.md);;Text (*.txt)")
+        p, _ = QFileDialog.getSaveFileName(self, '保存 Diff 报告', "mdl_diff_report.md", "Markdown (*.md);;Text (*.txt)")
         if not p:
             return
         Path(p).write_text(format_mdl_diff_markdown(self._report), encoding="utf-8")
-        QMessageBox.information(self, "Отчёт сохранён", f"Diff-отчёт успешно записан:\n{p}")
+        QMessageBox.information(self, '报告已保存', f"Diff 报告已成功写入：\n{p}")
 
 
 # ---------------------------------------------------------------------------
@@ -4445,14 +4443,14 @@ class MaterialMasterDialog(QDialog):
         super().__init__(parent)
         self.mdl = active_mdl
         self._color_key: tuple[int, int, int] = (0, 0, 255)
-        self.setWindowTitle(f"Мастер материалов GoldSrc ({'{masked}'} / Chrome / Fullbright / Additive) — {active_mdl.path.name}")
+        self.setWindowTitle(f"GoldSrc 材质向导 ({'{masked}'} / Chrome / Fullbright / Additive) — {active_mdl.path.name}")
         self.resize(960, 620)
 
         lay = QVBoxLayout(self)
         mid = QHBoxLayout()
 
         # Left: target textures selector
-        gbTex = QGroupBox("Текстуры модели")
+        gbTex = QGroupBox('模型贴图')
         vt = QVBoxLayout(gbTex)
         self.listTex = QListWidget()
         for t in self.mdl.textures:
@@ -4476,30 +4474,30 @@ class MaterialMasterDialog(QDialog):
         fm = QFormLayout()
         r_png = QHBoxLayout()
         self.edPng = QLineEdit()
-        self.edPng.setPlaceholderText("Выберите PNG/TGA с альфа-каналом (крылья, волосы, сетка, прицел)...")
-        bPickPng = QPushButton("Выбрать PNG/TGA...")
+        self.edPng.setPlaceholderText('选择带 Alpha 通道的 PNG/TGA（翅膀、头发、网格、准星）...')
+        bPickPng = QPushButton('选择 PNG/TGA...')
         bPickPng.clicked.connect(self._pick_masked_png)
         r_png.addWidget(self.edPng, 1); r_png.addWidget(bPickPng)
-        fm.addRow("Файл PNG/TGA:", r_png)
+        fm.addRow('PNG/TGA 文件：', r_png)
 
         self.slAlpha = QSlider(Qt.Orientation.Horizontal); self.slAlpha.setRange(10, 245); self.slAlpha.setValue(128)
         self.slAlpha.valueChanged.connect(lambda _: self._update_previews())
-        fm.addRow("Порог альфы:", self.slAlpha)
+        fm.addRow('Alpha 阈值：', self.slAlpha)
 
         self.spDefringe = QSpinBox(); self.spDefringe.setRange(0, 6); self.spDefringe.setValue(2); self.spDefringe.setSuffix(" px")
         self.spDefringe.valueChanged.connect(lambda _: self._update_previews())
-        fm.addRow("Очистка каймы:", self.spDefringe)
+        fm.addRow('边缘清理：', self.spDefringe)
 
         r_ck = QHBoxLayout()
-        self.bPickCk = QPushButton("Цвет ключа: #0000FF")
+        self.bPickCk = QPushButton('键色：#0000FF')
         self.bPickCk.clicked.connect(self._pick_color_key)
-        self.spCkTol = QSpinBox(); self.spCkTol.setRange(5, 120); self.spCkTol.setValue(38); self.spCkTol.setPrefix("Допуск: ")
+        self.spCkTol = QSpinBox(); self.spCkTol.setRange(5, 120); self.spCkTol.setValue(38); self.spCkTol.setPrefix('容差：')
         self.spCkTol.valueChanged.connect(lambda _: self._update_previews())
         r_ck.addWidget(self.bPickCk); r_ck.addWidget(self.spCkTol)
-        fm.addRow("Ключ-цвет:", r_ck)
+        fm.addRow('关键色：', r_ck)
         lm.addLayout(fm)
 
-        self.lblMaskPrev = QLabel("Предпросмотр {masked} на шахматном фоне (0 синей каймы #0000FF)")
+        self.lblMaskPrev = QLabel('在棋盘格背景上预览 {masked}（0 蓝色边缘 #0000FF）')
         self.lblMaskPrev.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lblMaskPrev.setMinimumSize(280, 220)
         self.lblMaskPrev.setStyleSheet("background: #14171D; border: 1px solid #353B45;")
@@ -4510,15 +4508,15 @@ class MaterialMasterDialog(QDialog):
         lm.addWidget(self.lblMaskInfo)
 
         rm_btn = QHBoxLayout()
-        bAppMaskPng = QPushButton("Импортировать PNG как чистый {masked}")
+        bAppMaskPng = QPushButton('将 PNG 导入为干净的 {masked}')
         bAppMaskPng.setProperty("accent", "sparta")
         bAppMaskPng.clicked.connect(lambda: self._apply_fx("masked_png"))
-        bAppMaskCk = QPushButton("Очистить текущую по ключу ({masked})")
+        bAppMaskCk = QPushButton('按键清除当前项（{masked}）')
         bAppMaskCk.setProperty("accent", "ok")
         bAppMaskCk.clicked.connect(lambda: self._apply_fx("masked_colorkey"))
         rm_btn.addWidget(bAppMaskPng); rm_btn.addWidget(bAppMaskCk)
         lm.addLayout(rm_btn)
-        tabs.addTab(t_mask, "1. {masked} без синей каймы")
+        tabs.addTab(t_mask, '1. {masked} 无蓝色边缘')
 
         # Tab 2: Chrome Spherical Reflection Maps
         t_chr = QWidget()
@@ -4528,38 +4526,36 @@ class MaterialMasterDialog(QDialog):
         for ck, cd in CHROME_PRESETS.items():
             self.cbChrome.addItem(cd["name_ru"], ck)
         self.cbChrome.currentIndexChanged.connect(lambda _: self._update_previews())
-        fc.addRow("Пресет Chrome:", self.cbChrome)
+        fc.addRow('Chrome 预设：', self.cbChrome)
         lc.addLayout(fc)
 
-        self.lblChromePrev = QLabel("Сферическая карта Chrome (STUDIO_NF_CHROME)")
+        self.lblChromePrev = QLabel('球面 Chrome 贴图 (STUDIO_NF_CHROME)')
         self.lblChromePrev.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.lblChromePrev.setMinimumSize(256, 256)
         self.lblChromePrev.setStyleSheet("background: #14171D; border: 1px solid #353B45;")
         lc.addWidget(self.lblChromePrev, 1)
 
-        bAppChrome = QPushButton("Применить Chrome-карту к отмеченным текстурам (<50 мс)")
+        bAppChrome = QPushButton('将 Chrome 贴图应用到勾选的贴图（<50 ms）')
         bAppChrome.setProperty("accent", "sparta")
         bAppChrome.clicked.connect(lambda: self._apply_fx("chrome_preset"))
         lc.addWidget(bAppChrome)
-        tabs.addTab(t_chr, "2. Chrome-карты")
+        tabs.addTab(t_chr, '2. Chrome 贴图')
 
         # Tab 3: Fullbright & Additive Glow
         t_fx = QWidget()
         lf = QVBoxLayout(t_fx)
         lf.addWidget(QLabel(
-            "Быстрая настройка свечения в темноте и голограмм CS 1.6 для отмеченных текстур:\n"
-            "• Fullbright — текстура светится на 100% даже в абсолютно тёмном тоннеле (глаза, прицелы, неон).\n"
-            "• Additive — чёрный цвет становится прозрачным, светлые зоны дают свечение (ауры, лазеры, линзы)."
+            '快速设置 CS 1.6 中已标记贴图的暗处发光与全息效果：\n• Fullbright — 贴图即使在完全黑暗的隧道中也 100% 发光（眼睛、准星、霓虹）。\n• Additive — 黑色变为透明，亮区产生发光效果（光环、激光、镜片）。'
         ))
-        self.spAddCut = QSpinBox(); self.spAddCut.setRange(0, 90); self.spAddCut.setValue(24); self.spAddCut.setPrefix("Отсечка тёмного фона для Additive: ")
+        self.spAddCut = QSpinBox(); self.spAddCut.setRange(0, 90); self.spAddCut.setValue(24); self.spAddCut.setPrefix('Additive 的深色背景截断： ')
         lf.addWidget(self.spAddCut)
-        bFb = QPushButton("Сделать светящимся в темноте (Fullbright)")
+        bFb = QPushButton('使其在黑暗中发光 (Fullbright)')
         bFb.setProperty("accent", "sparta")
         bFb.clicked.connect(lambda: self._apply_fx("fullbright"))
-        bAdd = QPushButton("Сделать голограммой / аурой (Additive)")
+        bAdd = QPushButton('做成全息图 / 光环 (Additive)')
         bAdd.setProperty("accent", "ok")
         bAdd.clicked.connect(lambda: self._apply_fx("additive"))
-        bClr = QPushButton("Сбросить спецфлаги (обычная текстура)")
+        bClr = QPushButton('重置特殊标志（普通贴图）')
         bClr.clicked.connect(lambda: self._apply_fx("clear_fx"))
         lf.addWidget(bFb); lf.addWidget(bAdd); lf.addWidget(bClr)
         lf.addStretch(1)
@@ -4570,7 +4566,7 @@ class MaterialMasterDialog(QDialog):
 
         bot = QHBoxLayout()
         bot.addStretch(1)
-        bClose = QPushButton("Закрыть")
+        bClose = QPushButton('关闭')
         bClose.clicked.connect(self.accept)
         bot.addWidget(bClose)
         lay.addLayout(bot)
@@ -4586,16 +4582,16 @@ class MaterialMasterDialog(QDialog):
         return out
 
     def _pick_masked_png(self) -> None:
-        f, _ = QFileDialog.getOpenFileName(self, "Выберите PNG/TGA с прозрачностью", "", "Images (*.png *.tga *.webp *.bmp)")
+        f, _ = QFileDialog.getOpenFileName(self, '选择带透明度的 PNG/TGA', "", "Images (*.png *.tga *.webp *.bmp)")
         if f:
             self.edPng.setText(f)
             self._update_previews()
 
     def _pick_color_key(self) -> None:
-        c = QColorDialog.getColor(QColor(*self._color_key), self, "Выберите цвет фона для удаления")
+        c = QColorDialog.getColor(QColor(*self._color_key), self, '选择要去除的背景颜色')
         if c.isValid():
             self._color_key = (c.red(), c.green(), c.blue())
-            self.bPickCk.setText(f"Цвет ключа: #{c.red():02X}{c.green():02X}{c.blue():02X}")
+            self.bPickCk.setText(f"键色：#{c.red():02X}{c.green():02X}{c.blue():02X}")
             self._update_previews()
 
     def _update_previews(self) -> None:
@@ -4626,13 +4622,13 @@ class MaterialMasterDialog(QDialog):
             )
             self.lblMaskPrev.setPixmap(_pil_to_qpixmap(Image.fromarray(res["preview_checker_rgba"], mode="RGBA"), 280, 220))
             self.lblMaskInfo.setText(
-                f"Прозрачных: {res['transparent_pixels']} px | Очищено краевых пикселей: {res['defringed_pixels']} px | Утечек синего #0000FF: {res['blue_halo_leaks']}"
+                f"透明： {res['transparent_pixels']} px | 已清理边缘像素： {res['defringed_pixels']} px | 蓝色 #0000FF 泄漏： {res['blue_halo_leaks']}"
             )
 
     def _apply_fx(self, mode: str) -> None:
         idxs = self._selected_indices()
         if not idxs:
-            QMessageBox.information(self, "Мастер материалов", "Отметьте галочкой хотя бы одну текстуру слева.")
+            QMessageBox.information(self, '材质向导', '请在左侧至少勾选一张贴图。')
             return
         try:
             out_p = sessions_dir() / f"mat_{mode}_{uuid.uuid4().hex[:6]}_{self.mdl.path.name}"
@@ -4653,11 +4649,11 @@ class MaterialMasterDialog(QDialog):
             self.mdlUpdated.emit(res["mdl_path"])
             QMessageBox.information(
                 self,
-                "Материал применён!",
-                "Обновлено текстур: " + str(res["modified_textures"]) + "\n• " + "\n• ".join(res["details"]),
+                '材质已应用！',
+                '已更新贴图：' + str(res["modified_textures"]) + "\n• " + "\n• ".join(res["details"]),
             )
         except Exception as exc:
-            QMessageBox.critical(self, "Ошибка мастера материалов", str(exc))
+            QMessageBox.critical(self, '材质向导错误', str(exc))
 
 
 # ---------------------------------------------------------------------------
@@ -4669,7 +4665,7 @@ class AmxxPluginGenDialog(QDialog):
         super().__init__(parent)
         self.mdl = active_mdl
         self._last_filename = "sparta_plugin.sma"
-        self.setWindowTitle("Генератор плагинов AMX Mod X 1.10 + ReAPI (.sma) под открытую модель")
+        self.setWindowTitle('针对已打开模型的 AMX Mod X 1.10 + ReAPI (.sma) 插件生成器')
         self.resize(960, 680)
 
         lay = QVBoxLayout(self)
@@ -4679,7 +4675,7 @@ class AmxxPluginGenDialog(QDialog):
         for tk, tl in AMXX_PLUGIN_TEMPLATES:
             self.cbTpl.addItem(tl, tk)
         self.cbTpl.currentIndexChanged.connect(self._regenerate_code)
-        fg.addRow("Тип плагина:", self.cbTpl)
+        fg.addRow('插件类型：', self.cbTpl)
 
         row_wf = QHBoxLayout()
         self.cbWeapon = QComboBox()
@@ -4698,7 +4694,7 @@ class AmxxPluginGenDialog(QDialog):
         self.cbFlag.setCurrentIndex(1)  # ADMIN_LEVEL_H default
         self.cbFlag.currentIndexChanged.connect(self._regenerate_code)
         row_wf.addWidget(self.cbWeapon, 1); row_wf.addWidget(self.cbFlag, 1)
-        fg.addRow("Оружие / Флаг:", row_wf)
+        fg.addRow('武器 / 标志：', row_wf)
 
         row_cmd = QHBoxLayout()
         self.edCmd = QLineEdit("skins")
@@ -4708,22 +4704,22 @@ class AmxxPluginGenDialog(QDialog):
             found_i = next((s.index for s in active_mdl.sequences if "inspect" in s.label.lower()), len(active_mdl.sequences) - 1)
             self.spInspSeq.setValue(found_i)
         self.spInspSeq.valueChanged.connect(self._regenerate_code)
-        row_cmd.addWidget(QLabel("Команда /")); row_cmd.addWidget(self.edCmd, 1)
-        row_cmd.addWidget(QLabel("Индекс inspect:")); row_cmd.addWidget(self.spInspSeq)
-        fg.addRow("Команда / Inspect:", row_cmd)
+        row_cmd.addWidget(QLabel('队伍 /')); row_cmd.addWidget(self.edCmd, 1)
+        row_cmd.addWidget(QLabel('inspect 索引：')); row_cmd.addWidget(self.spInspSeq)
+        fg.addRow('队伍 / Inspect：', row_cmd)
 
         fname = active_mdl.path.name if active_mdl else "v_custom.mdl"
         self.edVPath = QLineEdit(f"models/sparta/{fname}")
         self.edVPath.textChanged.connect(self._regenerate_code)
         self.edPPath = QLineEdit("")
-        self.edPPath.setPlaceholderText("Опционально: models/sparta/p_ak47.mdl")
+        self.edPPath.setPlaceholderText('可选：models/sparta/p_ak47.mdl')
         self.edPPath.textChanged.connect(self._regenerate_code)
         self.edWPath = QLineEdit("")
-        self.edWPath.setPlaceholderText("Опционально: models/sparta/w_ak47.mdl")
+        self.edWPath.setPlaceholderText('可选：models/sparta/w_ak47.mdl')
         self.edWPath.textChanged.connect(self._regenerate_code)
-        fg.addRow("Путь v_ / модели:", self.edVPath)
-        fg.addRow("Путь p_ (опц.):", self.edPPath)
-        fg.addRow("Путь w_ (опц.):", self.edWPath)
+        fg.addRow('v_ / 模型路径：', self.edVPath)
+        fg.addRow('p_ 路径（可选）：', self.edPPath)
+        fg.addRow('w_ 路径（可选）：', self.edWPath)
         lay.addLayout(fg)
 
         self.edCode = QPlainTextEdit()
@@ -4732,24 +4728,24 @@ class AmxxPluginGenDialog(QDialog):
 
         amxxpc = find_local_amxxpc()
         self.lblComp = QLabel(
-            f"Локальный компилятор AMXX 1.10 найден: {amxxpc}" if amxxpc else "Локальный amxxpc.exe не найден (можно сохранить готовый .sma)."
+            f"已找到本地 AMXX 1.10 编译器： {amxxpc}" if amxxpc else '未找到本地 amxxpc.exe（可保存现成的 .sma）。'
         )
         self.lblComp.setWordWrap(True)
         self.lblComp.setStyleSheet("color: #5CE69A;" if amxxpc else "color: #F6C453;")
         lay.addWidget(self.lblComp)
 
         bot = QHBoxLayout()
-        bGen = QPushButton("Обновить код .sma")
+        bGen = QPushButton('更新 .sma 代码')
         bGen.clicked.connect(self._regenerate_code)
-        bCompile = QPushButton("Проверить компиляцию (AMXX 1.10 + ReAPI)")
+        bCompile = QPushButton('检查编译（AMXX 1.10 + ReAPI）')
         bCompile.setProperty("accent", "sparta")
         bCompile.clicked.connect(self._test_compile)
-        bSave = QPushButton("Сохранить .sma...")
+        bSave = QPushButton('保存 .sma...')
         bSave.setProperty("accent", "ok")
         bSave.clicked.connect(self._save_sma)
-        bCopy = QPushButton("Копировать код")
+        bCopy = QPushButton('复制代码')
         bCopy.clicked.connect(self._copy_code)
-        bClose = QPushButton("Закрыть")
+        bClose = QPushButton('关闭')
         bClose.clicked.connect(self.accept)
         bot.addWidget(bGen)
         bot.addWidget(bCompile)
@@ -4794,34 +4790,34 @@ class AmxxPluginGenDialog(QDialog):
         def _done(res: dict[str, Any]) -> None:
             if res["ok"]:
                 self.lblComp.setStyleSheet("color: #5CE69A; font-weight: 600;")
-                self.lblComp.setText(f"УСПЕШНО СКОМПИЛИРОВАНО! Errors: {res['errors']}, Warnings: {res['warnings']} -> {res['amxx_path']}")
-                QMessageBox.information(self, "Компиляция AMXX 1.10 + ReAPI: OK", f"Собрано без ошибок!\n{res['amxx_path']}\n\n{res['log'][-600:]}")
+                self.lblComp.setText(f"编译成功！Errors: {res['errors']}, Warnings: {res['warnings']} -> {res['amxx_path']}")
+                QMessageBox.information(self, 'AMXX 1.10 + ReAPI 编译：OK', f"组装无错误！\n{res['amxx_path']}\n\n{res['log'][-600:]}")
             else:
                 self.lblComp.setStyleSheet("color: #FF6B6B; font-weight: 600;")
-                self.lblComp.setText(f"Ошибка компиляции (Errors: {res['errors']}, Warnings: {res['warnings']})")
-                QMessageBox.warning(self, "Результат компиляции AMXX", res["log"][-1400:])
+                self.lblComp.setText(f"编译错误 (Errors: {res['errors']}, Warnings: {res['warnings']})")
+                QMessageBox.warning(self, 'AMXX 编译结果', res["log"][-1400:])
 
         _run_dialog_async(
             self,
-            f"Компиляция {self._last_filename} (AMXX 1.10 + ReAPI)...",
+            f"编译 {self._last_filename} (AMXX 1.10 + ReAPI)...",
             compile_amxx_sma,
             _done,
-            "Ошибка компилятора AMXX",
+            'AMXX 编译器错误',
             sma_p,
         )
 
     def _save_sma(self) -> None:
-        p, _ = QFileDialog.getSaveFileName(self, "Сохранить AMXX .sma плагин", self._last_filename, "AMXX Pawn (*.sma)")
+        p, _ = QFileDialog.getSaveFileName(self, '保存 AMXX .sma 插件', self._last_filename, "AMXX Pawn (*.sma)")
         if not p:
             return
         Path(p).write_text(self.edCode.toPlainText(), encoding="utf-8")
-        QMessageBox.information(self, "Плагин сохранён", f"Файл .sma сохранён:\n{p}")
+        QMessageBox.information(self, '插件已保存', f".sma 文件已保存：\n{p}")
 
     def _copy_code(self) -> None:
         cb = QtWidgets.QApplication.clipboard()
         if cb is not None:
             cb.setText(self.edCode.toPlainText())
-        self.lblComp.setText("Код плагина .sma скопирован в буфер обмена!")
+        self.lblComp.setText('插件 .sma 代码已复制到剪贴板！')
 
 
 # ---------------------------------------------------------------------------
@@ -4842,15 +4838,14 @@ class SkinPackManagerDialog(QDialog):
         self._slots: list[dict[str, Any]] = []
         self._dirty = False
 
-        self.setWindowTitle(f"Менеджер пака скинов — {mdl.path.name}")
+        self.setWindowTitle(f"皮肤包管理器 — {mdl.path.name}")
         self.resize(920, 620)
 
         lay = QVBoxLayout(self)
 
         # Beginner-friendly header banner
         self.lblHint = QLabel(
-            "Всё просто: нажмите «➕ Добавить скин (.mdl)», выберите новый скин игрока или оружия "
-            "и нажмите «💾 Сохранить пак». Старые скины, хитбоксы и все анимации останутся нетронутыми!"
+            '很简单：点击「➕ 添加皮肤 (.mdl)」，选择新的玩家或武器皮肤，再点击「💾 保存整合包」。旧皮肤、命中盒和全部动画都不会被改动！'
         )
         self.lblHint.setWordWrap(True)
         self.lblHint.setStyleSheet(
@@ -4867,7 +4862,7 @@ class SkinPackManagerDialog(QDialog):
 
         self.cbBodypart = QComboBox()
         for bp in self.info["bodyparts"]:
-            self.cbBodypart.addItem(f"Группа: {bp['name']} ({len(bp['submodels'])} слотов)", bp["index"])
+            self.cbBodypart.addItem(f"组： {bp['name']} ({len(bp['submodels'])} 个槽位）", bp["index"])
         self.cbBodypart.setCurrentIndex(self.target_bp_idx)
         self.cbBodypart.currentIndexChanged.connect(self._on_bodypart_changed)
         if len(self.info["bodyparts"]) <= 1:
@@ -4879,7 +4874,7 @@ class SkinPackManagerDialog(QDialog):
         body = QHBoxLayout()
 
         self.tbl = QTableWidget(0, 5)
-        self.tbl.setHorizontalHeaderLabels(["№ (pev_body)", "Название скина", "Полигоны", "Текстуры", "Статус"])
+        self.tbl.setHorizontalHeaderLabels(["№ (pev_body)", '皮肤名称', '多边形', '贴图', '状态'])
         self.tbl.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectionBehavior.SelectRows)
         self.tbl.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.SingleSelection)
         self.tbl.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -4896,34 +4891,34 @@ class SkinPackManagerDialog(QDialog):
         act_col = QVBoxLayout()
         act_col.setSpacing(8)
 
-        bAdd = QPushButton("➕ Добавить скин (.mdl)")
+        bAdd = QPushButton('➕ 添加皮肤 (.mdl)')
         bAdd.setMinimumHeight(40)
         bAdd.setProperty("accent", "sparta")
-        bAdd.setToolTip("Добавить один или сразу несколько новых скинов в конец этого пака (например, 21-й скин)")
+        bAdd.setToolTip('在此皮肤包末尾添加一个或多个新皮肤（例如第 21 个皮肤）')
         bAdd.clicked.connect(self._add_skins)
 
-        bReplace = QPushButton("🔄 Заменить этот скин")
+        bReplace = QPushButton('🔄 替换此皮肤')
         bReplace.setMinimumHeight(34)
-        bReplace.setToolTip("Поставить новый .mdl ровно на место выбранного номера — номера остальных скинов не собьются")
+        bReplace.setToolTip('将新的 .mdl 准确放到所选编号位置 — 其他皮肤的编号不会错乱')
         bReplace.clicked.connect(self._replace_skin)
 
-        bRename = QPushButton("✏ Переименовать")
+        bRename = QPushButton('✏ 重命名')
         bRename.setMinimumHeight(32)
         bRename.clicked.connect(self._rename_skin)
 
-        bDelete = QPushButton("🗑 Удалить скин")
+        bDelete = QPushButton('🗑 删除皮肤')
         bDelete.setMinimumHeight(32)
-        bDelete.setToolTip("Удалить выбранный скин (можно оставить пустой слот, чтобы не сбить номера на сервере)")
+        bDelete.setToolTip('删除所选皮肤（可留空槽位，以免打乱服务器上的编号）')
         bDelete.clicked.connect(self._delete_skin)
 
-        bExtract = QPushButton("📤 Вытащить в отдельный .mdl")
+        bExtract = QPushButton('📤 提取为独立 .mdl')
         bExtract.setMinimumHeight(32)
-        bExtract.setToolTip("Сохранить выбранный скин из пака как обычный отдельный .mdl файл")
+        bExtract.setToolTip('把包中选中的皮肤保存为普通的独立 .mdl 文件')
         bExtract.clicked.connect(self._extract_skin)
 
-        bCopyIds = QPushButton("📋 Скопировать номера (pev_body)")
+        bCopyIds = QPushButton('📋 复制编号（pev_body）')
         bCopyIds.setMinimumHeight(32)
-        bCopyIds.setToolTip("Скопировать список номеров скинов для настройки плагина на сервере CS 1.6")
+        bCopyIds.setToolTip('复制皮肤编号列表，用于在 CS 1.6 服务器上配置插件')
         bCopyIds.clicked.connect(self._copy_body_list)
 
         for btn in (bAdd, bReplace, bRename, bDelete, bExtract, bCopyIds):
@@ -4936,24 +4931,24 @@ class SkinPackManagerDialog(QDialog):
 
         # Simple safe option for classic CS 1.6 ~100-texture cap
         self.chkPackAtlas = QCheckBox(
-            "Сжимать текстуры новых скинов в 1 атлас (экономит лимит ~100 текстур в CS 1.6 — рекомендуется для больших паков)"
+            '将新皮肤贴图压缩为 1 张图集（节省 CS 1.6 约 100 张贴图上限——大包推荐）'
         )
         self.chkPackAtlas.setChecked(bool(self.info["should_recommend_atlas"]))
         lay.addWidget(self.chkPackAtlas)
 
         # Bottom Save bar
         bot = QHBoxLayout()
-        bSaveAs = QPushButton("💾 Сохранить как новый файл...")
+        bSaveAs = QPushButton('💾 另存为新文件...')
         bSaveAs.setMinimumHeight(36)
         bSaveAs.clicked.connect(lambda: self._save_pack(save_as=True))
 
-        bSave = QPushButton("💾 Сохранить готовый пак (.mdl)")
+        bSave = QPushButton('💾 保存成品整合包 (.mdl)')
         bSave.setMinimumHeight(38)
         bSave.setProperty("accent", "ok")
-        bSave.setToolTip("Сохранить изменения в текущий файл (автоматически создаётся резервная копия .bak)")
+        bSave.setToolTip('将更改保存到当前文件（自动创建 .bak 备份副本）')
         bSave.clicked.connect(lambda: self._save_pack(save_as=False))
 
-        bClose = QPushButton("Закрыть")
+        bClose = QPushButton('关闭')
         bClose.setMinimumHeight(36)
         bClose.clicked.connect(self.accept)
 
@@ -4977,7 +4972,7 @@ class SkinPackManagerDialog(QDialog):
                     "name": sm["name"],
                     "tris": sm["tris"],
                     "tex_count": sm["tex_count"],
-                    "status": "⬜ Пустой слот (blank)" if sm["is_blank"] else "Есть в паке",
+                    "status": '⬜ 空槽位 (blank)' if sm["is_blank"] else '已在包中',
                 })
         self._dirty = False
         self._refresh_table()
@@ -5006,15 +5001,15 @@ class SkinPackManagerDialog(QDialog):
 
             it_id = QTableWidgetItem(str(body_val))
             it_id.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-            it_nm = QTableWidgetItem(sl["name"] + ("  (пустой)" if is_blank else ""))
+            it_nm = QTableWidgetItem(sl["name"] + ('  (空)' if is_blank else ""))
             it_tr = QTableWidgetItem("—" if is_blank else f"{int(sl.get('tris', 0)):,}".replace(",", " "))
             it_tr.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             tex_lbl = "—" if is_blank else (
-                "1 (атлас)" if (sl["kind"] == "donor" and sl.get("pack_atlas")) else str(sl.get("tex_count", "?"))
+                '1（图集）' if (sl["kind"] == "donor" and sl.get("pack_atlas")) else str(sl.get("tex_count", "?"))
             )
             it_tx = QTableWidgetItem(tex_lbl)
             it_tx.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-            it_st = QTableWidgetItem(str(sl.get("status", "Есть в паке")))
+            it_st = QTableWidgetItem(str(sl.get("status", '已在包中')))
 
             if sl["kind"] == "donor":
                 for it in (it_id, it_nm, it_tr, it_tx, it_st):
@@ -5030,14 +5025,14 @@ class SkinPackManagerDialog(QDialog):
             self.tbl.setItem(row, 4, it_st)
 
         est_tex = self.info["total_textures"] + est_added_tex
-        tex_ok = "✅" if est_tex <= CS16_SAFE_TEXTURE_LIMIT else "⚠️ много (включите атлас!)"
+        tex_ok = "✅" if est_tex <= CS16_SAFE_TEXTURE_LIMIT else '⚠️ 过多（请启用图集！）'
         blanks = len(self._slots) - real_skins
-        extra = f" | Новых/изменённых: {new_count}" if new_count else ""
+        extra = f" | 新增/已修改： {new_count}" if new_count else ""
         self.lblSummary.setText(
-            f"Пак: {self.mdl.path.name}  |  Скинов: {real_skins}"
-            + (f" (+{blanks} пуст.)" if blanks else "")
-            + f"  |  Текстур: ~{est_tex} / {CS16_SAFE_TEXTURE_LIMIT} {tex_ok}"
-            + f"  |  {self.info['file_size_mb']} МБ{extra}"
+            f"皮肤包： {self.mdl.path.name}  |  皮肤：{real_skins}"
+            + (f" (+{blanks} 为空。)" if blanks else "")
+            + f"  |  贴图：~{est_tex} / {CS16_SAFE_TEXTURE_LIMIT} {tex_ok}"
+            + f"  |  {self.info['file_size_mb']} MB{extra}"
         )
         if select_row is not None and 0 <= select_row < self.tbl.rowCount():
             self.tbl.selectRow(select_row)
@@ -5053,7 +5048,7 @@ class SkinPackManagerDialog(QDialog):
         try:
             dm = parse_mdl(p, decode_animations=False)
         except Exception as exc:
-            QMessageBox.warning(self, "Не удалось открыть скин", f"{p.name}:\n{exc}")
+            QMessageBox.warning(self, '无法打开皮肤', f"{p.name}:\n{exc}")
             return None
 
         donor_bp_idx = None
@@ -5067,8 +5062,8 @@ class SkinPackManagerDialog(QDialog):
             labels = [c["label"] for c in choices]
             picked, ok = QInputDialog.getItem(
                 self,
-                "В файле несколько скинов",
-                f"В файле «{p.name}» уже несколько скинов ({len(choices)} шт.).\nКакой именно добавить?",
+                '文件中有多个皮肤',
+                f"文件「{p.name}» 已有多个皮肤（{len(choices)} 个）。\n具体添加哪一个？",
                 labels,
                 0,
                 False,
@@ -5100,7 +5095,7 @@ class SkinPackManagerDialog(QDialog):
         start_dir = str(self.mdl.path.parent)
         files, _ = QFileDialog.getOpenFileNames(
             self,
-            "Выберите 1 или несколько скинов (.mdl) для добавления в пак",
+            '选择 1 个或多个要添加到包中的皮肤 (.mdl)',
             start_dir,
             "CS 1.6 MDL (*.mdl *.MDL)",
         )
@@ -5111,7 +5106,7 @@ class SkinPackManagerDialog(QDialog):
             info = self._pick_donor_slot_info(f)
             if info is None:
                 continue
-            info["status"] = "➕ Новый (будет добавлен)"
+            info["status"] = '➕ 新建（将被添加）'
             self._slots.append(info)
             added += 1
         if added:
@@ -5121,11 +5116,11 @@ class SkinPackManagerDialog(QDialog):
     def _replace_skin(self) -> None:
         row = self.tbl.currentRow()
         if not (0 <= row < len(self._slots)):
-            QMessageBox.information(self, "Замена скина", "Сначала выберите скин в таблице слева.")
+            QMessageBox.information(self, '替换皮肤', '请先在左侧表格中选择皮肤。')
             return
         f, _ = QFileDialog.getOpenFileName(
             self,
-            f"Выберите новый .mdl вместо «{self._slots[row]['name']}» (слот #{row})",
+            f"选择新的 .mdl 替代「{self._slots[row]['name']}»（槽位 #{row})",
             str(self.mdl.path.parent),
             "CS 1.6 MDL (*.mdl *.MDL)",
         )
@@ -5134,7 +5129,7 @@ class SkinPackManagerDialog(QDialog):
         info = self._pick_donor_slot_info(f)
         if info is None:
             return
-        info["status"] = "🔄 Заменён (номер сохранится)"
+        info["status"] = '🔄 已替换（编号保留）'
         self._slots[row] = info
         self._dirty = True
         self._refresh_table(select_row=row)
@@ -5142,36 +5137,35 @@ class SkinPackManagerDialog(QDialog):
     def _rename_skin(self) -> None:
         row = self.tbl.currentRow()
         if not (0 <= row < len(self._slots)):
-            QMessageBox.information(self, "Переименование", "Сначала выберите скин в таблице.")
+            QMessageBox.information(self, '重命名', '请先在表格中选择皮肤。')
             return
         cur = self._slots[row]["name"]
-        new_nm, ok = QInputDialog.getText(self, "Переименовать скин", "Новое имя скина (латиница без пробелов):", text=cur)
+        new_nm, ok = QInputDialog.getText(self, '重命名皮肤', '新皮肤名称（拉丁字母，无空格）：', text=cur)
         if ok and new_nm.strip():
             self._slots[row]["name"] = new_nm.strip()
             if self._slots[row]["kind"] == "keep":
-                self._slots[row]["status"] = "✏ Переименован"
+                self._slots[row]["status"] = '✏ 已重命名'
             self._dirty = True
             self._refresh_table(select_row=row)
 
     def _delete_skin(self) -> None:
         row = self.tbl.currentRow()
         if not (0 <= row < len(self._slots)):
-            QMessageBox.information(self, "Удаление скина", "Сначала выберите скин в таблице.")
+            QMessageBox.information(self, '删除皮肤', '请先在表格中选择皮肤。')
             return
         if len(self._slots) <= 1:
-            QMessageBox.warning(self, "Удаление скина", "Нельзя удалить последний оставшийся слот в модели.")
+            QMessageBox.warning(self, '删除皮肤', '不能删除模型中最后剩下的槽位。')
             return
         name = self._slots[row]["name"]
         box = QMessageBox(self)
-        box.setWindowTitle("Как удалить скин?")
-        box.setText(f"Удалить скин #{row} «{name}»?")
+        box.setWindowTitle('如何删除皮肤？')
+        box.setText(f"删除皮肤 #{row} «{name}»?")
         box.setInformativeText(
-            "Если этот пак уже стоит на сервере CS 1.6, лучше оставить пустой слот (blank) — "
-            "тогда номера pev_body всех остальных скинов НЕ собьются!"
+            '如果这个整合包已经装在 CS 1.6 服务器上，最好留一个空槽位 (blank)——这样其他所有皮肤的 pev_body 编号就不会错位！'
         )
-        b_blank = box.addButton("Оставить пустой слот (безопасно)", QMessageBox.ButtonRole.AcceptRole)
-        b_full = box.addButton("Удалить строку полностью", QMessageBox.ButtonRole.DestructiveRole)
-        box.addButton("Отмена", QMessageBox.ButtonRole.RejectRole)
+        b_blank = box.addButton('保留空槽位（安全）', QMessageBox.ButtonRole.AcceptRole)
+        b_full = box.addButton('完全删除该行', QMessageBox.ButtonRole.DestructiveRole)
+        box.addButton('取消', QMessageBox.ButtonRole.RejectRole)
         box.exec()
         clicked = box.clickedButton()
         if clicked == b_blank:
@@ -5180,7 +5174,7 @@ class SkinPackManagerDialog(QDialog):
                 "name": "blank",
                 "tris": 0,
                 "tex_count": 0,
-                "status": "⬜ Очищен (номера сохранены)",
+                "status": '⬜ 已清除（编号保留）',
             }
             self._dirty = True
             self._refresh_table(select_row=row)
@@ -5192,31 +5186,31 @@ class SkinPackManagerDialog(QDialog):
     def _extract_skin(self) -> None:
         row = self.tbl.currentRow()
         if not (0 <= row < len(self._slots)):
-            QMessageBox.information(self, "Извлечение скина", "Сначала выберите скин в таблице.")
+            QMessageBox.information(self, '提取皮肤', '请先在表格中选择皮肤。')
             return
         sl = self._slots[row]
         if sl["kind"] != "keep":
-            QMessageBox.information(self, "Извлечение скина", "Извлечь можно скин, который уже сохранён в паке.")
+            QMessageBox.information(self, '提取皮肤', '只能提取已保存在包中的皮肤。')
             return
         default_out = str(self.mdl.path.parent / f"{sl['name']}.mdl")
-        out_p, _ = QFileDialog.getSaveFileName(self, "Сохранить скин как отдельный .mdl", default_out, "CS 1.6 MDL (*.mdl)")
+        out_p, _ = QFileDialog.getSaveFileName(self, '将皮肤保存为单独的 .mdl', default_out, "CS 1.6 MDL (*.mdl)")
         if not out_p:
             return
 
         def _done(res: dict[str, Any]) -> None:
             QMessageBox.information(
                 self,
-                "Скин извлечён!",
-                f"Готово! Скин «{sl['name']}» сохранён как отдельный файл:\n{res['mdl_path']}\n\n"
-                f"Размер: {res['mdl_size'] / (1024 * 1024):.2f} МБ | Текстур: {res['texture_count']} | Анимаций: {res['sequences_count']}",
+                '皮肤已提取！',
+                f"完成！皮肤「{sl['name']}» 已保存为单独文件：\n{res['mdl_path']}\n\n尺寸： "
+                f"{res['mdl_size'] / (1024 * 1024):.2f} MB | 贴图：{res['texture_count']} | 动画： {res['sequences_count']}",
             )
 
         _run_dialog_async(
             self,
-            f"Извлечение скина «{sl['name']}» в отдельный .mdl...",
+            f"提取皮肤「{sl['name']}» 到单独的 .mdl...",
             extract_submodel_binary,
             _done,
-            "Ошибка извлечения скина",
+            '提取皮肤错误',
             self.mdl.path,
             self.target_bp_idx,
             int(sl["orig_sm_idx"]),
@@ -5227,14 +5221,14 @@ class SkinPackManagerDialog(QDialog):
         bp_base = 1
         if 0 <= self.target_bp_idx < len(self.info["bodyparts"]):
             bp_base = max(1, int(self.info["bodyparts"][self.target_bp_idx]["base"]))
-        lines = [f"{self.mdl.path.name} — номера скинов (pev_body):"]
+        lines = [f"{self.mdl.path.name} — 皮肤编号 (pev_body)："]
         for row, sl in enumerate(self._slots):
-            tag = " [пустой]" if sl["kind"] == "blank" else ""
+            tag = ' [空]' if sl["kind"] == "blank" else ""
             lines.append(f"  pev_body = {row * bp_base:<3d} -> {sl['name']}{tag}")
         cb = QtWidgets.QApplication.clipboard()
         if cb is not None:
             cb.setText("\n".join(lines) + "\n")
-        QMessageBox.information(self, "Скопировано", "Список всех номеров pev_body скопирован в буфер обмена!")
+        QMessageBox.information(self, '已复制', '所有 pev_body 编号列表已复制到剪贴板！')
 
     def _save_pack(self, save_as: bool = False) -> None:
         # Propagate current atlas checkbox to all newly added/replaced donor slots
@@ -5248,7 +5242,7 @@ class SkinPackManagerDialog(QDialog):
 
         if save_as:
             default_out = str(self.mdl.path.with_name(f"{self.mdl.path.stem}_updated.mdl"))
-            out_p, _ = QFileDialog.getSaveFileName(self, "Сохранить обновлённый пак скинов (.mdl)", default_out, "CS 1.6 MDL (*.mdl)")
+            out_p, _ = QFileDialog.getSaveFileName(self, '保存更新后的皮肤包 (.mdl)', default_out, "CS 1.6 MDL (*.mdl)")
             if not out_p:
                 return
             create_bak = False
@@ -5266,33 +5260,33 @@ class SkinPackManagerDialog(QDialog):
             self.previewSubmodelRequested.emit(self.target_bp_idx, new_idx)
 
             details = [
-                f"Файл: {res['mdl_path']}",
-                f"Скинов в паке: {res['non_blank_count']} (всего слотов: {res['submodel_count']})",
-                f"Текстур: {res['old_texture_count']} → {res['texture_count']} / {CS16_SAFE_TEXTURE_LIMIT}",
-                f"Размер: {res['old_size'] / (1024 * 1024):.2f} МБ → {res['mdl_size'] / (1024 * 1024):.2f} МБ",
-                f"Анимаций сохранено: {res['sequences_count']}",
+                f"文件： {res['mdl_path']}",
+                f"包中皮肤数：{res['non_blank_count']}（槽位总数：{res['submodel_count']})",
+                f"贴图数： {res['old_texture_count']} → {res['texture_count']} / {CS16_SAFE_TEXTURE_LIMIT}",
+                f"大小：{res['old_size'] / (1024 * 1024):.2f} MB → {res['mdl_size'] / (1024 * 1024):.2f} MB",
+                f"已保存动画： {res['sequences_count']}",
             ]
             if res["donor_reports"]:
                 details.append("")
                 for dr in res["donor_reports"]:
                     flags_txt = []
                     if dr.get("used_atlas"):
-                        flags_txt.append("атлас")
+                        flags_txt.append('图集')
                     if dr.get("auto_decimated"):
-                        flags_txt.append("авто-сжатие <=2048 верш.")
+                        flags_txt.append('自动压缩 <=2048 顶点')
                     extra_s = f" ({', '.join(flags_txt)})" if flags_txt else ""
-                    details.append(f"  + {dr['name']}: {dr['tris']} полиг., {dr['verts']} верш.{extra_s}")
+                    details.append(f"  + {dr['name']}: {dr['tris']} 个多边形， {dr['verts']} 顶点{extra_s}")
             if create_bak:
-                details.append("\nРезервная копия старого файла (.bak) сохранена рядом.")
-            QMessageBox.information(self, "Пак скинов успешно сохранён!", "\n".join(details))
+                details.append('\n旧文件的备份副本 (.bak) 已保存在旁边。')
+            QMessageBox.information(self, '皮肤包保存成功！', "\n".join(details))
             self.accept()
 
         _run_dialog_async(
             self,
-            f"Сборка пака скинов ({len(prepared_slots)} слотов)...",
+            f"皮肤包构建（{len(prepared_slots)} 个槽位)...",
             build_pack_edit_mdl,
             _done,
-            "Ошибка сохранения пака скинов",
+            '皮肤包保存错误',
             self.mdl.path,
             self.target_bp_idx,
             prepared_slots,
@@ -5306,30 +5300,30 @@ class SkinPackManagerDialog(QDialog):
 # ---------------------------------------------------------------------------
 
 QUICK_START_CATEGORIES: list[tuple[str, list[tuple[str, str, str]]]] = [
-    ("👤 Модели и Скины CS 1.6", [
-        ("overlay_meshes", "🎭 Грим, Свечение и Слои мешей (Плазма / Неон)", "Новые меши со своими текстурами поверх модели (Fullbright / Additive / Masked) — оригинал не трогается!"),
-        ("skin_pack", "📦 Пак скинов (+21-й скин / заменить / удалить)", "Добавить новый скин в готовый пак (cs-sparta_ct_1.mdl) за 2 клика без studiomdl!"),
-        ("skin_kitbash", "👕 Вшить шапку / крылья / рюкзак в скин (без Blender)", "Намертво привязать аксессуар к голове или спине игрока — 0 лишних precache!"),
-        ("team_recolor", "🎨 Перекрасить скин (T / CT / VIP / SPARTA)", "Быстро перекрасить модель игрока или оружия с сохранением теней и кожи."),
-        ("decal_logo", "✏️ Нанести рекламу / логотип ровно на модель", "1 клик: Спина, Грудь, Оружие — ровный горизонт и обёртка по изгибу!"),
-        ("weapon_skins", "🔫 CS:GO-скины на оружие и осмотр (F)", "Fade, Doppler, Gold Arabesque + анимация осмотра Inspect по кнопке F."),
-        ("port_3d", "📥 Перенести 3D-модель (GLB / FBX / OBJ → CS 1.6)", "Автоконвертация моделей CS:GO / Sketchfab с запеканием PBR в 256 цветов."),
-        ("optimize", "⚡ Сжать тяжёлую модель (убрать лаги и вес)", "Уменьшить полигоны QEM без потери вида и без артефактов на костях."),
-        ("doctor_fairplay", "🩺 Починить сломанный .mdl / проверить хитбоксы", "Исправить $bbox, вшить *T.mdl, снять защиту и проверить честность хитбоксов."),
+    ('👤 CS 1.6 模型与皮肤', [
+        ("overlay_meshes", '🎭 彩绘、发光与网格图层（等离子 / 霓虹）', '模型上带自有贴图的新网格（Fullbright / Additive / Masked）——不触碰原模型！'),
+        ("skin_pack", '📦 皮肤包（+ 第 21 个皮肤 / 替换 / 删除）', '2 次点击即可将新皮肤添加到成品包 (cs-sparta_ct_1.mdl)，无需 studiomdl！'),
+        ("skin_kitbash", '👕 将帽子 / 翅膀 / 背包缝入皮肤（无需 Blender）', '将配件牢固绑定到玩家头部或背部 — 0 个多余 precache！'),
+        ("team_recolor", '🎨 重新涂装皮肤 (T / CT / VIP / SPARTA)', '快速为玩家或武器模型换色，保留阴影和皮肤。'),
+        ("decal_logo", '✏️ 将广告 / 标志平整地应用到模型上', '1 次点击：背部、胸部、武器 — 水平平整并沿弯曲包裹！'),
+        ("weapon_skins", '🔫 武器 CS:GO 皮肤与检视 (F)', 'Fade、Doppler、Gold Arabesque + 按 F 键的 Inspect 检视动画。'),
+        ("port_3d", '📥 移植 3D 模型（GLB / FBX / OBJ → CS 1.6）', 'CS:GO / Sketchfab 模型自动转换，将 PBR 烘焙为 256 色。'),
+        ("optimize", '⚡ 压缩过重模型（消除卡顿和体积）', '使用 QEM 减少多边形，不损失外观且骨骼上无伪影。'),
+        ("doctor_fairplay", '🩺 修复损坏的 .mdl / 检查命中盒', '修复 $bbox、内嵌 *T.mdl、去除保护并检查命中盒是否公正。'),
     ]),
-    ("🎞 Спрайты, Прицелы и Спреи", [
-        ("sprite_studio", "🎞 Редактор спрайтов (.spr): карты, 360°, сетки, видео", "Фото карт в .spr, Sprite Sheet, 3D→360°, вырезка фона, ранги и анимации!"),
-        ("crosshair_studio", "🎯 Мастер прицелов и AWP-сеток (.spr + weapon_*.txt)", "Крест, точка Red-Dot, CS2, снайперская сетка AWP с проверкой на de_dust2."),
-        ("spray_creator", "🎨 Конструктор спреев CS 1.6 (tempdecal.wad)", "Цветной прозрачный спрей строго в лимите ≤ 12288 px (не слетает в лямбду!)."),
+    ('🎞 精灵图、准星与喷漆', [
+        ("sprite_studio", '🎞 精灵图编辑器 (.spr)：地图、360°、网格、视频', '地图照片转 .spr、Sprite Sheet、3D→360°、背景抠除、等级与动画！'),
+        ("crosshair_studio", '🎯 准星与 AWP 分划向导（.spr + weapon_*.txt）', '十字、Red-Dot 红点、CS2、AWP 狙击镜网格，并在 de_dust2 上验证。'),
+        ("spray_creator", '🎨 CS 1.6 喷漆构造器 (tempdecal.wad)', '彩色透明喷漆严格控制在 ≤ 12288 px 限额内（不会变成 lambda！）。'),
     ]),
-    ("🗺️ Карты, Небо и Звуки", [
-        ("bsp_studio", "🗺️ Карты .bsp: 3D-расстановка рекламы + Замена щитов", "Клик по стене карты → координаты .ini И замена баннеров прямо внутри .bsp!"),
-        ("skybox_studio", "🌌 Генератор и 3D-просмотрщик Неба (Skybox .tga)", "6 красивых небес или ваша 360°-панорама → 6 готовых файлов cstrike/gfx/env/."),
-        ("sound_studio", "🔊 Звуковая студия CS 1.6 (MP3 / WAV → GoldSrc WAV)", "Музыка конца раунда и звуки: обрезка на волне, громкость, 22050 Hz Mono!"),
+    ('🗺️ 地图、天空与声音', [
+        ("bsp_studio", '🗺️ .bsp 地图：3D 广告摆放 + 盾牌替换', '点击地图墙面 → .ini 坐标，并直接替换 .bsp 内部的横幅！'),
+        ("skybox_studio", '🌌 天空生成器与 3D 查看器 (Skybox .tga)', '6 张精美天空或您的 360° 全景 → 6 个成品文件 cstrike/gfx/env/。'),
+        ("sound_studio", '🔊 CS 1.6 音频工作室（MP3 / WAV → GoldSrc WAV）', '回合结束音乐与声音：在波形上裁剪、调音量，22050 Hz Mono！'),
     ]),
-    ("🚀 Сервер и Плагины AMXX", [
-        ("server_auditor", "🚀 Ревизор сборки сервера cstrike/ (+Авто-починка)", "Найдёт битые WAV, *T.mdl, >512 precache и тяжёлые файлы — и починит в 1 клик!"),
-        ("amxx_plugin", "🔌 Генератор плагинов AMXX 1.10 + ReAPI (.sma)", "Готовый компилируемый плагин под ваши скины, аксессуары или спрайты."),
+    ('🚀 服务器与 AMXX 插件', [
+        ("server_auditor", '🚀 服务器 cstrike/ 构建审查器（+自动修复）', '将找出损坏的 WAV、*T.mdl、>512 precache 和过重文件——并一键修复！'),
+        ("amxx_plugin", '🔌 AMXX 1.10 + ReAPI 插件生成器 (.sma)', '为您的皮肤、配件或精灵图准备的可编译插件。'),
     ]),
 ]
 
@@ -5345,7 +5339,7 @@ class QuickStartWizardDialog(QDialog):
 
     def __init__(self, current_model_name: str = "", simple_mode: bool = True, parent=None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("SPARTA 3D Model Studio PRO — Центр задач")
+        self.setWindowTitle('SPARTA 3D Model Studio PRO — 任务中心')
         self.resize(950, 710)
 
         from sparta_studio.ui.icons import QUICK_ACTION_ICONS, get_icon, make_brand_badge_pixmap
@@ -5365,12 +5359,12 @@ class QuickStartWizardDialog(QDialog):
 
         hdr_col = QVBoxLayout()
         hdr_col.setSpacing(2)
-        title = QLabel("Что вы хотите сделать?")
+        title = QLabel('您想做什么？')
         title.setStyleSheet("font-size: 17px; font-weight: 700; color: #F5F8FD;")
         sub_txt = (
-            f"Открыта модель: {current_model_name}  ·  Выберите задачу ниже — инструмент откроется сразу"
+            f"已打开模型： {current_model_name}  ·  在下方选择任务——工具将立即打开"
             if current_model_name
-            else "Выберите задачу ниже или перетащите .mdl / .spr / .bsp / .mp3 / .wav / .wad прямо в окно"
+            else '在下方选择任务，或把 .mdl / .spr / .bsp / .mp3 / .wav / .wad 直接拖入窗口'
         )
         sub = QLabel(sub_txt)
         sub.setStyleSheet("color: #93A5C0; font-size: 11.5px;")
@@ -5380,7 +5374,7 @@ class QuickStartWizardDialog(QDialog):
 
         # Live Search Input
         self.edSearch = QLineEdit()
-        self.edSearch.setPlaceholderText("Поиск инструмента (плазма, звук, карта, спрайт...)")
+        self.edSearch.setPlaceholderText('搜索工具（等离子、声音、地图、精灵图...）')
         self.edSearch.setFixedWidth(280)
         self.edSearch.setMinimumHeight(34)
         self.edSearch.setClearButtonEnabled(True)
@@ -5439,11 +5433,11 @@ class QuickStartWizardDialog(QDialog):
         lay.addWidget(scroll, 1)
 
         bot = QHBoxLayout()
-        self.chkSimple = QCheckBox("Простой режим интерфейса (чистая рабочая среда для быстрого старта)")
+        self.chkSimple = QCheckBox('简洁界面模式（干净的工作环境，快速上手）')
         self.chkSimple.setChecked(simple_mode)
         bot.addWidget(self.chkSimple)
         bot.addStretch(1)
-        bClose = QPushButton("Закрыть")
+        bClose = QPushButton('关闭')
         bClose.setMinimumWidth(100)
         bClose.clicked.connect(self.accept)
         bot.addWidget(bClose)

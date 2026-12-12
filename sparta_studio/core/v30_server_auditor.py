@@ -26,7 +26,7 @@ def audit_cs16_server_dir(cstrike_dir: str | Path, max_files_per_kind: int = 400
     """Comprehensive health audit of a CS 1.6 cstrike/ directory (models + sprites + sound + FastDL)."""
     root = Path(cstrike_dir).resolve()
     if not root.is_dir():
-        raise FileNotFoundError(f"Папка сервера не найдена: {root}")
+        raise FileNotFoundError(f"未找到服务器文件夹： {root}")
 
     findings: list[dict[str, Any]] = []
     fastdl_relpaths: list[str] = []
@@ -60,7 +60,7 @@ def audit_cs16_server_dir(cstrike_dir: str | Path, max_files_per_kind: int = 400
                         "path": str(mp),
                         "rel": rel,
                         "fixable": True,
-                        "message": f"Внешний *T.mdl ({Path(t_st['t_path']).name}) — лучше вшить внутрь .mdl для FastDL.",
+                        "message": f"外部 *T.mdl ({Path(t_st['t_path']).name})——最好嵌入 .mdl 内部以便 FastDL。",
                     })
                 else:
                     findings.append({
@@ -69,7 +69,7 @@ def audit_cs16_server_dir(cstrike_dir: str | Path, max_files_per_kind: int = 400
                         "path": str(mp),
                         "rel": rel,
                         "fixable": False,
-                        "message": "КРИТИЧНО: Отсутствует внешний файл текстур *T.mdl (сервер/клиент вылетит!).",
+                        "message": '严重：缺少外部贴图文件 *T.mdl（服务器/客户端将崩溃！）。',
                     })
             m = parse_mdl(mp, decode_animations=False)
             tris = m.total_triangles()
@@ -80,7 +80,7 @@ def audit_cs16_server_dir(cstrike_dir: str | Path, max_files_per_kind: int = 400
                     "path": str(mp),
                     "rel": rel,
                     "fixable": False,
-                    "message": f"Тяжёлая модель для FastDL: {sz / (1024 * 1024):.2f} МБ ({tris} полиг.).",
+                    "message": f"对 FastDL 过大的模型： {sz / (1024 * 1024):.2f} MB ({tris} 面）。",
                 })
             elif tris > 12000:
                 findings.append({
@@ -89,7 +89,7 @@ def audit_cs16_server_dir(cstrike_dir: str | Path, max_files_per_kind: int = 400
                     "path": str(mp),
                     "rel": rel,
                     "fixable": False,
-                    "message": f"Много полигонов ({tris} tris) — возможны просадки FPS у игроков.",
+                    "message": f"多边形过多 ({tris} tris) — 可能导致玩家 FPS 下降。",
                 })
         except Exception as exc:
             findings.append({
@@ -98,7 +98,7 @@ def audit_cs16_server_dir(cstrike_dir: str | Path, max_files_per_kind: int = 400
                 "path": str(mp),
                 "rel": rel,
                 "fixable": False,
-                "message": f"Ошибка чтения MDL: {str(exc)[:110]}",
+                "message": f"读取 MDL 错误：{str(exc)[:110]}",
             })
 
     # 2. Audit Sprites (.spr)
@@ -116,7 +116,7 @@ def audit_cs16_server_dir(cstrike_dir: str | Path, max_files_per_kind: int = 400
                     "path": str(sp),
                     "rel": rel,
                     "fixable": True,
-                    "message": f"Тяжёлый спрайт ({sf.width}×{sf.height}, {sf.num_frames} кадр., {sz // 1024} КБ) — можно сжать под FastDL.",
+                    "message": f"过重的精灵图（{sf.width}×{sf.height}, {sf.num_frames} 帧，{sz // 1024} KB）——可为 FastDL 压缩。",
                 })
         except Exception as exc:
             findings.append({
@@ -125,7 +125,7 @@ def audit_cs16_server_dir(cstrike_dir: str | Path, max_files_per_kind: int = 400
                 "path": str(sp),
                 "rel": rel,
                 "fixable": False,
-                "message": f"Повреждённый SPR: {str(exc)[:110]}",
+                "message": f"损坏的 SPR： {str(exc)[:110]}",
             })
 
     # 3. Audit Sounds (.wav)
@@ -137,7 +137,7 @@ def audit_cs16_server_dir(cstrike_dir: str | Path, max_files_per_kind: int = 400
         wa = inspect_goldsrc_wav(wp)
         if not wa["ok"]:
             findings.append({
-                "severity": "error" if any("тишина" in x or "хрип" in x or "22050" in x for x in wa["issues"]) else "warn",
+                "severity": "error" if any('静默' in x or '嘶哑' in x or "22050" in x for x in wa["issues"]) else "warn",
                 "kind": "wav_bad_format",
                 "path": str(wp),
                 "rel": rel,
@@ -154,7 +154,7 @@ def audit_cs16_server_dir(cstrike_dir: str | Path, max_files_per_kind: int = 400
             "path": str(root),
             "rel": "cstrike/",
             "fixable": False,
-            "message": f"Опасно близко к лимиту GoldSrc 512 precache: найдено {precache_est} моделей+спрайтов!",
+            "message": f"危险接近 GoldSrc 512 precache 上限：发现 {precache_est} 个模型+精灵图！",
         })
 
     n_err = sum(1 for f in findings if f["severity"] == "error")
@@ -203,13 +203,13 @@ def autofix_cs16_server_issues(findings: list[dict[str, Any]], create_backup: bo
                     target_sr=22050, bits=16, normalize_db=-1.5,
                 )
                 if res["ok"]:
-                    fixed.append(f"WAV починен: {item['rel']} (22050 Hz Mono 16-bit, {res['wav_size'] // 1024} КБ)")
+                    fixed.append(f"WAV 已修复： {item['rel']} (22050 Hz Mono 16-bit, {res['wav_size'] // 1024} KB)")
                 else:
-                    failed.append(f"{item['rel']}: не прошёл повторный аудит")
+                    failed.append(f"{item['rel']}：未通过复审")
 
             elif kind == "mdl_external_t":
                 embed_t_mdl_into_main(p, p, create_backup=False)
-                fixed.append(f"*T.mdl вшит внутрь: {item['rel']}")
+                fixed.append(f"*T.mdl 已嵌入内部： {item['rel']}")
 
             elif kind == "spr_heavy":
                 sf = parse_spr(p)
@@ -221,7 +221,7 @@ def autofix_cs16_server_issues(findings: list[dict[str, Any]], create_backup: bo
                     imgs, p, spr_type=sf.spr_type, tex_format=sf.tex_format,
                     width=nw, height=nh, fit_mode="contain",
                 )
-                fixed.append(f"SPR сжат под FastDL: {item['rel']} ({nw}×{nh}, {res['spr_size'] // 1024} КБ)")
+                fixed.append(f"SPR 已为 FastDL 压缩： {item['rel']} ({nw}×{nh}, {res['spr_size'] // 1024} KB)")
         except Exception as exc:
             failed.append(f"{item['rel']}: {exc}")
 

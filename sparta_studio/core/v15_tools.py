@@ -49,9 +49,9 @@ from sparta_studio.core.validator import validate_mdl
 # ===========================================================================
 
 INSPECT_PRESETS: list[tuple[str, str]] = [
-    ("csgo_showcase", "CS:GO Классический осмотр (левый бок → правый бок → возврат, 90 кадр.)"),
-    ("spin_360", "Трюк / Поворот 360° (эффектный оборот для ножа / пистолета, 75 кадр.)"),
-    ("slow_tilt", "Плавный осмотр (спокойный показ для AWP / пулемёта, 105 кадр.)"),
+    ("csgo_showcase", 'CS:GO 经典检视（左侧 → 右侧 → 返回，90 帧）'),
+    ("spin_360", '特技 / 360° 旋转（刀 / 手枪的炫酷转身，75 帧）'),
+    ("slow_tilt", '平滑检视（为 AWP / 机枪准备的沉稳展示，105 帧）'),
 ]
 
 
@@ -226,7 +226,7 @@ def generate_inspect_animation_for_mdl(
     t_flags = extract_texrendermode_flags(raw_qc)
     seq_blocks = _extract_sequence_blocks_from_qc(raw_qc)
     if not seq_blocks:
-        raise RuntimeError("В QC-файле не найдено ни одной секвенции $sequence.")
+        raise RuntimeError('QC 文件中未找到任何 $sequence 序列。')
 
     # Pick idle sequence as exact starting/ending rest pose
     idle_blk = next(
@@ -235,11 +235,11 @@ def generate_inspect_animation_for_mdl(
     )
     idle_smd_p = _resolve_anim_smd_path(dec["out_dir"], idle_blk["smd_ref"])
     if idle_smd_p is None:
-        raise FileNotFoundError(f"Не найден SMD-файл базовой анимации '{idle_blk['smd_ref']}'.")
+        raise FileNotFoundError(f"未找到基础动画 SMD 文件 '{idle_blk['smd_ref']}'.")
     idle_smd = parse_smd(idle_smd_p)
     idle_frames = _parse_smd_frames(idle_smd.skeleton_lines)
     if not idle_frames:
-        raise RuntimeError(f"В базовой анимации '{idle_smd_p.name}' нет кадров скелета.")
+        raise RuntimeError(f"在基础动画 '{idle_smd_p.name}' 没有骨骼帧。")
     base_pose = idle_frames[0]
 
     # Compute exact weapon visual pivot in SMD coordinates (center of reference mesh vertices)
@@ -345,7 +345,7 @@ def generate_inspect_animation_for_mdl(
     )
     comp = compile_qc(qc_p, cwd=dec["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=src)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка компиляции анимации осмотра:\n{comp['hint']}\n{comp['log'][-1200:]}")
+        raise RuntimeError(f"检视动画编译错误：\n{comp['hint']}\n{comp['log'][-1200:]}")
 
     shutil.copy2(comp["mdl_path"], out_t)
     out_mdl = parse_mdl(out_t, decode_animations=True)
@@ -353,10 +353,9 @@ def generate_inspect_animation_for_mdl(
     val = validate_mdl(out_mdl)
 
     amxx_snippet = (
-        f"// Вставьте индекс анимации '{safe_seq}' в ваш плагин осмотра оружия (CS 1.6 AMXX 1.10 + ReAPI):\n"
-        f"const WEAPON_INSPECT_SEQ = {insp_idx}; // {out_t.name} ({nf} кадров @ {fps:.0f} FPS)\n"
-        f"// Отправка игроку: set_entvar(id, var_weaponanim, WEAPON_INSPECT_SEQ);\n"
-        f"// message_begin(MSG_ONE_UNRELIABLE, SVC_WEAPONANIM, _, id); write_byte(WEAPON_INSPECT_SEQ); write_byte(0); message_end();"
+        f"// 插入动画索引 '{safe_seq}' 到您的武器检视插件中（CS 1.6 AMXX 1.10 + ReAPI）：\nconst WEAPON_INSPECT_SEQ = "
+        f"{insp_idx}; // {out_t.name} ({nf} 帧 @ {fps:.0f} FPS)\n// 发送给玩家：set_entvar(id, var_weaponanim, WEAPON_INSPECT_SEQ);\n// message_begin(MSG_ONE_UNRELIABLE, SVC_WEAPONANIM, _, id); write_byte(WEAPON_INSPECT_SEQ); write_byte(0); message_end();"
+        f""
     )
 
     return {
@@ -404,22 +403,22 @@ def transfer_sequence_between_mdls(
     don_qc = dec_d["qc_path"].read_text(encoding="latin-1", errors="replace")
     don_blocks = _extract_sequence_blocks_from_qc(don_qc)
     if not (0 <= donor_seq_index < len(don_blocks)):
-        raise IndexError(f"Индекс секвенции донора {donor_seq_index} вне диапазона (0..{len(don_blocks)-1}).")
+        raise IndexError(f"供体序列索引 {donor_seq_index} 超出范围 (0..{len(don_blocks)-1}).")
 
     d_blk = don_blocks[donor_seq_index]
     d_smd_p = _resolve_anim_smd_path(dec_d["out_dir"], d_blk["smd_ref"])
     if d_smd_p is None:
-        raise FileNotFoundError(f"SMD донора '{d_blk['smd_ref']}' не найден.")
+        raise FileNotFoundError(f"供体 SMD '{d_blk['smd_ref']}' 未找到。")
     d_smd = parse_smd(d_smd_p)
     d_frames = _parse_smd_frames(d_smd.skeleton_lines)
     if not d_frames:
-        raise RuntimeError(f"В секвенции донора '{d_blk['label']}' нет кадров.")
+        raise RuntimeError(f"在供体序列 '{d_blk['label']}' 没有帧。")
 
     # Load target's idle pose for fallback on unmatched bones
     t_idle_blk = next((b for b in tgt_blocks if "idle" in b["label"].lower()), tgt_blocks[0])
     t_idle_smd_p = _resolve_anim_smd_path(dec_t["out_dir"], t_idle_blk["smd_ref"])
     if t_idle_smd_p is None:
-        raise FileNotFoundError("Не найден базовый SMD целевой модели.")
+        raise FileNotFoundError('未找到目标模型的基础 SMD。')
     t_smd = parse_smd(t_idle_smd_p)
     t_frames = _parse_smd_frames(t_smd.skeleton_lines)
     t_rest = t_frames[0] if t_frames else {nd.index: [0.0] * 6 for nd in t_smd.nodes}
@@ -478,7 +477,7 @@ def transfer_sequence_between_mdls(
     )
     comp = compile_qc(tgt_qc_p, cwd=dec_t["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=tgt_p)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка пересборки после переноса анимации:\n{comp['hint']}\n{comp['log'][-1200:]}")
+        raise RuntimeError(f"动画转移后重新构建错误：\n{comp['hint']}\n{comp['log'][-1200:]}")
 
     shutil.copy2(comp["mdl_path"], out_t)
     out_mdl = parse_mdl(out_t, decode_animations=True)
@@ -516,19 +515,19 @@ def manage_mdl_sequence_action(
     t_flags = extract_texrendermode_flags(raw_qc)
     blocks = _extract_sequence_blocks_from_qc(raw_qc)
     if not (0 <= seq_index < len(blocks)):
-        raise IndexError(f"Секвенция #{seq_index} не найдена.")
+        raise IndexError(f"序列 #{seq_index} 未找到。")
 
     blk = blocks[seq_index]
     qc_lines = raw_qc.splitlines()
 
     if action == "delete":
         if len(blocks) <= 1:
-            raise ValueError("Нельзя удалить единственную анимацию модели.")
+            raise ValueError('无法删除模型唯一的动画。')
         del qc_lines[blk["start_line"] : blk["end_line"]]
     elif action == "rename":
         clean_n = re.sub(r"[^A-Za-z0-9_\-]", "_", new_name.strip())
         if not clean_n:
-            raise ValueError("Укажите корректное латинское имя секвенции.")
+            raise ValueError('请指定正确的拉丁字母序列名称。')
         first_ln = qc_lines[blk["start_line"]]
         qc_lines[blk["start_line"]] = re.sub(
             r'^(\s*\$sequence\s+)(?:"[^"]+"|\S+)',
@@ -540,14 +539,14 @@ def manage_mdl_sequence_action(
     elif action == "reverse":
         sp = _resolve_anim_smd_path(dec["out_dir"], blk["smd_ref"])
         if sp is None:
-            raise FileNotFoundError(f"SMD-файл '{blk['smd_ref']}' не найден.")
+            raise FileNotFoundError(f"SMD 文件 '{blk['smd_ref']}' 未找到。")
         smd = parse_smd(sp)
         frames = _parse_smd_frames(smd.skeleton_lines)
         if len(frames) >= 2:
             frames.reverse()
             write_smd(sp, SmdData(smd.nodes, _serialize_smd_frames(frames), []))
     else:
-        raise ValueError(f"Неизвестное действие: {action}")
+        raise ValueError(f"未知操作： {action}")
 
     qc_p.write_bytes(
         sanitize_qc_for_goldsrc("\n".join(qc_lines) + "\n", modelname=out_t.name)
@@ -556,7 +555,7 @@ def manage_mdl_sequence_action(
     )
     comp = compile_qc(qc_p, cwd=dec["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=src)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка пересборки секвенций:\n{comp['hint']}\n{comp['log'][-1000:]}")
+        raise RuntimeError(f"序列重建错误：\n{comp['hint']}\n{comp['log'][-1000:]}")
 
     shutil.copy2(comp["mdl_path"], out_t)
     out_mdl = parse_mdl(out_t, decode_animations=True)
@@ -590,44 +589,44 @@ def is_hand_texture_name(name: str) -> bool:
 
 SKIN_FINISH_PRESETS: dict[str, dict[str, Any]] = {
     "fade": {
-        "name_ru": "Fade (Градиент CS:GO)",
+        "name_ru": 'Fade（CS:GO 渐变）',
         "tag": "fade",
-        "desc": "Фирменный металлический градиент фиолетовый → маджента → золото",
+        "desc": '标志性金属渐变：紫色 → 品红 → 金色',
     },
     "doppler_ruby": {
-        "name_ru": "Doppler Ruby (Рубин)",
+        "name_ru": 'Doppler Ruby（红宝石）',
         "tag": "ruby",
-        "desc": "Глубокий глянцевый рубиново-алый мраморный узор",
+        "desc": '深邃光泽的红宝石深红大理石纹理',
     },
     "doppler_sapphire": {
-        "name_ru": "Doppler Sapphire (Сапфир)",
+        "name_ru": 'Doppler Sapphire（蓝宝石）',
         "tag": "sapph",
-        "desc": "Кристальный королевско-синий и циановый узор Doppler",
+        "desc": '水晶宝蓝与青色 Doppler 图案',
     },
     "gold_arabesque": {
-        "name_ru": "Gold Arabesque (Золото VIP)",
+        "name_ru": 'Gold Arabesque（VIP 金色）',
         "tag": "gold",
-        "desc": "Шлифованное 24-каратное золото с металлической гравировкой",
+        "desc": '带金属雕刻的抛光 24K 金',
     },
     "sparta_carbon": {
-        "name_ru": "SPARTA Carbon (Карбон + Акцент)",
+        "name_ru": 'SPARTA Carbon（碳纤维 + 点缀）',
         "tag": "carb",
-        "desc": "Тканый твил-карбон с фирменными красно-золотыми полосами SPARTA",
+        "desc": '编织斜纹碳纤维，带 SPARTA 标志性红金条纹',
     },
     "digital_camo": {
-        "name_ru": "Digital Tactical Camo (Камуфляж)",
+        "name_ru": 'Digital Tactical Camo（迷彩）',
         "tag": "camo",
-        "desc": "Пиксельный тактический камуфляж (настраиваемый Seed)",
+        "desc": '像素战术迷彩（可调 Seed）',
     },
     "cyber_neon": {
-        "name_ru": "Cyberpunk Neon (Неон)",
+        "name_ru": 'Cyberpunk Neon（霓虹）',
         "tag": "neon",
-        "desc": "Тёмный матовый корпус с яркими цианово-неоновыми линиями",
+        "desc": '深色哑光主体配亮青色霓虹线条',
     },
     "case_hardened": {
-        "name_ru": "Case Hardened (Поверхностная закалка)",
+        "name_ru": 'Case Hardened（表面淬火）',
         "tag": "ch",
-        "desc": "Органические переливы Blue Gem, фиолета и закалённой бронзы",
+        "desc": 'Blue Gem、紫色与淬火青铜的有机流光',
     },
 }
 
@@ -854,7 +853,7 @@ def apply_weapon_skin_to_mdl(
     out_t = Path(out_mdl_path).resolve()
     mdl = parse_mdl(src, decode_animations=False)
     if not mdl.textures:
-        raise ValueError("В модели нет текстур.")
+        raise ValueError('模型中没有贴图。')
 
     if target_tex_indices is None:
         chosen = [t.index for t in mdl.textures if not (protect_hands and is_hand_texture_name(t.name))]
@@ -864,7 +863,7 @@ def apply_weapon_skin_to_mdl(
         chosen = [i for i in target_tex_indices if 0 <= i < len(mdl.textures)]
 
     if not chosen:
-        raise ValueError("Не выбрано ни одной текстуры оружия для нанесения скина.")
+        raise ValueError('未选择任何武器贴图来应用皮肤。')
 
     updates: dict[int, dict[str, Any]] = {}
     for ti in chosen:
@@ -916,7 +915,7 @@ def build_multiskin_pack_in_mdl(
     out_t.parent.mkdir(parents=True, exist_ok=True)
 
     if not finishes:
-        raise ValueError("Выберите хотя бы один скин для упаковки в $texturegroup.")
+        raise ValueError('请至少选择一个皮肤打包到 $texturegroup。')
 
     mdl = parse_mdl(src, decode_animations=False)
     dec = decompile_mdl(src, work / "mskin_dec")
@@ -945,13 +944,13 @@ def build_multiskin_pack_in_mdl(
             base_bmps = list(disk_bmps.values())
 
     if not base_bmps:
-        raise RuntimeError("Не найдено BMP-текстур оружия после декомпиляции.")
+        raise RuntimeError('反编译后未找到武器 BMP 贴图。')
 
     est_total_tex = len(mdl.textures) + len(base_bmps) * len(finishes)
     if est_total_tex > 98:
         raise ValueError(
-            f"Слишком много текстур ({est_total_tex} > лимита GoldSrc 98). "
-            f"Уменьшите число скинов или выберите только основные текстуры корпуса оружия."
+            f"贴图过多 ({est_total_tex} > GoldSrc 上限 98）。请减少皮肤数量或只选择武器主体的主要贴图。"
+            f""
         )
 
     base_bmps.sort(key=lambda p: p.name.lower())
@@ -968,7 +967,7 @@ def build_multiskin_pack_in_mdl(
 
     if keep_stock_skin0:
         rows.append([p.name for p in base_bmps])
-        skin_labels.append("Stock (Оригинал)")
+        skin_labels.append('Stock（原版）')
 
     for fi, fkey in enumerate(finishes):
         tag = SKIN_FINISH_PRESETS.get(fkey, {}).get("tag", f"s{fi}")
@@ -1024,7 +1023,7 @@ def build_multiskin_pack_in_mdl(
     )
     comp = compile_qc(qc_p, cwd=dec["out_dir"], extra_tex_flags=t_flags, fallback_base_mdl=src)
     if not comp["ok"] or not comp["mdl_path"]:
-        raise RuntimeError(f"Ошибка компиляции мульти-скина ($texturegroup):\n{comp['hint']}\n{comp['log'][-1200:]}")
+        raise RuntimeError(f"多皮肤编译错误（$texturegroup）：\n{comp['hint']}\n{comp['log'][-1200:]}")
 
     shutil.copy2(comp["mdl_path"], out_t)
     out_mdl = parse_mdl(out_t, decode_animations=True)
@@ -1086,59 +1085,59 @@ def compare_mdl_deep(mdl_a_path: str | Path, mdl_b_path: str | Path) -> dict[str
     sz_a, sz_b = ma.file_size, mb.file_size
     sz_pct = ((sz_b - sz_a) / float(max(1, sz_a))) * 100.0
     add_row(
-        "Файл", "Размер MDL", f"{sz_a / 1024:.1f} КБ", f"{sz_b / 1024:.1f} КБ",
-        f"{(sz_b - sz_a) / 1024:+.1f} КБ ({sz_pct:+.1f}%)",
+        '文件', 'MDL 大小', f"{sz_a / 1024:.1f} KB", f"{sz_b / 1024:.1f} KB",
+        f"{(sz_b - sz_a) / 1024:+.1f} KB ({sz_pct:+.1f}%)",
         "warn" if sz_b > sz_a * 2.5 and sz_b > 1_500_000 else "info",
     )
     add_row(
-        "Файл", "Валидация CS 1.6",
+        '文件', 'CS 1.6 验证',
         "PASS" if va.passed else f"FAIL ({len(va.issues)})",
         "PASS" if vb.passed else f"FAIL ({len(vb.issues)})",
-        "OK" if vb.passed else "ОШИБКИ В МОДЕ!",
+        "OK" if vb.passed else '模组存在错误！',
         "ok" if vb.passed else "breaking",
     )
     if not vb.passed:
-        alerts.append({"severity": "breaking", "text": f"Модель B ({pb.name}) не проходит валидацию CS 1.6!"})
+        alerts.append({"severity": "breaking", "text": f"模型 B ({pb.name}) 未通过 CS 1.6 验证！"})
 
     ext_a = ma.t_mdl_path is not None
     ext_b = mb.t_mdl_path is not None
     if ext_a != ext_b or ext_b:
-        add_row("Файл", "Внешний *T.mdl", "Да" if ext_a else "Нет", "Да" if ext_b else "Нет", "Изменено" if ext_a != ext_b else "Одинаково", "warn" if ext_b else "ok")
+        add_row('文件', '外部 *T.mdl', '是' if ext_a else '否', '是' if ext_b else '否', '已更改' if ext_a != ext_b else '相同', "warn" if ext_b else "ok")
 
     # 2. Geometry & Vertex Limits & $bbox
     tris_a, tris_b = ma.total_triangles(), mb.total_triangles()
     t_pct = ((tris_b - tris_a) / float(max(1, tris_a))) * 100.0
     add_row(
-        "Геометрия", "Треугольники (всего)", tris_a, tris_b,
+        '几何', '三角形（总计）', tris_a, tris_b,
         f"{tris_b - tris_a:+d} ({t_pct:+.1f}%)",
         "warn" if tris_b > 8000 and tris_b > tris_a else "info",
     )
     maxv_a = max((sm.numverts for bp in ma.bodyparts for sm in bp.submodels), default=0)
     maxv_b = max((sm.numverts for bp in mb.bodyparts for sm in bp.submodels), default=0)
     add_row(
-        "Геометрия", "Макс. вершин / сабмодель", maxv_a, maxv_b,
-        f"{maxv_b - maxv_a:+d} (лимит 2048)",
+        '几何', '最大顶点数 / 子模型', maxv_a, maxv_b,
+        f"{maxv_b - maxv_a:+d} （限额 2048）",
         "breaking" if maxv_b > 2048 else "ok",
     )
     if maxv_b > 2048:
-        alerts.append({"severity": "breaking", "text": f"В модели B превышен лимит GoldSrc 2048 вершин/сабмодель ({maxv_b})!"})
+        alerts.append({"severity": "breaking", "text": f"模型 B 超出 GoldSrc 限额 2048 顶点/子模型 ({maxv_b})!"})
 
     subs_a = sum(len(bp.submodels) for bp in ma.bodyparts)
     subs_b = sum(len(bp.submodels) for bp in mb.bodyparts)
-    add_row("Геометрия", "Bodygroups / Сабмодели", f"{len(ma.bodyparts)} / {subs_a}", f"{len(mb.bodyparts)} / {subs_b}", f"{subs_b - subs_a:+d} сабм.", "info")
+    add_row('几何', 'Bodygroups / 子模型', f"{len(ma.bodyparts)} / {subs_a}", f"{len(mb.bodyparts)} / {subs_b}", f"{subs_b - subs_a:+d} 子模型", "info")
 
     bmin_a, bmax_a = _compute_true_skinned_bbox(ma)
     bmin_b, bmax_b = _compute_true_skinned_bbox(mb)
     ext_va = [round(bmax_a[k] - bmin_a[k], 1) for k in range(3)]
     ext_vb = [round(bmax_b[k] - bmin_b[k], 1) for k in range(3)]
     max_ext_d = max(abs(ext_vb[k] - ext_va[k]) for k in range(3))
-    add_row("Геометрия", "Габариты 3D (X×Y×Z)", f"{ext_va[0]}×{ext_va[1]}×{ext_va[2]}", f"{ext_vb[0]}×{ext_vb[1]}×{ext_vb[2]}", f"макс. Δ={max_ext_d:.1f} u", "warn" if max_ext_d > 6.0 else "ok")
+    add_row('几何', '3D 尺寸（X×Y×Z）', f"{ext_va[0]}×{ext_va[1]}×{ext_va[2]}", f"{ext_vb[0]}×{ext_vb[1]}×{ext_vb[2]}", f"最大 Δ={max_ext_d:.1f} u", "warn" if max_ext_d > 6.0 else "ok")
 
     # 3. Textures, VRAM, SkinFamilies & Flags
     px_a = sum(t.width * t.height for t in ma.textures)
     px_b = sum(t.width * t.height for t in mb.textures)
-    add_row("Текстуры", "Количество / Скины (pev_skin)", f"{len(ma.textures)} / {len(ma.skinfamilies)}", f"{len(mb.textures)} / {len(mb.skinfamilies)}", f"{len(mb.textures) - len(ma.textures):+d} текс., {len(mb.skinfamilies) - len(ma.skinfamilies):+d} скин.", "info")
-    add_row("Текстуры", "Суммарный объём пикселей", f"{px_a / 1024:.0f} Kpx", f"{px_b / 1024:.0f} Kpx", f"{(px_b - px_a) / 1024:+.0f} Kpx", "warn" if px_b > px_a * 2.2 else "info")
+    add_row('贴图', '数量 / 皮肤 (pev_skin)', f"{len(ma.textures)} / {len(ma.skinfamilies)}", f"{len(mb.textures)} / {len(mb.skinfamilies)}", f"{len(mb.textures) - len(ma.textures):+d} 贴图，{len(mb.skinfamilies) - len(ma.skinfamilies):+d} 个皮肤。", "info")
+    add_row('贴图', '像素总容积', f"{px_a / 1024:.0f} Kpx", f"{px_b / 1024:.0f} Kpx", f"{(px_b - px_a) / 1024:+.0f} Kpx", "warn" if px_b > px_a * 2.2 else "info")
 
     ta_map = {t.name.lower(): t for t in ma.textures}
     tb_map = {t.name.lower(): t for t in mb.textures}
@@ -1153,19 +1152,19 @@ def compare_mdl_deep(mdl_a_path: str | Path, mdl_b_path: str | Path) -> dict[str
         if ta.flags != tb.flags:
             flag_diffs.append(f"{tb.name}: {','.join(_tex_flag_names(ta.flags)) or 'STD'}→{','.join(_tex_flag_names(tb.flags)) or 'STD'}")
     if added_tex or removed_tex:
-        add_row("Текстуры", "Добавлено / Удалено", f"-{len(removed_tex)}", f"+{len(added_tex)}", ", ".join((["+" + x for x in added_tex[:3]] + ["-" + x for x in removed_tex[:3]])), "info")
+        add_row('贴图', '已添加/已删除', f"-{len(removed_tex)}", f"+{len(added_tex)}", ", ".join((["+" + x for x in added_tex[:3]] + ["-" + x for x in removed_tex[:3]])), "info")
     if res_diffs:
-        add_row("Текстуры", "Изменено разрешение", "—", f"{len(res_diffs)} шт.", "; ".join(res_diffs[:3]), "info")
+        add_row('贴图', '分辨率已更改', "—", f"{len(res_diffs)} 个。", "; ".join(res_diffs[:3]), "info")
     if flag_diffs:
-        add_row("Текстуры", "Изменены флаги (Chrome/Masked...)", "—", f"{len(flag_diffs)} шт.", "; ".join(flag_diffs[:3]), "warn")
+        add_row('贴图', '标志已更改 (Chrome/Masked...)', "—", f"{len(flag_diffs)} 个。", "; ".join(flag_diffs[:3]), "warn")
 
     # 4. Skeleton & Bones
     ba_names = [b.name for b in ma.bones]
     bb_names = [b.name for b in mb.bones]
     ba_set, bb_set = {n.lower() for n in ba_names}, {n.lower() for n in bb_names}
     add_row(
-        "Скелет", "Количество костей", len(ma.bones), len(mb.bones),
-        f"{len(mb.bones) - len(ma.bones):+d} (общих {len(ba_set & bb_set)})",
+        '骨骼', '骨骼数量', len(ma.bones), len(mb.bones),
+        f"{len(mb.bones) - len(ma.bones):+d} （共 {len(ba_set & bb_set)})",
         "warn" if len(mb.bones) != len(ma.bones) else "ok",
     )
 
@@ -1183,16 +1182,16 @@ def compare_mdl_deep(mdl_a_path: str | Path, mdl_b_path: str | Path) -> dict[str
     ]
     seq_sev = "breaking" if (removed_seq or order_broken) else ("info" if added_seq else "ok")
     add_row(
-        "Анимации", "Секвенции ($sequence)", len(ma.sequences), len(mb.sequences),
-        f"+{len(added_seq)} / -{len(removed_seq)}" + (f" | СБИТ ПОРЯДОК ({len(order_broken)})!" if order_broken else " | порядок совместим"),
+        '动画', '序列 ($sequence)', len(ma.sequences), len(mb.sequences),
+        f"+{len(added_seq)} / -{len(removed_seq)}" + (f" | 顺序已打乱 ({len(order_broken)})!" if order_broken else ' | 顺序兼容'),
         seq_sev,
     )
     if removed_seq:
-        alerts.append({"severity": "breaking", "text": f"Удалены оригинальные анимации ({len(removed_seq)}): {', '.join(removed_seq[:5])}"})
+        alerts.append({"severity": "breaking", "text": f"已删除原始动画 ({len(removed_seq)}): {', '.join(removed_seq[:5])}"})
     if order_broken:
-        alerts.append({"severity": "breaking", "text": f"Сдвинут порядок секвенций (CS 1.6 может проигрывать не ту анимацию!): {', '.join(order_broken[:4])}"})
+        alerts.append({"severity": "breaking", "text": f"序列顺序已偏移（CS 1.6 可能播放错误的动画！）: {', '.join(order_broken[:4])}"})
     if added_seq:
-        add_row("Анимации", "Новые секвенции", "—", ", ".join(added_seq[:5]), f"+{len(added_seq)} шт.", "ok")
+        add_row('动画', '新序列', "—", ", ".join(added_seq[:5]), f"+{len(added_seq)} 个。", "ok")
 
     fps_diffs: list[str] = []
     for sa in ma.sequences:
@@ -1200,7 +1199,7 @@ def compare_mdl_deep(mdl_a_path: str | Path, mdl_b_path: str | Path) -> dict[str
         if sb and (abs(sa.fps - sb.fps) > 0.5 or sa.numframes != sb.numframes):
             fps_diffs.append(f"{sa.label}: {sa.numframes}f@{sa.fps:.0f}→{sb.numframes}f@{sb.fps:.0f}")
     if fps_diffs:
-        add_row("Анимации", "Изменены кадры / FPS", "—", f"{len(fps_diffs)} секв.", "; ".join(fps_diffs[:3]), "info")
+        add_row('动画', '帧 / FPS 已更改', "—", f"{len(fps_diffs)} 序列", "; ".join(fps_diffs[:3]), "info")
 
     # 6. Animation Events (5004 WAV / 5001 muzzle / 5011 shell)
     def _collect_events(mdl_obj: MdlModel) -> set[tuple[str, int, str]]:
@@ -1211,17 +1210,17 @@ def compare_mdl_deep(mdl_a_path: str | Path, mdl_b_path: str | Path) -> dict[str
     ev_added = sorted(ev_b - ev_a)
     ev_removed = sorted(ev_a - ev_b)
     add_row(
-        "События/Звуки", "Events (5004 / 5001 / 5011)", len(ev_a), len(ev_b),
+        '事件/声音', "Events (5004 / 5001 / 5011)", len(ev_a), len(ev_b),
         f"+{len(ev_added)} / -{len(ev_removed)}",
         "warn" if ev_removed else ("info" if ev_added else "ok"),
     )
     if ev_removed:
         sample = [f"{s}:{code}({opt})" for s, code, opt in ev_removed[:3]]
-        alerts.append({"severity": "warn", "text": f"Пропали события/звуки ({len(ev_removed)}): {', '.join(sample)}"})
+        alerts.append({"severity": "warn", "text": f"事件/声音丢失 ({len(ev_removed)}): {', '.join(sample)}"})
 
     # 7. Hitboxes ($hbox)
     add_row(
-        "Хитбоксы", "Количество $hbox", len(ma.hitboxes), len(mb.hitboxes),
+        '命中盒', '$hbox 数量', len(ma.hitboxes), len(mb.hitboxes),
         f"{len(mb.hitboxes) - len(ma.hitboxes):+d}",
         "warn" if len(ma.hitboxes) != len(mb.hitboxes) else "ok",
     )
@@ -1251,9 +1250,9 @@ def compare_mdl_deep(mdl_a_path: str | Path, mdl_b_path: str | Path) -> dict[str
             if g == 1:
                 head_dz = float(gb[g][0][2] - ga[g][0][2])
         hb_sev = "breaking" if abs(head_dz) > 4.0 else ("warn" if max_hb_shift > 3.0 else "ok")
-        add_row("Хитбоксы", "Сдвиг центров (голова dZ)", "эталон A", f"макс. {max_hb_shift:.2f} u", f"Голова dZ={head_dz:+.2f} u", hb_sev)
+        add_row('命中盒', '中心偏移（头部 dZ）', '参考 A', f"最大 {max_hb_shift:.2f} u", f"头部 dZ={head_dz:+.2f} u", hb_sev)
         if abs(head_dz) > 4.0:
-            alerts.append({"severity": "breaking", "text": f"Хитбокс головы смещён на {head_dz:+.2f} u относительно модели A!"})
+            alerts.append({"severity": "breaking", "text": f"头部命中盒偏移了 {head_dz:+.2f} u 相对于模型 A！"})
 
     # 8. Attachments ($attachment)
     att_shift = 0.0
@@ -1268,21 +1267,21 @@ def compare_mdl_deep(mdl_a_path: str | Path, mdl_b_path: str | Path) -> dict[str
             pb_w = bm2[:, :3] @ np.array(ab.org, dtype=np.float64) + bm2[:, 3]
             att_shift = max(att_shift, float(np.linalg.norm(pb_w - pa_w)))
     add_row(
-        "Аттачи", "Attachments ($attachment)", len(ma.attachments), len(mb.attachments),
-        f"{len(mb.attachments) - len(ma.attachments):+d} | макс. сдвиг {att_shift:.1f} u",
+        '附着点', "Attachments ($attachment)", len(ma.attachments), len(mb.attachments),
+        f"{len(mb.attachments) - len(ma.attachments):+d} | 最大偏移 {att_shift:.1f} u",
         "warn" if (len(ma.attachments) != len(mb.attachments) or att_shift > 4.0) else "ok",
     )
 
     has_breaking = any(r["severity"] == "breaking" for r in rows) or any(a["severity"] == "breaking" for a in alerts)
     has_warn = any(r["severity"] == "warn" for r in rows) or any(a["severity"] == "warn" for a in alerts)
     if has_breaking:
-        verdict = "BREAKING — есть критические отличия / риски несовместимости в CS 1.6"
+        verdict = 'BREAKING — 在 CS 1.6 中存在关键差异 / 不兼容风险'
         status_code = "breaking"
     elif has_warn:
-        verdict = "WARNING — совместимо с замечаниями (проверьте жёлтые пункты)"
+        verdict = 'WARNING — 兼容但有提示（请检查黄色项目）'
         status_code = "warn"
     else:
-        verdict = "COMPATIBLE — модели полностью совместимы по структуре CS 1.6"
+        verdict = 'COMPATIBLE——模型在 CS 1.6 结构上完全兼容'
         status_code = "ok"
 
     return {
@@ -1309,17 +1308,17 @@ def format_mdl_diff_markdown(report: dict[str, Any]) -> str:
     lines = [
         f"# MDL Diff Report: `{report['name_a']}` vs `{report['name_b']}`",
         "",
-        f"**Вердикт:** {report['verdict']}",
+        f"**结论：** {report['verdict']}",
         "",
     ]
     if report["alerts"]:
-        lines.append("## Ключевые предупреждения")
+        lines.append('## 关键警告')
         for al in report["alerts"]:
             lines.append(f"- **[{al['severity'].upper()}]** {al['text']}")
         lines.append("")
     lines.extend([
-        "## Сводная таблица отличий",
-        "| Категория | Параметр | Модель A (Оригинал) | Модель B (Мод) | Изменение | Статус |",
+        '## 差异汇总表',
+        '| 类别 | 参数 | 模型 A（原始） | 模型 B（模组） | 变化 | 状态 |',
         "|---|---|---|---|---|---|",
     ])
     for r in report["rows"]:

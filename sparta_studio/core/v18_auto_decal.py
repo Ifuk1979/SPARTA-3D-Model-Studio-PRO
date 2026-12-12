@@ -42,12 +42,12 @@ from sparta_studio.core.validator import validate_mdl
 
 
 AUTO_DECAL_ZONES: dict[str, dict[str, str]] = {
-    "player_back": {"label": "👕 На спину (авто)", "role": "player"},
-    "player_chest": {"label": "🛡️ На грудь (авто)", "role": "player"},
-    "player_shoulder_r": {"label": "💪 Прав. плечо", "role": "player"},
-    "player_shoulder_l": {"label": "💪 Лев. плечо", "role": "player"},
-    "weapon_side_left": {"label": "🔫 Бок оружия (к игроку)", "role": "weapon"},
-    "weapon_side_right": {"label": "🔫 Внешн. бок оружия", "role": "weapon"},
+    "player_back": {"label": '👕 放到背部（自动）', "role": "player"},
+    "player_chest": {"label": '🛡️ 到胸部（自动）', "role": "player"},
+    "player_shoulder_r": {"label": '💪 右肩', "role": "player"},
+    "player_shoulder_l": {"label": '💪 左肩', "role": "player"},
+    "weapon_side_left": {"label": '🔫 武器侧面（朝向玩家）', "role": "weapon"},
+    "weapon_side_right": {"label": '🔫 武器外侧面', "role": "weapon"},
 }
 
 
@@ -372,7 +372,7 @@ def find_auto_decal_zone(
       bone_idx, tex_idx, bodypart_idx, submodel_idx, uv, zone_key, zone_label.
     """
     if not projection_meshes:
-        raise ValueError("Нет видимой 3D-геометрии для авто-размещения.")
+        raise ValueError('没有可自动放置的可见 3D 几何体。')
 
     role = detect_decal_model_role(mdl)
     if zone_key == "auto_best":
@@ -476,7 +476,7 @@ def find_auto_decal_zone(
         if pool is None:
             pool = _pack_raycast_pool(projection_meshes)
         if pool is None:
-            raise ValueError("Не удалось найти поверхность модели в выбранной зоне.")
+            raise ValueError('在所选区域内未找到模型表面。')
 
         # Lateral & up axes for probing
         right_dir = np.cross(world_up, out_dir)
@@ -516,7 +516,7 @@ def find_auto_decal_zone(
                 best_hit = _raycast_pool(full_pool, probe_center + out_dir * 32.0, -out_dir, require_front=True)
                 pool = full_pool
         if best_hit is None:
-            raise ValueError("Не удалось найти поверхность модели в этой зоне.")
+            raise ValueError('在此区域找不到模型表面。')
 
         # Measure symmetric span and auto-recenter horizontally onto exact center of back/chest!
         cam_right = right_dir.astype(np.float32)
@@ -563,7 +563,7 @@ def find_auto_decal_zone(
     if pool is None:
         pool = _pack_raycast_pool(projection_meshes, exclude_hand_textures=False)
     if pool is None:
-        raise ValueError("Нет видимой геометрии оружия для авто-размещения.")
+        raise ValueError('没有可见的武器几何体可供自动放置。')
 
     w_verts = pool["v0"]
     mean_v = w_verts.mean(axis=0)
@@ -652,7 +652,7 @@ def find_auto_decal_zone(
         # Fallback: direct ray toward centroid
         best_hit = _raycast_pool(pool, mean_v + out_dir * 25.0, -out_dir, require_front=True)
         if best_hit is None:
-            raise ValueError("Не удалось найти боковую поверхность оружия.")
+            raise ValueError('未能找到武器侧面。')
         best_span = {"width_3d": max(3.5, min(8.5, body_len * 0.28)), "center_shift_x": 0.0}
 
     auto_w = max(2.8, min(9.2, body_len * 0.32, float(best_span["width_3d"])))
@@ -756,7 +756,7 @@ def _build_curved_sticker_patch(
     elif max_new_verts >= 4:
         nx_g, ny_g = 2, 2
     else:
-        raise ValueError("Сабмодель уже у предела 2048 вершин — сначала слегка сожмите полигоны (Poly).")
+        raise ValueError('子模型已接近 2048 顶点上限——请先稍微压缩多边形（Poly）。')
 
     half_w = max(0.5, float(width_3d)) * 0.5
     half_h = half_w * (float(bh) / float(bw))
@@ -920,11 +920,11 @@ def attach_hd_stickers_binary_mdl(
     out_p = Path(out_mdl_path).resolve()
     out_p.parent.mkdir(parents=True, exist_ok=True)
     if not stickers:
-        raise ValueError("Список HD-наклеек пуст.")
+        raise ValueError('HD 贴纸列表为空。')
 
     mdl = parse_mdl(src_p, decode_animations=False)
     if not mdl.bodyparts:
-        raise ValueError("В модели нет bodyparts.")
+        raise ValueError('模型中没有 bodyparts。')
 
     # Extract all existing bodyparts/submodels bit-for-bit
     all_bp_subs: list[tuple[str, list[dict[str, Any]]]] = []
@@ -975,7 +975,7 @@ def attach_hd_stickers_binary_mdl(
             # Fall back to first non-blank submodel in bodypart
             non_b = next((idx for idx, s in enumerate(bp_subs) if not s.get("is_blank")), None)
             if non_b is None:
-                raise ValueError("Нельзя приклеить HD-стикер к пустому слоту (blank).")
+                raise ValueError('不能将 HD 贴纸贴到空槽位 (blank)。')
             sm_i = non_b
             sub = bp_subs[sm_i]
 

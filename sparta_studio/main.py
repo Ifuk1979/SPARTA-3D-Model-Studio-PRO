@@ -185,11 +185,11 @@ def _install_exception_hook() -> None:
             state["last_popup"] = now
             try:
                 if QApplication.instance() is not None:
-                    where = f"\n\nПодробный лог сохранён:\n{log_p}" if log_p else ""
+                    where = f"\n\n详细日志已保存：\n{log_p}" if log_p else ""
                     QMessageBox.critical(
                         None,
-                        f"{APP_NAME} — Ошибка",
-                        f"Произошла непредвиденная ошибка:\n{exc_value}{where}",
+                        f"{APP_NAME} — 错误",
+                        f"发生意外错误：\n{exc_value}{where}",
                     )
             except Exception:
                 pass
