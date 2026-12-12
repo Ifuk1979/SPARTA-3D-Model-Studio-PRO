@@ -1,0 +1,59 @@
+name: Build Windows EXE (CN)
+
+on:
+  push:
+    branches: [cn]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade pip
+          pip install "PySide6>=6.10" "PyOpenGL>=3.1.7" "numpy>=2.0" "Pillow>=11.0" "fast_simplification>=0.1.12" "trimesh>=4.6" "scipy>=1.14" "psutil>=6.0" "imageio>=2.35" "pycollada>=0.8" "networkx>=3.3" "lxml>=5.2" "pyinstaller>=6.12"
+
+      - name: Fetch icon from upstream
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force packaging | Out-Null
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/vipclient/SPARTA-3D-Model-Studio-PRO/main/packaging/sparta_studio.ico" -OutFile "packaging/sparta_studio.ico"
+
+      - name: Build onefile exe
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --clean --onefile --windowed `
+            --name SPARTA_3D_Model_Studio_PRO_CN `
+            --icon packaging/sparta_studio.ico `
+            --paths . `
+            --collect-submodules OpenGL.platform `
+            --hidden-import OpenGL.arrays.numpymodule `
+            --hidden-import OpenGL.arrays.ctypesarrays `
+            --hidden-import OpenGL.arrays.lists `
+            --hidden-import OpenGL.arrays.strings `
+            --hidden-import PIL._tkinter_finder `
+            sparta_studio/main.py
+          Get-ChildItem dist
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cn-build-${{ github.run_number }}
+          name: SPARTA 中文版 build ${{ github.run_number }}
+          body: |
+            SPARTA 3D Model Studio PRO 中文汉化版（全界面汉化）。
+            原项目：https://github.com/vipclient/SPARTA-3D-Model-Studio-PRO （MIT 许可证）
+            双击 exe 运行，无需安装 Python。首次启动稍慢是 onefile 解压，属正常现象。
+          files: dist/SPARTA_3D_Model_Studio_PRO_CN.exe
